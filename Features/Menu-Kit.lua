@@ -55,6 +55,8 @@ local ADDON_NAME, ns = ...
       flyout                  a function returning the flyout's entries in place of flyouts[key]
       rightOnHover            true: the right side shows only while the row is hovered
       hover                   { right, rightColor }: the right side while hovered, name brightened
+      font                    { path, size }: the left side in this font (a font picker writes each name
+                              in its own); size defaults to the kind's, and a path that won't load keeps it
 
     The kit's own row kinds keep v1's names, so an add-on still on v1's
     Kit.CreatePanel and its own Minimap-Menu.lua runs on this file unchanged.
@@ -470,6 +472,7 @@ local function Look(entry)
 		leftColor = leftColor or "TEXT",
 		rightColor = rightColor or "TEXT",
 		leftFont = leftFont,
+		font = entry.font,
 		rightOnHover = entry.rightOnHover,
 		hover = entry.hover,
 	}
@@ -513,6 +516,7 @@ local function LooksKey(entries, looks, arrows)
 			look and ColorKey(look.rightColor) or "",
 			look and look.hover and look.hover.right or "",
 			look and look.rightOnHover and "h" or "",
+			look and look.font and tostring(look.font.path) .. "@" .. tostring(look.font.size) or "",
 			arrows[index] and ">" or "",
 			entry.onClick and "c" or "",
 			entry.tooltip and "t" or "",
@@ -746,6 +750,13 @@ function Panel:Render(source, context)
 			row.height = kind == "spacer" and SPACE.GROUP or SPACE.NEAR
 		else
 			row.left:SetFontObject(look.leftFont)
+			-- An entry's own font over the kind's, set before measuring; one that won't load keeps the kind's.
+			if look.font and look.font.path then
+				local _, kindSize, flags = row.left:GetFont()
+				if not row.left:SetFont(look.font.path, look.font.size or kindSize or LINE_HEIGHT, flags or "") then
+					row.left:SetFontObject(look.leftFont)
+				end
+			end
 			row.right:SetFontObject("GameFontHighlight")
 			row.left:SetWordWrap(false)
 			row.left:SetWidth(0)
@@ -1428,7 +1439,8 @@ end
       the body           from WINDOW_BODY_TOP: the title's room, then two spacers' room
       every line         a ROW_HEIGHT row (Kit.AddWindowRow), its highlight across the
                          window ROW_INSET in from each side, its text TEXT_INSET in from that
-      between groups     a spacer, WINDOW_SPACER
+      between groups     nothing: groups sit edge to edge, and every line under a
+                         heading sits WINDOW_LINE_INDENT in from it
       the foot           a spacer, the separator in its own SPACE.NEAR, and the Options line
                          (Kit.PlaceOptionsLine), as a menu's Options row sits
       the bottom         WINDOW_EDGE under the last text (Kit.WindowHeight), as on every side
@@ -1440,6 +1452,7 @@ Kit.WINDOW_EDGE = EDGE
 Kit.WINDOW_HEADER_HEIGHT = SPACE.GROUP
 Kit.WINDOW_BODY_TOP = EDGE + Kit.WINDOW_HEADER_HEIGHT + 2 * SPACE.GROUP
 Kit.WINDOW_SPACER = SPACE.GROUP
+Kit.WINDOW_LINE_INDENT = SPACE.LINE
 Kit.WINDOW_ROW_INSET = ROW_INSET
 Kit.WINDOW_TEXT_INSET = TEXT_INSET
 Kit.ROW_HEIGHT = LINE_HEIGHT + 2 * SPACE.NEAR
@@ -1507,9 +1520,9 @@ end
     flyout is a function returning the entries, on a menu of the row's own
     (row.menu, afterChange after every click there), or a kit menu several
     rows share. Without one, it's a plain line: no arrow, no highlight, and
-    the mouse passes through to the window. Place it with Kit.PlaceWindowRow;
-    anything the window lays over it (Buff Duty's icons) sits at a higher
-    frame level, between its two sides.
+    the mouse passes through to the window. Place it with Kit.PlaceWindowRow.
+    Nothing clickable sits on a row with a flyout: a button that belongs to it
+    goes on a plain row under it (Style Guide → MENUS → Sub-menus).
 ]]
 function Kit.AddWindowRow(frame, flyout, afterChange)
 	local row = CreateFrame("Button", nil, frame)

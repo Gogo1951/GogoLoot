@@ -696,6 +696,12 @@ local function OnChatMessageLoot(message)
 		ns.ShowLootToast(itemLink, quantity, nil, ns.ClaimWinningRoll(ns:GetCleanUnitName("player"), itemLink))
 		return
 	end
+	-- A crafted item is the player's own and was never rolled for.
+	local createdLink, createdQuantity = ns.ParseCreatedItemMessage(message)
+	if createdLink then
+		ns.ShowLootToast(createdLink, createdQuantity)
+		return
+	end
 	local looterName, groupItemLink, groupQuantity = ns.ParseGroupLootMessage(message)
 	if groupItemLink then
 		ns.ShowLootToast(groupItemLink, groupQuantity, looterName, ns.ClaimWinningRoll(looterName, groupItemLink))

@@ -278,7 +278,7 @@ L["ITEM_LIST_BAGS_EMPTY_DESCRIPTION"] =
 -- The button at the foot of every item list; each list's tooltip and confirmation say what it restores.
 L["ITEM_LIST_RESTORE"] = "Восстановить по умолчанию"
 
--- Placeholder shown in the item lists until the client caches an item's info.
+-- Placeholder shown in the item lists until the client caches an item's info. Argument: the item's ID.
 L["LOADING_ITEM"] = "Загрузка ID: %d"
 
 -- Appended to the Automated Rolls description.
@@ -318,7 +318,7 @@ L["WELCOME_MESSAGE_DESCRIPTION"] =
 	"При каждом входе в игру показывает версию GogoLoot и где найти эти настройки."
 L["MINIMAP_BUTTON_ENABLE"] = "Включить кнопку у миникарты"
 L["MINIMAP_BUTTON_CLICKS_DESCRIPTION"] =
-	"Показывает кнопку GogoLoot у миникарты. Наведите на неё курсор, чтобы открыть меню GogoLoot, или нажмите левой кнопкой, чтобы меню оставалось открытым."
+	"Показывает кнопку GogoLoot у миникарты. Наведите на неё курсор, чтобы открыть меню GogoLoot, или нажмите левой кнопкой, чтобы меню оставалось открытым чуть дольше. Повторное нажатие левой кнопкой закрывает его."
 
 L["OPTIONS_COMMANDS_HEADER"] = "/Команды"
 L["OPTIONS_COMMAND"] = "/gogo"
@@ -548,7 +548,7 @@ L["ROLLS_SAFETY_WARNING_SOUND_DESCRIPTION"] =
 -- Global Item Overrides, under Automated Rolls: items with a roll action of their own.
 L["ITEM_OVERRIDES_DESCRIPTION"] =
 	'Задает бросок для отдельных предметов в обход ваших настроек "Броски в группе и рейде". Только так GogoLoot будет бросать на предметы для заданий, а также на предметы, персональные при поднятии, пока выключено "Включая персональные при поднятии".'
--- Shown on Global Item Overrides and Character Overrides while Automated Rolls is off.
+-- Shown on Global Item Overrides and Character Overrides while Automated Rolls is off. Arguments: the feature's name, then its options page.
 L["OPTIONS_FEATURE_OFF_STATUS"] =
 	'%s отключено, поэтому эти настройки не используются. Его переключатель находится на странице "%s".'
 L["ITEM_OVERRIDES_ENABLE"] = "Включить Глобальные особые предметы"

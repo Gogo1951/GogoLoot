@@ -57,6 +57,12 @@ local OWN_LOOT_FORMATS = {
 	{ format = LOOT_ITEM_PUSHED_SELF, counted = false },
 }
 
+-- What a tradeskill makes: "You create: %s." on the same loot channel.
+local CREATED_ITEM_FORMATS = {
+	{ format = LOOT_ITEM_CREATED_SELF_MULTIPLE, counted = true },
+	{ format = LOOT_ITEM_CREATED_SELF, counted = false },
+}
+
 local GROUP_LOOT_FORMATS = {
 	{ format = LOOT_ITEM_MULTIPLE, counted = true },
 	{ format = LOOT_ITEM_PUSHED_MULTIPLE, counted = true },
@@ -90,6 +96,7 @@ local function MatchLootLine(entry, message)
 end
 
 local ownLootPatterns = BuildLootPatterns(OWN_LOOT_FORMATS)
+local createdItemPatterns = BuildLootPatterns(CREATED_ITEM_FORMATS)
 local groupLootPatterns = BuildLootPatterns(GROUP_LOOT_FORMATS)
 
 --[[
@@ -105,13 +112,15 @@ end
     memoizes its last line. A secret line is turned away before the memo.
 ]]
 local lastOwnMessage, lastOwnLink, lastOwnQuantity
+local lastCreatedMessage, lastCreatedLink, lastCreatedQuantity
 local lastGroupMessage, lastGroupLooter, lastGroupLink, lastGroupQuantity
 
+---@param patterns table
 ---@param message string
 ---@return string|nil itemLink
 ---@return number|nil quantity
-local function MatchOwnLootLine(message)
-	for _, entry in ipairs(ownLootPatterns) do
+local function MatchSelfItemLine(patterns, message)
+	for _, entry in ipairs(patterns) do
 		local arguments = MatchLootLine(entry, message)
 		local itemLink = arguments and arguments[1] and FindItemLink(arguments[1])
 		if itemLink then
@@ -130,9 +139,27 @@ function ns.ParseOwnLootMessage(message)
 	end
 	if message ~= lastOwnMessage then
 		lastOwnMessage = message
-		lastOwnLink, lastOwnQuantity = MatchOwnLootLine(message)
+		lastOwnLink, lastOwnQuantity = MatchSelfItemLine(ownLootPatterns, message)
 	end
 	return lastOwnLink, lastOwnQuantity
+end
+
+--[[
+    Kept apart from ns.ParseOwnLootMessage on purpose: only the toasts read a
+    crafted item, so loot sounds and the opening features stay as they were.
+]]
+---@param message any
+---@return string|nil itemLink
+---@return number|nil quantity
+function ns.ParseCreatedItemMessage(message)
+	if type(message) ~= "string" or ns.IsSecretValue(message) then
+		return nil
+	end
+	if message ~= lastCreatedMessage then
+		lastCreatedMessage = message
+		lastCreatedLink, lastCreatedQuantity = MatchSelfItemLine(createdItemPatterns, message)
+	end
+	return lastCreatedLink, lastCreatedQuantity
 end
 
 ---@param message string

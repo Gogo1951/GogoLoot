@@ -265,7 +265,7 @@ L["ITEM_LIST_BAGS_EMPTY_DESCRIPTION"] = "Ogni oggetto che porti con te è già n
 -- The button at the foot of every item list; each list's tooltip and confirmation say what it restores.
 L["ITEM_LIST_RESTORE"] = "Ripristina predefiniti"
 
--- Placeholder shown in the item lists until the client caches an item's info.
+-- Placeholder shown in the item lists until the client caches an item's info. Argument: the item's ID.
 L["LOADING_ITEM"] = "Caricamento ID: %d"
 
 -- Appended to the Automated Rolls description.
@@ -302,7 +302,7 @@ L["WELCOME_MESSAGE"] = "Attiva messaggio di benvenuto"
 L["WELCOME_MESSAGE_DESCRIPTION"] = "Mostra la versione di GogoLoot e dove trovare queste impostazioni a ogni accesso."
 L["MINIMAP_BUTTON_ENABLE"] = "Attiva pulsante della minimappa"
 L["MINIMAP_BUTTON_CLICKS_DESCRIPTION"] =
-	"Mostra il pulsante di GogoLoot sulla minimappa. Passaci sopra con il cursore per il menu di GogoLoot, oppure fai Clic sinistro per tenerlo aperto."
+	"Mostra il pulsante di GogoLoot sulla minimappa. Passaci sopra con il cursore per il menu di GogoLoot, oppure fai Clic sinistro per tenerlo aperto un po' più a lungo. Un altro Clic sinistro lo chiude."
 
 L["OPTIONS_COMMANDS_HEADER"] = "/Comandi"
 L["OPTIONS_COMMAND"] = "/gogo"
@@ -520,7 +520,7 @@ L["ROLLS_SAFETY_WARNING_SOUND_DESCRIPTION"] =
 -- Global Item Overrides, under Automated Rolls: items with a roll action of their own.
 L["ITEM_OVERRIDES_DESCRIPTION"] =
 	"Stabilisce il tiro per oggetti specifici, prima dei tuoi Tiri in gruppo e incursione. È l'unico modo in cui GogoLoot tira su un oggetto di missione, o su un oggetto Si vincola alla raccolta finché Includi Si vincola alla raccolta è disattivato."
--- Shown on Global Item Overrides and Character Overrides while Automated Rolls is off.
+-- Shown on Global Item Overrides and Character Overrides while Automated Rolls is off. Arguments: the feature's name, then its options page.
 L["OPTIONS_FEATURE_OFF_STATUS"] =
 	"%s è disattivato, quindi queste impostazioni non vengono usate. Il suo interruttore è nella pagina %s."
 L["ITEM_OVERRIDES_ENABLE"] = "Attiva Eccezioni globali per oggetto"

@@ -268,7 +268,7 @@ L["ITEM_LIST_BAGS_EMPTY_DESCRIPTION"] = "Tous les objets que vous portez sont d�
 -- The button at the foot of every item list; each list's tooltip and confirmation say what it restores.
 L["ITEM_LIST_RESTORE"] = "Valeurs par défaut"
 
--- Placeholder shown in the item lists until the client caches an item's info.
+-- Placeholder shown in the item lists until the client caches an item's info. Argument: the item's ID.
 L["LOADING_ITEM"] = "Chargement ID : %d"
 
 -- Appended to the Automated Rolls description.
@@ -307,7 +307,7 @@ L["WELCOME_MESSAGE_DESCRIPTION"] =
 	"Affiche la version de GogoLoot et l'emplacement de ces paramètres à chaque connexion."
 L["MINIMAP_BUTTON_ENABLE"] = "Activer le bouton de la minicarte"
 L["MINIMAP_BUTTON_CLICKS_DESCRIPTION"] =
-	"Affiche le bouton GogoLoot sur la minicarte. Survolez-le pour ouvrir le menu de GogoLoot, ou faites un Clic gauche pour le garder ouvert."
+	"Affiche le bouton GogoLoot sur la minicarte. Survolez-le pour ouvrir le menu de GogoLoot, ou faites un Clic gauche pour le garder ouvert un peu plus longtemps. Un autre Clic gauche le ferme."
 
 L["OPTIONS_COMMANDS_HEADER"] = "/Commandes"
 L["OPTIONS_COMMAND"] = "/gogo"
@@ -525,7 +525,7 @@ L["ROLLS_SAFETY_WARNING_SOUND_DESCRIPTION"] =
 -- Global Item Overrides, under Automated Rolls: items with a roll action of their own.
 L["ITEM_OVERRIDES_DESCRIPTION"] =
 	"Définit le jet pour des objets précis, avant vos Jets en groupe et en raid. C'est la seule façon pour GogoLoot de lancer les dés sur un objet de quête, ou sur un objet Lié quand ramassé tant qu'Inclure Lié quand ramassé est désactivé."
--- Shown on Global Item Overrides and Character Overrides while Automated Rolls is off.
+-- Shown on Global Item Overrides and Character Overrides while Automated Rolls is off. Arguments: the feature's name, then its options page.
 L["OPTIONS_FEATURE_OFF_STATUS"] =
 	"%s est désactivé, donc ces réglages ne sont pas utilisés. Son interrupteur se trouve sur la page %s."
 L["ITEM_OVERRIDES_ENABLE"] = "Activer les exceptions globales par objet"

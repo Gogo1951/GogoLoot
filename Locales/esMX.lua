@@ -267,7 +267,7 @@ L["ITEM_LIST_BAGS_EMPTY_DESCRIPTION"] = "Todos los objetos que llevas ya están 
 -- The button at the foot of every item list; each list's tooltip and confirmation say what it restores.
 L["ITEM_LIST_RESTORE"] = "Restaurar predeterminados"
 
--- Placeholder shown in the item lists until the client caches an item's info.
+-- Placeholder shown in the item lists until the client caches an item's info. Argument: the item's ID.
 L["LOADING_ITEM"] = "Cargando ID: %d"
 
 -- Appended to the Automated Rolls description.
@@ -305,7 +305,7 @@ L["WELCOME_MESSAGE_DESCRIPTION"] =
 	"Muestra la versión de GogoLoot y dónde encontrar esta configuración cada vez que inicias sesión."
 L["MINIMAP_BUTTON_ENABLE"] = "Activar botón del minimapa"
 L["MINIMAP_BUTTON_CLICKS_DESCRIPTION"] =
-	"Muestra el botón de GogoLoot en el minimapa. Pasa el cursor por encima para abrir el menú de GogoLoot, o haz clic izquierdo para mantenerlo abierto."
+	"Muestra el botón de GogoLoot en el minimapa. Pasa el cursor por encima para abrir el menú de GogoLoot, o haz clic izquierdo para mantenerlo abierto un poco más. Otro clic izquierdo lo cierra."
 
 L["OPTIONS_COMMANDS_HEADER"] = "/Comandos"
 L["OPTIONS_COMMAND"] = "/gogo"
@@ -524,7 +524,7 @@ L["ROLLS_SAFETY_WARNING_SOUND_DESCRIPTION"] =
 -- Global Item Overrides, under Automated Rolls: items with a roll action of their own.
 L["ITEM_OVERRIDES_DESCRIPTION"] =
 	"Fija la tirada de objetos concretos, por encima de tus Tiradas en grupo y banda. Es la única forma de que GogoLoot tire en un objeto de misión, o en un objeto ligado al recogerlo mientras Incluir ligados al recogerlos esté desactivado."
--- Shown on Global Item Overrides and Character Overrides while Automated Rolls is off.
+-- Shown on Global Item Overrides and Character Overrides while Automated Rolls is off. Arguments: the feature's name, then its options page.
 L["OPTIONS_FEATURE_OFF_STATUS"] =
 	"%s está desactivado, así que estos ajustes no se usan. Su interruptor está en la página %s."
 L["ITEM_OVERRIDES_ENABLE"] = "Activar Excepciones globales de objetos"

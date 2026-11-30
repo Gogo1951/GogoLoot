@@ -56,7 +56,7 @@
 
 - **Departs from:** MINIMAP MENU → Layout, a block's description followed by its Toggle row.
 - **Instead:** Between Automated Rolls' description and its Toggle row, a Party and a Raid value row, each named in the game's own word for it, say what it rolls on the right, such as "Greed, Uncommon & Lower", or the roll alone on Manual.
-- **Why:** Left-Click turns rolling on without saying what it rolls; the rows answer that where the click is.
+- **Why:** The rows show what Automated Rolls will roll, right above its Toggle row.
 
 ### Loot Toasts settings sit at panel level
 

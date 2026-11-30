@@ -507,6 +507,8 @@ ns.DIAGNOSTIC_API_CHECKS = {
 	{ "LOOT_ITEM_SELF_MULTIPLE (string)", GlobalIsType("LOOT_ITEM_SELF_MULTIPLE", "string") },
 	{ "LOOT_ITEM_PUSHED_SELF (string)", GlobalIsType("LOOT_ITEM_PUSHED_SELF", "string") },
 	{ "LOOT_ITEM_PUSHED_SELF_MULTIPLE (string)", GlobalIsType("LOOT_ITEM_PUSHED_SELF_MULTIPLE", "string") },
+	{ "LOOT_ITEM_CREATED_SELF (string)", GlobalIsType("LOOT_ITEM_CREATED_SELF", "string") },
+	{ "LOOT_ITEM_CREATED_SELF_MULTIPLE (string)", GlobalIsType("LOOT_ITEM_CREATED_SELF_MULTIPLE", "string") },
 	{ "LOOT_ITEM (string)", GlobalIsType("LOOT_ITEM", "string") },
 	{ "LOOT_ITEM_MULTIPLE (string)", GlobalIsType("LOOT_ITEM_MULTIPLE", "string") },
 	{ "LOOT_ITEM_PUSHED (string)", GlobalIsType("LOOT_ITEM_PUSHED", "string") },
@@ -2124,6 +2126,11 @@ local OWN_LINE_FORMATS = {
 	{ "LOOT_ITEM_PUSHED_SELF_MULTIPLE", EXAMPLE_COUNT },
 }
 
+local CREATED_LINE_FORMATS = {
+	{ "LOOT_ITEM_CREATED_SELF", 1 },
+	{ "LOOT_ITEM_CREATED_SELF_MULTIPLE", EXAMPLE_COUNT },
+}
+
 local GROUP_LINE_FORMATS = {
 	{ "LOOT_ITEM", 1 },
 	{ "LOOT_ITEM_MULTIPLE", EXAMPLE_COUNT },
@@ -2165,6 +2172,34 @@ local function AppendOwnLines(lines, link)
 				constant,
 				parsedLink == link and "matches" or LinkCell(parsedLink or "nil"),
 				tostring(parsedCount),
+				claim or "no roll line"
+			)
+			if not ok then
+				lines[#lines + 1] = "    " .. LinkCell(line)
+			end
+		end
+	end
+end
+
+-- A crafted line must read as crafted and never as loot, which would reach loot sounds.
+local function AppendCreatedLines(lines, link)
+	for _, entry in ipairs(CREATED_LINE_FORMATS) do
+		local constant, count = entry[1], entry[2]
+		local line, problem = BuildLine(_G[constant], link, count)
+		if not line then
+			lines[#lines + 1] = string.format("[ERROR] %s: %s", constant, problem)
+		else
+			local parsedLink, parsedCount = ns.ParseCreatedItemMessage(line)
+			local isLoot = ns.ParseOwnLootMessage(line) ~= nil
+			local claim = RollClaim(line)
+			local ok = parsedLink == link and parsedCount == count and not isLoot and not claim
+			lines[#lines + 1] = string.format(
+				"[%s] %s: read link %s, count %s, read as loot %s, taken for %s",
+				ok and "OK" or "FAIL",
+				constant,
+				parsedLink == link and "matches" or LinkCell(parsedLink or "nil"),
+				tostring(parsedCount),
+				YesNo(isLoot),
 				claim or "no roll line"
 			)
 			if not ok then
@@ -2439,6 +2474,7 @@ function ns:BuildLootLineReport()
 	lines[#lines + 1] = string.format("Built with %s: %s", source, LinkCell(link))
 	lines[#lines + 1] = ""
 	AppendOwnLines(lines, link)
+	AppendCreatedLines(lines, link)
 	AppendGroupLines(lines, link)
 	AppendMoneyLine(lines)
 	AppendCurrencyLines(lines)
@@ -2767,6 +2803,8 @@ local UI_LABELS = {
 	"LOOT_ITEM_SELF_MULTIPLE",
 	"LOOT_ITEM_PUSHED_SELF",
 	"LOOT_ITEM_PUSHED_SELF_MULTIPLE",
+	"LOOT_ITEM_CREATED_SELF",
+	"LOOT_ITEM_CREATED_SELF_MULTIPLE",
 	"LOOT_ITEM",
 	"LOOT_ITEM_MULTIPLE",
 	"LOOT_ITEM_PUSHED",

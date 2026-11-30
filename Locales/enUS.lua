@@ -261,7 +261,7 @@ L["ITEM_LIST_BAGS_EMPTY_DESCRIPTION"] = "Every item you carry is already on the 
 -- The button at the foot of every item list; each list's tooltip and confirmation say what it restores.
 L["ITEM_LIST_RESTORE"] = "Restore Defaults"
 
--- Placeholder shown in the item lists until the client caches an item's info.
+-- Placeholder shown in the item lists until the client caches an item's info. Argument: the item's ID.
 L["LOADING_ITEM"] = "Loading ID: %d"
 
 -- Appended to the Automated Rolls description.
@@ -298,7 +298,7 @@ L["WELCOME_MESSAGE"] = "Enable Welcome Message"
 L["WELCOME_MESSAGE_DESCRIPTION"] = "Shows GogoLoot's version and where to find these settings each time you log in."
 L["MINIMAP_BUTTON_ENABLE"] = "Enable Mini-map Button"
 L["MINIMAP_BUTTON_CLICKS_DESCRIPTION"] =
-	"Shows the GogoLoot button on the mini-map. Hover it for GogoLoot's menu, or Left-Click to keep the menu open."
+	"Shows the GogoLoot button on the mini-map. Hover it for GogoLoot's menu, or Left-Click to keep the menu open a little longer. Left-Click again to close it."
 
 L["OPTIONS_COMMANDS_HEADER"] = "/Commands"
 L["OPTIONS_COMMAND"] = "/gogo"
@@ -512,7 +512,7 @@ L["ROLLS_SAFETY_WARNING_SOUND_DESCRIPTION"] = "Plays an alert alongside the warn
 -- Global Item Overrides, under Automated Rolls: items with a roll action of their own.
 L["ITEM_OVERRIDES_DESCRIPTION"] =
 	"Sets the roll for specific items, ahead of your Party and Raid Rolls. It's the only way GogoLoot will roll on a quest item, or on a Bind on Pickup item while Include Bind on Pickup is off."
--- Shown on Global Item Overrides and Character Overrides while Automated Rolls is off.
+-- Shown on Global Item Overrides and Character Overrides while Automated Rolls is off. Arguments: the feature's name, then its options page.
 L["OPTIONS_FEATURE_OFF_STATUS"] = "%s is off, so these settings aren't being used. Its switch is on the %s page."
 L["ITEM_OVERRIDES_ENABLE"] = "Enable Global Item Overrides"
 L["ITEM_OVERRIDES_ENABLE_DESCRIPTION"] =
