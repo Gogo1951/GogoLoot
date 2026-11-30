@@ -266,7 +266,7 @@ L["ITEM_LIST_BAGS_EMPTY_DESCRIPTION"] = "Todos os itens que você carrega já es
 -- The button at the foot of every item list; each list's tooltip and confirmation say what it restores.
 L["ITEM_LIST_RESTORE"] = "Restaurar Padrões"
 
--- Placeholder shown in the item lists until the client caches an item's info.
+-- Placeholder shown in the item lists until the client caches an item's info. Argument: the item's ID.
 L["LOADING_ITEM"] = "Carregando ID: %d"
 
 -- Appended to the Automated Rolls description.
@@ -304,7 +304,7 @@ L["WELCOME_MESSAGE_DESCRIPTION"] =
 	"Mostra a versão do GogoLoot e onde encontrar estas configurações sempre que você entra no jogo."
 L["MINIMAP_BUTTON_ENABLE"] = "Ativar Botão do Minimapa"
 L["MINIMAP_BUTTON_CLICKS_DESCRIPTION"] =
-	"Mostra o botão do GogoLoot no minimapa. Passe o cursor sobre ele para abrir o menu do GogoLoot, ou use o Clique esquerdo para mantê-lo aberto."
+	"Mostra o botão do GogoLoot no minimapa. Passe o cursor sobre ele para abrir o menu do GogoLoot, ou use o Clique esquerdo para mantê-lo aberto por mais tempo. Outro Clique esquerdo o fecha."
 
 L["OPTIONS_COMMANDS_HEADER"] = "/Comandos"
 L["OPTIONS_COMMAND"] = "/gogo"
@@ -519,7 +519,7 @@ L["ROLLS_SAFETY_WARNING_SOUND_DESCRIPTION"] = "Toca um alerta junto com o aviso,
 -- Global Item Overrides, under Automated Rolls: items with a roll action of their own.
 L["ITEM_OVERRIDES_DESCRIPTION"] =
 	"Define a rolagem para itens específicos, antes das suas Rolagens em Grupo e Raide. É a única forma de o GogoLoot rolar em um item de missão, ou em um item vinculado ao recolher enquanto Incluir Vinculado ao Recolher estiver desativado."
--- Shown on Global Item Overrides and Character Overrides while Automated Rolls is off.
+-- Shown on Global Item Overrides and Character Overrides while Automated Rolls is off. Arguments: the feature's name, then its options page.
 L["OPTIONS_FEATURE_OFF_STATUS"] =
 	"%s está desligado, então estas configurações não estão sendo usadas. O botão dele fica na página %s."
 L["ITEM_OVERRIDES_ENABLE"] = "Ativar Exceções Globais de Itens"

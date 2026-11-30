@@ -262,7 +262,7 @@ L["ITEM_LIST_BAGS_EMPTY_DESCRIPTION"] = "你携带的所有物品都已在列表
 -- The button at the foot of every item list; each list's tooltip and confirmation say what it restores.
 L["ITEM_LIST_RESTORE"] = "恢复默认"
 
--- Placeholder shown in the item lists until the client caches an item's info.
+-- Placeholder shown in the item lists until the client caches an item's info. Argument: the item's ID.
 L["LOADING_ITEM"] = "加载中 ID：%d"
 
 -- Appended to the Automated Rolls description.
@@ -299,7 +299,7 @@ L["WELCOME_MESSAGE"] = "启用欢迎消息"
 L["WELCOME_MESSAGE_DESCRIPTION"] = "每次登录时显示GogoLoot的版本，以及这些设置的位置。"
 L["MINIMAP_BUTTON_ENABLE"] = "启用小地图按钮"
 L["MINIMAP_BUTTON_CLICKS_DESCRIPTION"] =
-	"在小地图上显示GogoLoot按钮。鼠标悬停可打开GogoLoot菜单，左键点击可让菜单保持打开。"
+	"在小地图上显示GogoLoot按钮。鼠标悬停可打开GogoLoot菜单，左键点击可让菜单多保持打开一会儿，再次左键点击可将其关闭。"
 
 L["OPTIONS_COMMANDS_HEADER"] = "/命令"
 L["OPTIONS_COMMAND"] = "/gogo"
@@ -509,7 +509,7 @@ L["ROLLS_SAFETY_WARNING_SOUND_DESCRIPTION"] = "在警告的同时播放提示音
 -- Global Item Overrides, under Automated Rolls: items with a roll action of their own.
 L["ITEM_OVERRIDES_DESCRIPTION"] =
 	'为特定物品指定掷骰方式，优先于你的"队伍与团队掷骰"。这是让GogoLoot对任务物品掷骰的唯一方法；在"包括拾取后绑定"关闭时，也是对拾取后绑定物品掷骰的唯一方法。'
--- Shown on Global Item Overrides and Character Overrides while Automated Rolls is off.
+-- Shown on Global Item Overrides and Character Overrides while Automated Rolls is off. Arguments: the feature's name, then its options page.
 L["OPTIONS_FEATURE_OFF_STATUS"] = "%s已关闭，因此这些设置不会生效。它的开关在%s页面。"
 L["ITEM_OVERRIDES_ENABLE"] = "启用全局物品特例"
 L["ITEM_OVERRIDES_ENABLE_DESCRIPTION"] =

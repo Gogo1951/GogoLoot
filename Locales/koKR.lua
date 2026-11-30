@@ -272,7 +272,7 @@ L["ITEM_LIST_BAGS_EMPTY_DESCRIPTION"] = "가지고 있는 모든 아이템이 �
 -- The button at the foot of every item list; each list's tooltip and confirmation say what it restores.
 L["ITEM_LIST_RESTORE"] = "기본값 복원"
 
--- Placeholder shown in the item lists until the client caches an item's info.
+-- Placeholder shown in the item lists until the client caches an item's info. Argument: the item's ID.
 L["LOADING_ITEM"] = "불러오는 중 ID: %d"
 
 -- Appended to the Automated Rolls description.
@@ -311,7 +311,7 @@ L["WELCOME_MESSAGE_DESCRIPTION"] =
 	"접속할 때마다 GogoLoot의 버전과 이 설정을 찾는 위치를 표시합니다."
 L["MINIMAP_BUTTON_ENABLE"] = "미니맵 버튼 사용"
 L["MINIMAP_BUTTON_CLICKS_DESCRIPTION"] =
-	"미니맵에 GogoLoot 버튼을 표시합니다. 버튼에 마우스를 올리면 GogoLoot 메뉴가 열리고, 왼쪽 클릭하면 메뉴가 열린 채로 유지됩니다."
+	"미니맵에 GogoLoot 버튼을 표시합니다. 버튼에 마우스를 올리면 GogoLoot 메뉴가 열리고, 왼쪽 클릭하면 메뉴가 조금 더 오래 열려 있습니다. 다시 왼쪽 클릭하면 닫힙니다."
 
 L["OPTIONS_COMMANDS_HEADER"] = "/명령어"
 L["OPTIONS_COMMAND"] = "/gogo"
@@ -532,7 +532,7 @@ L["ROLLS_SAFETY_WARNING_SOUND_DESCRIPTION"] =
 -- Global Item Overrides, under Automated Rolls: items with a roll action of their own.
 L["ITEM_OVERRIDES_DESCRIPTION"] =
 	"특정 아이템의 주사위를 파티 및 공격대 주사위 설정보다 우선하여 정합니다. GogoLoot가 퀘스트 아이템에, 또는 획득 시 귀속 포함이 꺼져 있을 때 획득 시 귀속 아이템에 주사위를 굴리는 유일한 방법입니다."
--- Shown on Global Item Overrides and Character Overrides while Automated Rolls is off.
+-- Shown on Global Item Overrides and Character Overrides while Automated Rolls is off. Arguments: the feature's name, then its options page.
 L["OPTIONS_FEATURE_OFF_STATUS"] =
 	"%s 기능이 꺼져 있어 이 설정은 사용되지 않습니다. 스위치는 %s 페이지에 있습니다."
 L["ITEM_OVERRIDES_ENABLE"] = "전역 아이템별 설정 사용"

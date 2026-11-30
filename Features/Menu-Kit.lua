@@ -1428,7 +1428,8 @@ end
       the body           from WINDOW_BODY_TOP: the title's room, then two spacers' room
       every line         a ROW_HEIGHT row (Kit.AddWindowRow), its highlight across the
                          window ROW_INSET in from each side, its text TEXT_INSET in from that
-      between groups     a spacer, WINDOW_SPACER
+      between groups     nothing: groups sit edge to edge, and every line under a
+                         heading sits WINDOW_LINE_INDENT in from it
       the foot           a spacer, the separator in its own SPACE.NEAR, and the Options line
                          (Kit.PlaceOptionsLine), as a menu's Options row sits
       the bottom         WINDOW_EDGE under the last text (Kit.WindowHeight), as on every side
@@ -1440,6 +1441,7 @@ Kit.WINDOW_EDGE = EDGE
 Kit.WINDOW_HEADER_HEIGHT = SPACE.GROUP
 Kit.WINDOW_BODY_TOP = EDGE + Kit.WINDOW_HEADER_HEIGHT + 2 * SPACE.GROUP
 Kit.WINDOW_SPACER = SPACE.GROUP
+Kit.WINDOW_LINE_INDENT = SPACE.LINE
 Kit.WINDOW_ROW_INSET = ROW_INSET
 Kit.WINDOW_TEXT_INSET = TEXT_INSET
 Kit.ROW_HEIGHT = LINE_HEIGHT + 2 * SPACE.NEAR
@@ -1507,9 +1509,9 @@ end
     flyout is a function returning the entries, on a menu of the row's own
     (row.menu, afterChange after every click there), or a kit menu several
     rows share. Without one, it's a plain line: no arrow, no highlight, and
-    the mouse passes through to the window. Place it with Kit.PlaceWindowRow;
-    anything the window lays over it (Buff Duty's icons) sits at a higher
-    frame level, between its two sides.
+    the mouse passes through to the window. Place it with Kit.PlaceWindowRow.
+    Nothing clickable sits on a row with a flyout: a button that belongs to it
+    goes on a plain row under it (Style Guide → MENUS → Sub-menus).
 ]]
 function Kit.AddWindowRow(frame, flyout, afterChange)
 	local row = CreateFrame("Button", nil, frame)

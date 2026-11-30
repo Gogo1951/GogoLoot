@@ -267,7 +267,7 @@ L["ITEM_LIST_BAGS_EMPTY_DESCRIPTION"] = "Jeder Gegenstand, den du bei dir trägs
 -- The button at the foot of every item list; each list's tooltip and confirmation say what it restores.
 L["ITEM_LIST_RESTORE"] = "Standard wiederherstellen"
 
--- Placeholder shown in the item lists until the client caches an item's info.
+-- Placeholder shown in the item lists until the client caches an item's info. Argument: the item's ID.
 L["LOADING_ITEM"] = "Lädt ID: %d"
 
 -- Appended to the Automated Rolls description.
@@ -306,7 +306,7 @@ L["WELCOME_MESSAGE_DESCRIPTION"] =
 	"Zeigt bei jedem Einloggen die Version von GogoLoot und wo du diese Einstellungen findest."
 L["MINIMAP_BUTTON_ENABLE"] = "Minikarten-Schaltfläche aktivieren"
 L["MINIMAP_BUTTON_CLICKS_DESCRIPTION"] =
-	"Zeigt die GogoLoot-Schaltfläche an der Minikarte. Fahre mit der Maus darüber, um das GogoLoot-Menü zu öffnen, oder nutze Linksklick, damit es offen bleibt."
+	"Zeigt die GogoLoot-Schaltfläche an der Minikarte. Fahre mit der Maus darüber, um das GogoLoot-Menü zu öffnen, oder nutze Linksklick, damit es etwas länger offen bleibt. Ein weiterer Linksklick schließt es."
 
 L["OPTIONS_COMMANDS_HEADER"] = "/Befehle"
 L["OPTIONS_COMMAND"] = "/gogo"
@@ -526,7 +526,7 @@ L["ROLLS_SAFETY_WARNING_SOUND_DESCRIPTION"] =
 -- Global Item Overrides, under Automated Rolls: items with a roll action of their own.
 L["ITEM_OVERRIDES_DESCRIPTION"] =
 	'Legt den Wurf für bestimmte Gegenstände fest, vorrangig vor deinen Einstellungen unter "Würfeln in Gruppe und Schlachtzug". Nur so würfelt GogoLoot auf einen Questgegenstand oder, solange "Beim Aufheben gebunden einschließen" aus ist, auf einen beim Aufheben gebundenen Gegenstand.'
--- Shown on Global Item Overrides and Character Overrides while Automated Rolls is off.
+-- Shown on Global Item Overrides and Character Overrides while Automated Rolls is off. Arguments: the feature's name, then its options page.
 L["OPTIONS_FEATURE_OFF_STATUS"] =
 	"%s ist aus, daher werden diese Einstellungen nicht verwendet. Der Schalter dafür ist auf der Seite %s."
 L["ITEM_OVERRIDES_ENABLE"] = "Globale Gegenstandsausnahmen aktivieren"
