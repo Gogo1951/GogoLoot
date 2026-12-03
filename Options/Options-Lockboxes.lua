@@ -57,14 +57,14 @@ end
 function ns.BuildLockboxOptions()
 	local hasTooltips = ns.GetLockpickingSkillName ~= nil
 	local skillName = hasTooltips and ns.GetLockpickingSkillName() or ""
+	local rogue = LOCALIZED_CLASS_NAMES_MALE.ROGUE or ""
+	local description = hasTooltips and L["LOCKBOXES_SECTION_DESCRIPTION"]:format(rogue, skillName)
+		or L["LOCKBOXES_SECTION_DESCRIPTION_NO_TOOLTIPS"]:format(rogue)
 	local options = {
 		type = "group",
 		name = L["TAB_LOCKBOXES"],
 		args = {
-			description = Kit.Desc(
-				L["LOCKBOXES_SECTION_DESCRIPTION"]:format(LOCALIZED_CLASS_NAMES_MALE.ROGUE or "", skillName),
-				1
-			),
+			description = Kit.Desc(description, 1),
 			spacerAfterDesc = Kit.Spacer(2),
 			notificationsOffNote = Kit.StatusLine(function()
 				if ns.db.profile.autoOpen then

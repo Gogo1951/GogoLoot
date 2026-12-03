@@ -136,11 +136,11 @@ ns.DiagnosticsStrings = {
 	LOOT_TITLE = "Loot Method",
 	LOOT_DESCRIPTION = "Shows what the game reports for your group's loot method and threshold, how "
 		.. TITLE
-		.. " reads it, the Automated Master Looting settings and destinations, what Tradable Gear Tint reads on your Bind on Pickup gear, why each slot in an open loot window would or wouldn't be handed out, and which message IDs resolved.",
+		.. " reads it, the Automated Master Looting settings and destinations, whether every group member's name has loaded, what Tradable Gear Tint reads on your Bind on Pickup gear, why each slot in an open loot window would or wouldn't be handed out, and which message IDs resolved.",
 	LOOTING_TITLE = "Speedy Loot Context",
 	LOOTING_DESCRIPTION = "Shows whether Speedy Loot can take loot right now: its switch, the game's Auto Loot setting and modifier key, the master looter stand-down, free space in each bag and the keyring, which loot window it hides, and what it reads on each slot of an open one. Then what the Loot Sounds read: their switches, where the open loot came from, and the game's sound settings.",
 	OPENING_TITLE = "Automated Opening Context",
-	OPENING_DESCRIPTION = "Shows every check that can hold Automated Opening back right now: its switch and hold-offs, combat, stealth, open windows, casting, free bag space, the Openables List, the lockbox switches, and whether Open Sesame is running too.",
+	OPENING_DESCRIPTION = "Shows every check that can hold Automated Opening back right now: its switch and hold-offs, what Open Now would open, combat, stealth, open windows, casting, free bag space, the Openables List, the lockbox switches, and whether Open Sesame is running too.",
 	LOCKED_TITLE = "Locked Boxes",
 	LOCKED_DESCRIPTION = "Lists every openable item and lockbox in your bags with its action, the level it needs, whether "
 		.. TITLE

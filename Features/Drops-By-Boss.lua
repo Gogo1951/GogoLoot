@@ -2,12 +2,7 @@
 -- GogoLoot Drops by Boss
 --------------------------------------------------------------------------------
 
---[[
-    What dropped in each raid, boss by boss. The first corpse looted within
-    ns.BOSS_LOOT_WINDOW of ENCOUNTER_END is taken as the boss's; any other
-    goes under Trash. Whoever opens the boss sends its drops to the group's
-    other GogoLoot users, so a raider who never opens it still sees them.
-]]
+-- The first corpse looted within ns.BOSS_LOOT_WINDOW of ENCOUNTER_END counts as the boss's; any other goes under Trash.
 local _, ns = ...
 local L = ns.L
 
@@ -109,7 +104,6 @@ end
 -- Watching the Raid
 --------------------------------------------------------------------------------
 
--- The last kill: its name, when, and once a corpse is looted, which corpse was the boss.
 local lastKill = nil
 
 local function OnEncounterEnd(_, encounterName, _, _, success)
@@ -151,7 +145,6 @@ local function OnLootOpened()
 	end
 end
 
--- A drop another GogoLoot user recorded.
 function ns.OnLootAddonMessage(kind, _, fields)
 	if kind == "DROP" and ns.db and ns.db.profile.lootMaster then
 		local bossName, sourceKey, count, itemLink = fields[1], fields[2], tonumber(fields[3]), fields[4]
@@ -167,7 +160,6 @@ local function ItemId(itemLink)
 	return itemLink and tonumber(string.match(itemLink, "item:(%d+)"))
 end
 
--- The newest boss's matching drop with no winner yet; trash is never marked.
 ---@param itemLink string
 ---@param winnerName string
 ---@param value number|nil
@@ -192,11 +184,7 @@ local function MarkWinner(itemLink, winnerName, value)
 	end
 end
 
---[[
-    A roll can finish more than once (its own clock, then the caller's result,
-    or a disqualification moving the win); the drop it marked first takes the
-    latest result.
-]]
+-- A roll can finish more than once (its clock, the caller's result, a disqualification); its first-marked drop takes the latest.
 function ns.OnDropRollFinished(session)
 	local item = session.dropItem
 	if item then

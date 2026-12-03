@@ -1,12 +1,9 @@
 --[[
-    GogoLoot's test suite. Runs outside the game against the fakes in
-    Tests/Fakes, so it can be run on every edit:
+    GogoLoot's test suite, run outside the game against Tests/Fakes:
 
-        lua Tests/Run.lua        (from the add-on folder)
+        lua5.1 Tests/Run.lua        (from the add-on folder)
 
-    These files are deliberately NOT listed in the TOC — the Style Guide keeps
-    real logic tests in the dev toolchain, never in the shipped Diagnostics
-    panel. They never load in game.
+    In no TOC: the Style Guide keeps logic tests in the dev toolchain, never in the shipped Diagnostics panel.
 ]]
 
 local ROOT = (arg and arg[0] or ""):match("^(.*)Tests/Run%.lua$") or "./"
@@ -129,6 +126,7 @@ local FILES = {
 	"Features/Loot-Tracker-Window.lua",
 	"Features/Tint-Tradable-Gear.lua",
 	"Features/Menu-Kit.lua",
+	"Features/Quick-Settings-Window.lua",
 	"Features/Minimap-Menu.lua",
 	"Features/Minimap-Button.lua",
 	"Diagnostics/Diagnostics-Core.lua",
@@ -153,9 +151,9 @@ local FILES = {
 	"Options/Options-Character-Rules.lua",
 	"Options/Options-Master-Looter.lua",
 	"Options/Options-Master-Looter-Ignore-List.lua",
-	"Options/Options-Master-Looter-Popup.lua",
 	"Options/Options-Roll-Macro.lua",
 	"Options/Options-Sanity-Check.lua",
+	"Options/Options-Tooltip-Roll-Preview.lua",
 	"Options/Options-Loot-Master.lua",
 	"Options/Options-Automated-Opening.lua",
 	"Options/Options-Openable-Items.lua",
@@ -283,10 +281,7 @@ local function openMasterLootSession(ns, env, count, itemNameFormat)
 	return state
 end
 
---[[
-    Ids must be dense from 1: the real scan walks GetGameMessageInfo upward and
-    stops at the first nil, hiding everything past a gap.
-]]
+-- Ids must be dense from 1: the real scan walks GetGameMessageInfo upward and stops at the first nil.
 ---@param env table
 ---@param constantName string
 ---@return number
@@ -367,6 +362,7 @@ test("the settings tree nests each child panel under its parent", function()
 		{ registry.ItemOverrides, "category:" .. registry.AutomatedRolls },
 		{ registry.CharacterRules, "category:" .. registry.AutomatedRolls },
 		{ registry.SanityCheck, "category:" .. registry.AutomatedRolls },
+		{ registry.TooltipRollPreview, "category:" .. registry.AutomatedRolls },
 		{ registry.AutomatedOpening, root },
 		{ registry.OpenableItems, "category:" .. registry.AutomatedOpening },
 		{ registry.Lockboxes, "category:" .. registry.AutomatedOpening },
@@ -462,10 +458,14 @@ test("the General panel carries every feature's switch above /Commands", functio
 	for index, key in ipairs(expectedOrder) do
 		local toggle = list[index]
 		check(toggle ~= nil and toggle.type == "toggle", key .. " has a switch there")
-		checkEqual(ns.L[ns.GetFeature(key).caption], toggle and toggle.name, key .. " in its place")
+		checkEqual(ns.L[ns.GetFeature(key).name], toggle and toggle.name, key .. " in its place, named without Enable")
 	end
-	checkEqual(ns.L["ROLLS_ENABLE"], list[1].name, "Automated Rolls leads")
-	checkEqual(ns.L["ROLL_MACRO_ENABLE"], list[#list].name, "Roll Macro closes")
+	checkEqual(ns.L["TAB_AUTOMATED_ROLLS"], list[1].name, "Automated Rolls leads")
+	checkEqual(
+		ns.L["TAB_ROLL_MACRO"],
+		list[#list].name,
+		"Roll Macro closes: Automated Roll Preview Tooltips isn't a core feature"
+	)
 
 	local toggle = toggles.speedyLoot
 	local enforced = 0
@@ -480,10 +480,7 @@ test("the General panel carries every feature's switch above /Commands", functio
 	checkEqual(1, enforced, "and enforces Auto Loot")
 end)
 
---[[
-    While on, every load puts back a macro deleted or edited by hand; with it
-    off, a load never touches a macro of the same name.
-]]
+-- On, every load restores a macro deleted or edited by hand; off, a load never touches a macro of that name.
 test("the Roll Macro switch adds and deletes one General macro", function()
 	local ns, env = loadAddon()
 	local state = env.__state
@@ -516,9 +513,15 @@ test("the Roll Macro switch adds and deletes one General macro", function()
 		check(row and row.order < panelArgs.raidRollNote.order, "and before the raid roll note")
 	end
 	local _, features = FeatureToggles(ns)
-	checkEqual(toggle.name, features.rollMacro.name, "the General switch is the panel's")
+	checkEqual(
+		ns.L["TAB_ROLL_MACRO"],
+		features.rollMacro.name,
+		"the General switch is the feature's name, without Enable"
+	)
 	checkEqual(toggle.desc, features.rollMacro.desc, "with the same tooltip")
-	checkEqual(false, ns.db.global.rollMacro, "off by default, account-wide")
+	checkEqual(true, ns.db.global.rollMacro, "on by default, account-wide")
+	ns.db.global.rollMacro = false
+	state.macros = {}
 
 	table.insert(state.macros, { name = ns.ROLL_MACRO_NAME, icon = 1, body = "/roll" })
 	fire(ns, "PLAYER_ENTERING_WORLD")
@@ -573,14 +576,14 @@ test("a feature's switch on the General panel is the one on its own panel", func
 		{ key = "lootNotifications", toggle = ns.BuildAnnouncementOptions().args.lootNotifications },
 	}
 	local speedyLoot = ns.BuildSpeedyLootOptions().args.speedyLoot
-	checkEqual(speedyLoot.name, features.speedyLoot.name, "speedyLoot: the same caption")
+	checkEqual(ns.L["TAB_SPEEDY_LOOT"], features.speedyLoot.name, "speedyLoot: the feature's name, without Enable")
 	checkEqual(speedyLoot.desc, features.speedyLoot.desc, "speedyLoot: the same tooltip")
 	features.speedyLoot.set(nil, false)
 	checkEqual(false, speedyLoot.get(), "speedyLoot: its own panel reads the General switch, account-wide")
 
 	for _, panel in ipairs(panels) do
 		local hub = features[panel.key]
-		checkEqual(panel.toggle.name, hub.name, panel.key .. ": the same caption")
+		checkEqual(ns.L[ns.GetFeature(panel.key).name], hub.name, panel.key .. ": the feature's name, without Enable")
 		checkEqual(panel.toggle.desc, hub.desc, panel.key .. ": the same tooltip")
 		hub.set(nil, false)
 		checkEqual(false, ns.db.profile[panel.key], panel.key .. ": the General switch writes the setting")
@@ -597,7 +600,9 @@ test("the feature switches sit two to a line", function()
 		checkNear(ns.OptionsKit.PAIR_WIDTH, toggle.width, toggle.name .. " takes half a row")
 	end
 	local group = ns.BuildGeneralOptions().args.features
-	checkEqual(#list / 2, group.args["pair" .. (#list / 2)] and #list / 2, "two to a row")
+	local rows = math.ceil(#list / 2)
+	checkEqual(rows, group.args["pair" .. rows] and rows, "two to a row")
+	checkEqual(nil, group.args["pair" .. (rows + 1)], "and no row more")
 end)
 
 test("settings land in the right scope", function()
@@ -854,10 +859,7 @@ test("a silent failure is reported when the slot still holds the item", function
 	openMasterLootSession(ns, env, 1)
 	env.__state.chat = {}
 
-	--[[
-	    No LOOT_SLOT_CLEARED, no error: the server said nothing at all. The
-	    fallback fires first and only then arms the batched report.
-	]]
+	-- No LOOT_SLOT_CLEARED, no error: the fallback fires first and only then arms the batched report.
 	Fake.advance(env, 2)
 	Fake.advance(env, 1)
 
@@ -1015,20 +1017,30 @@ test("Loot Window sends a quality back to the loot window", function()
 	checkEqual(0, #state.chat, "quietly")
 end)
 
-test("the pop-up carries the automation switch, and Send All Loot To leaves with it", function()
+local function quickRow(ns, label)
+	for index, entry in ipairs(ns.BuildQuickSettingsEntries()) do
+		if entry.left == label then
+			return entry, index
+		end
+	end
+end
+
+test("Quick Settings carries the automation switch, and Send All Loot To grays with it", function()
 	local ns, env = loadAddon()
+	local L = ns.L
 	local state = env.__state
 	state.inGroup = true
 	state.lootMethod = 2
-	local args = ns.BuildMasterLooterPopupOptions().args
-
-	check(args.masterLooterPopup.order < args.autoMasterLoot.order, "under the pop-up's own switch")
-	check(args.autoMasterLoot.order < args.announceDestinations.order, "above the destination messages")
-	checkEqual(ns.L["MASTER_LOOTER_AUTO_ENABLE"], args.autoMasterLoot.name, "the panel's own switch")
 	ns.db.profile.autoMasterLoot = true
-	check(not evaluate(args.sendAll.hidden), "Send All Loot To shows while it is on")
-	args.autoMasterLoot.set(nil, false)
-	check(evaluate(args.sendAll.hidden), "and leaves while it is off")
+	local switch, switchAt = quickRow(ns, L["TAB_MASTER_LOOTER"])
+	local _, announceAt = quickRow(ns, L["QUICK_SETTINGS_DESTINATION_ANNOUNCEMENTS"])
+	local sendAll, sendAllAt = quickRow(ns, L["MASTER_LOOTER_SEND_ALL"])
+	checkEqual("toggle", switch and switch.kind, "the automation switch")
+	check(switchAt < announceAt and announceAt < sendAllAt, "then Destination Announcements, then Send All Loot To")
+	checkEqual(false, sendAll.disabled, "Send All Loot To is live while it is on")
+	switch.onClick()
+	checkEqual(false, ns.db.profile.autoMasterLoot, "the switch turns it off")
+	checkEqual(true, (quickRow(ns, L["MASTER_LOOTER_SEND_ALL"])).disabled, "and Send All Loot To grays")
 end)
 
 --[[
@@ -1083,6 +1095,30 @@ local function tintedBagButton(ns, env, beforePaint)
 	state.hooks.ContainerFrame_Update(frame)
 	return button
 end
+
+-- The switch takes the whole line; Tint Color sits under it, its silver caption beside the swatch.
+test("Tint Color sits on its own row under Enable Tradable Gear Tint", function()
+	local ns = loadAddon()
+	local L = ns.L
+	local args = ns.BuildMasterLooterOptions().args
+	local toggle, row = args.tradableTintRow, args.tradableTintColorRow
+	checkEqual("toggle", toggle.type, "the switch")
+	checkEqual("full", toggle.width, "on a line of its own")
+	check(toggle.order < row.order, "Tint Color right under it")
+	local caption, swatch
+	for _, cell in pairs(row.args) do
+		if cell.type == "color" then
+			swatch = cell
+		elseif cell.name and cell.name ~= " " then
+			caption = cell
+		end
+	end
+	checkEqual(ns.OptionsKit.SubLabel(L["TRADABLE_TINT_COLOR"]), caption and caption.name, "a silver caption")
+	checkEqual("", swatch and swatch.name, "and the swatch alone beside it")
+	checkEqual(ns.OptionsKit.CONTROL_WIDTH, swatch.width, "in the control column")
+	ns.db.profile.tradableTintEnabled = false
+	checkEqual(true, row.hidden(), "gone while the tint is off")
+end)
 
 test("an open bag painted with the tint off is tinted when the tint turns on", function()
 	local ns, env = loadAddon()
@@ -1214,10 +1250,7 @@ test("changing the group's loot type clears the destinations", function()
 	checkEqual(nil, ns:GetSharedDestination(), "loot type change cleared every tier")
 end)
 
---[[
-    The leader's method change need not raise PARTY_LOOT_METHOD_CHANGED on every
-    member, so the roster event has to be able to notice it on its own.
-]]
+-- PARTY_LOOT_METHOD_CHANGED need not reach every member, so the roster event must notice a method change on its own.
 test("the roster event alone clears destinations when the method changed", function()
 	local ns, env = loadAddon()
 	local state = env.__state
@@ -1260,34 +1293,120 @@ end)
     checked on the pop-up and the panel is checked for agreement rather than
     re-asserted case by case.
 ]]
+test("Quick Settings reads as a window: its title, its two groups, and whose loot settings they are", function()
+	local ns, env = loadAddon()
+	local L = ns.L
+	local state = env.__state
+	state.inGroup = true
+	state.groupMembers = 3
+	state.lootMethod = 2
+	state.leaderUnit = "player"
+	state.unitNames.party1 = "Zed"
+	state.unitNames.party2 = "Abe"
+	local entries = ns.BuildQuickSettingsEntries()
+	checkEqual(ns.MenuKit.WindowTitle(L["QUICK_SETTINGS_TITLE"]), entries[1].left, "titled Quick Settings // GogoLoot")
+	checkEqual(L["QUICK_SETTINGS_MASTER_LOOTING"], entries[2].left, "Master Looting heads the first group")
+	checkEqual("section", entries[2].kind, "in gold")
+	local heading, at = quickRow(ns, L["QUICK_SETTINGS_GROUP_LOOT"])
+	checkEqual("section", heading and heading.kind, "Group Loot heads the second")
+	checkEqual("note", entries[at + 1].kind, "with a gray note under it")
+	checkEqual(
+		L["MASTER_LOOTER_CURRENT_LOOT_CONTROLLED_BY"]:format(ns:GetGroupLeaderName()),
+		entries[at + 1].left,
+		"naming whose settings they are"
+	)
+	checkEqual(
+		L["QUICK_SETTINGS_SEND_ALL_DESCRIPTION"],
+		(function()
+			local lines = {}
+			quickRow(ns, L["MASTER_LOOTER_SEND_ALL"]).tooltip({
+				SetText = function() end,
+				AddLine = function(_, text)
+					lines[#lines + 1] = text
+				end,
+			})
+			return lines[1]
+		end)(),
+		"Send All Loot To's tooltip says it sends every quality to one player"
+	)
+
+	local flyout = ns.BuildQuickSettingsFlyout("sendAll")
+	checkEqual(L["MASTER_LOOTER_DESTINATION_LOOT_WINDOW"], flyout[1].left, "its flyout lists Loot Window first")
+	checkEqual(L["MASTER_LOOTER_DESTINATION_SELF"], flyout[2].left, "then Self")
+	check(
+		flyout[3].left:find("Abe", 1, true) ~= nil and flyout[4].left:find("Zed", 1, true) ~= nil,
+		"then the group A to Z"
+	)
+end)
+
+test("Quick Settings opens in the center, a pick keeps it open, and Escape or its close button shuts it", function()
+	local ns, env = loadAddon()
+	local state = env.__state
+	state.inGroup = true
+	state.groupMembers = 2
+	state.lootMethod = 2
+	state.leaderUnit = "player"
+	ns.db.profile.autoMasterLoot = true
+	ns:ShowMasterLooterPopup()
+	check(ns.IsMasterLooterPopupShown(), "it opens")
+	local named = false
+	for _, name in ipairs(env.UISpecialFrames) do
+		named = named or name == "GogoLootQuickSettings"
+	end
+	check(named, "named for Escape")
+
+	ns.BuildQuickSettingsFlyout("sendAll")[2].onClick()
+	checkEqual("self", ns:GetSharedDestinationChoice(), "a pick sets every quality")
+	check(ns.IsMasterLooterPopupShown(), "and leaves the window open")
+
+	local frame, handle, close
+	for _, created in ipairs(state.createdFrames) do
+		if rawget(created, "frameName") == "GogoLootQuickSettings" then
+			frame = created
+		end
+	end
+	for _, created in ipairs(state.createdFrames) do
+		if rawget(created, "parent") == frame and frame then
+			if created.scripts.OnDragStop then
+				handle = created
+			elseif created.scripts.OnClick and rawget(created, "highlight") == nil then
+				close = created
+			end
+		end
+	end
+	frame:SetPoint("TOPLEFT", env.UIParent, "TOPLEFT", 40, -50)
+	handle.scripts.OnDragStop()
+	checkEqual(nil, ns.db.profile.quickSettingsPosition, "dragging its title saves nothing")
+
+	close.scripts.OnClick()
+	check(not ns.IsMasterLooterPopupShown(), "the close button shuts it")
+	ns:ShowMasterLooterPopup()
+	checkEqual("CENTER", frame.lastPoint[1], "and it opens again in the center")
+	checkEqual(0, frame.lastPoint[4], "not where it was dragged")
+end)
+
 test("the loot threshold row hides under free for all", function()
 	local ns, env = loadAddon()
 	local state = env.__state
 	state.inGroup = true
 	state.groupMembers = 2
 	state.leaderUnit = "player"
-
-	local popupArgs = ns.BuildMasterLooterPopupOptions().args
 	local panelArgs = ns.BuildMasterLooterOptions().args
+	local function threshold()
+		return quickRow(ns, env.LOOT_THRESHOLD)
+	end
 
 	state.lootMethod = 2 -- Master loot.
-	check(not evaluate(popupArgs.lootThreshold.hidden), "threshold shown under master loot")
-	check(popupArgs.lootThreshold.args.cell1.hidden == nil, "its label rides in its row, never orphaned")
-
+	check(threshold() ~= nil, "threshold shown under master loot")
 	state.lootMethod = 3 -- Group loot: the threshold still decides what rolls.
-	check(not evaluate(popupArgs.lootThreshold.hidden), "threshold shown under group loot")
-
+	check(threshold() ~= nil, "threshold shown under group loot")
 	state.lootMethod = 4 -- Need before greed: quality still decides what rolls.
-	check(not evaluate(popupArgs.lootThreshold.hidden), "threshold shown under need before greed")
-
+	check(threshold() ~= nil, "threshold shown under need before greed")
 	state.lootMethod = 1 -- Round robin: whole drops in turn, quality ignored.
-	check(evaluate(popupArgs.lootThreshold.hidden), "threshold hidden under round robin")
-
+	check(threshold() == nil, "threshold gone under round robin")
 	state.lootMethod = 0 -- Free for all.
-	check(evaluate(popupArgs.lootThreshold.hidden), "threshold hidden under free for all")
-	check(popupArgs.lootThreshold.args.cell1.hidden == nil, "its label rides in its row, never orphaned")
-	check(evaluate(popupArgs.spacerAfterLootType.hidden), "the paired spacer hidden too, so no double gap")
-	check(not evaluate(popupArgs.lootMethod.hidden), "the loot method itself stays visible")
+	check(threshold() == nil, "threshold gone under free for all")
+	check(quickRow(ns, env.LOOT_METHOD) ~= nil, "the loot method itself stays")
 
 	check(evaluate(panelArgs.lootThreshold.hidden), "the options panel hides it on the same terms")
 	check(evaluate(panelArgs.spacerAfterLootType.hidden), "and hides its spacer too")
@@ -1296,74 +1415,80 @@ end)
 -- The destination is GogoLoot's own setting, so it stays usable by non-leaders.
 test("the loot method and threshold are greyed out for non-leaders", function()
 	local ns, env = loadAddon()
+	local L = ns.L
 	local state = env.__state
 	state.inGroup = true
 	state.groupMembers = 2
 	state.lootMethod = 2
 	state.unitNames.party1 = "Hippobob"
-
-	local popupArgs = ns.BuildMasterLooterPopupOptions().args
+	ns.db.profile.autoMasterLoot = true
 	local panelArgs = ns.BuildMasterLooterOptions().args
+	local function disabled(label)
+		return (quickRow(ns, label)).disabled
+	end
 
 	state.leaderUnit = "party1"
-	check(evaluate(popupArgs.lootMethod.args.cell2.disabled), "loot method greyed out for a member")
-	check(evaluate(popupArgs.lootThreshold.args.cell2.disabled), "loot threshold greyed out for a member")
-	check(not evaluate(popupArgs.sendAll.args.cell2.disabled), "the destination stays usable")
+	checkEqual(true, disabled(env.LOOT_METHOD), "loot method greyed out for a member")
+	checkEqual(true, disabled(env.LOOT_THRESHOLD), "loot threshold greyed out for a member")
+	checkEqual(false, disabled(L["MASTER_LOOTER_SEND_ALL"]), "the destination stays usable")
 	check(evaluate(panelArgs.lootMethod.args.cell2.disabled), "the options panel greys the method out too")
 	check(evaluate(panelArgs.lootThreshold.args.cell2.disabled), "and the threshold")
 
 	state.leaderUnit = "player"
-	check(not evaluate(popupArgs.lootMethod.args.cell2.disabled), "the leader can change the method")
-	check(not evaluate(popupArgs.lootThreshold.args.cell2.disabled), "and the threshold")
+	checkEqual(false, disabled(env.LOOT_METHOD), "the leader can change the method")
+	checkEqual(false, disabled(env.LOOT_THRESHOLD), "and the threshold")
 
 	-- Solo there is no group to set a method for, so both stay greyed.
 	state.inGroup = false
-	check(evaluate(popupArgs.lootMethod.args.cell2.disabled), "greyed out again once solo")
-	check(evaluate(popupArgs.lootThreshold.args.cell2.disabled), "threshold greyed out once solo")
+	checkEqual(true, disabled(env.LOOT_METHOD), "greyed out again once solo")
+	checkEqual(true, disabled(env.LOOT_THRESHOLD), "threshold greyed out once solo")
 end)
 
 --[[
     The pop-up carries the switch because it is the window a player most wants
     to turn it off from. One row builder keeps both surfaces in step.
 ]]
-test("the pop-up carries the same on/off switch as the panel", function()
-	local ns = loadAddon()
+test("Quick Settings' Options line carries the pop-up switch, then GogoLoot Options", function()
+	local ns, env = loadAddon()
+	local L = ns.L
 	local panelToggle = ns.BuildMasterLooterOptions().args.masterLooterPopup
-	local popupToggle = ns.BuildMasterLooterPopupOptions().args.masterLooterPopup
+	local entries = ns.BuildQuickSettingsEntries()
+	local line = entries[#entries]
+	checkEqual(env.OPTIONS, line.left, "the Options line closes the window")
+	checkEqual("options", line.submenu, "and opens its flyout")
 
-	check(popupToggle ~= nil, "the pop-up has the toggle at all")
-	checkEqual("toggle", popupToggle.type, "and it is a toggle")
-	checkEqual(panelToggle.name, popupToggle.name, "reading the same as the panel's")
-	checkEqual(1, popupToggle.order, "at the very top of the window")
+	local flyout = ns.BuildQuickSettingsFlyout("options")
+	checkEqual(L["QUICK_SETTINGS_POPUP"], flyout[1].left, "the pop-up switch first")
+	checkEqual("toggle", flyout[1].kind, "as a switch")
+	checkEqual("separator", flyout[3].kind, "then a separator")
+	checkEqual(L["MENU_OPTIONS"], flyout[4].left, "then GogoLoot Options")
 
 	ns.db.profile.masterLooterPopup = true
-	check(popupToggle.get(), "it reads the live setting")
-	popupToggle.set(nil, false)
-	check(not ns.db.profile.masterLooterPopup, "and writes it")
+	checkEqual(true, flyout[1].on, "it reads the live setting")
+	flyout[1].onClick()
+	checkEqual(false, ns.db.profile.masterLooterPopup, "and writes it")
 	check(not panelToggle.get(), "which the panel's copy reads back immediately")
 end)
 
 -- The destination only means anything under master loot.
-test("send all loot to hides unless the method is master loot", function()
+test("send all loot to grays unless the method is master loot", function()
 	local ns, env = loadAddon()
+	local L = ns.L
 	local state = env.__state
 	state.inGroup = true
 	state.groupMembers = 2
 	state.leaderUnit = "player"
 	ns.db.profile.autoMasterLoot = true
-
-	local popupArgs = ns.BuildMasterLooterPopupOptions().args
+	local function disabled()
+		return (quickRow(ns, L["MASTER_LOOTER_SEND_ALL"])).disabled
+	end
 
 	state.lootMethod = 2
-	check(not evaluate(popupArgs.sendAll.hidden), "shown under master loot")
-	check(popupArgs.sendAll.args.cell1.hidden == nil, "its label rides in its row, never orphaned")
-
+	checkEqual(false, disabled(), "live under master loot")
 	state.lootMethod = 3
-	check(evaluate(popupArgs.sendAll.hidden), "hidden under group loot")
-	check(popupArgs.sendAll.args.cell1.hidden == nil, "its label rides in its row, never orphaned")
-
+	checkEqual(true, disabled(), "gray under group loot")
 	state.lootMethod = 0
-	check(evaluate(popupArgs.sendAll.hidden), "hidden under free for all")
+	checkEqual(true, disabled(), "gray under free for all")
 
 	-- The Master Looter panel keeps its row on show whatever the method, while automation is on.
 	local panelArgs = ns.BuildMasterLooterOptions().args
@@ -1407,6 +1532,7 @@ test("the master looter panel hides what tunes the automation, and keeps the gro
 		tradableTintDesc = true,
 		spacerAfterTradableTintDesc = true,
 		tradableTintRow = true,
+		tradableTintColorRow = true,
 	}
 
 	ns.db.profile.autoMasterLoot = false
@@ -1751,7 +1877,9 @@ test("the automated rolls panel hides everything behind its master switch", func
 		end
 	end
 
+	-- With a group on Need, so the Safety Warning's Example has a warning to show.
 	ns.db.profile.autoGreed = true
+	ns.db.profile.autoRollActionParty = ns.NEED
 	for key, entry in pairs(args) do
 		check(not evaluate(entry.hidden), key .. " comes back once automated rolls are on")
 	end
@@ -1926,10 +2054,7 @@ test("a toggle's setting leaves its line while the toggle is off", function()
 	end
 end)
 
---[[
-    AceGUI cuts a long checkbox caption short, and a translation can run half
-    again as long, so a caption too wide for the label column takes the line.
-]]
+-- AceGUI cuts long checkbox captions short, so a caption too wide for the label column (translations run long) takes the line.
 test("a caption too long to share its line sends the setting to the line below", function()
 	local ns = loadAddon()
 	ns.OptionsKit.ToggleWidth = function()
@@ -2132,6 +2257,20 @@ test("a panel below its switch leaves with it, gaps included", function()
 end)
 
 -- It works with nothing opening, so nothing on it hides behind the Automated Opening switch.
+test("Automated Opening shows the line it prints when the bags fill, after its sub-toggles", function()
+	local ns = loadAddon()
+	local args = ns.BuildAutomatedOpeningOptions().args
+	ns.db.profile.autoOpen = true
+	check(args.fishingPoleRow.order < args.pausedExampleRow.order, "after the last sub-toggle")
+	local example = args.pausedExampleRow.args.lines.args.cell1.name()
+	check(
+		example:find(ns.L["MESSAGE_OPENING_PAUSED"]:format(ns.MIN_FREE_SLOTS), 1, true) ~= nil,
+		"the paused line, with the free slots it waits for"
+	)
+	ns.db.profile.autoOpen = false
+	checkEqual(true, args.pausedExampleRow.hidden(), "gone while Automated Opening is off")
+end)
+
 test("Lockboxes is a child panel of Automated Opening", function()
 	local ns = loadAddon()
 	local args = ns.BuildLockboxOptions().args
@@ -2210,10 +2349,7 @@ test("the Ignore notice lives on the Openables List and never hides", function()
 	)
 end)
 
---[[
-    While opening is off it shows Speedy Loot's left-in-the-window notice
-    instead, the one that still prints then.
-]]
+-- While opening is off it shows Speedy Loot's left-in-the-window notice instead, the one that still prints then.
 test("the Ignore notice's example is its real printed line", function()
 	local ns, env = loadAddon()
 	local L = ns.L
@@ -2747,11 +2883,7 @@ test("crossing a zone border without a loading screen opens nothing either", fun
 	checkEqual(1, opened.count, "no second window from the border crossing")
 end)
 
---[[
-    Freezing the tracked state through the settle window rather than updating it
-    is what keeps this case: the first reading afterwards still compares against
-    the state from before the loading screen.
-]]
+-- The settle window freezes the tracked state, so the first reading afterwards compares against the pre-loading-screen state.
 test("a promotion that lands mid-loading-screen opens the window once it settles", function()
 	local ns, env = loadAddon()
 	local opened = watchPopup(ns)
@@ -2859,10 +2991,7 @@ test("a login that settles solo clears the destinations; a grouped login or a re
 	end
 end)
 
---[[
-    The same false-then-true shape can arrive without any zone change at all,
-    whenever the loot API simply has no answer yet.
-]]
+-- The same false-then-true shape arrives without any zone change whenever the loot API has no answer yet.
 test("a loot method the client cannot answer for is not a demotion", function()
 	local ns, env = loadAddon()
 	local opened = watchPopup(ns)
@@ -2896,11 +3025,9 @@ end)
 --------------------------------------------------------------------------------
 
 --[[
-    The same transient the pop-up freezes against reaches two more consumers.
-    ns:SafeGetLootMethod maps the client's nil answer to "group", so a zoning
-    master-loot group is observed as master -> group and the destination reset
-    fires; the leaver sweep reads the same window's empty roster as everyone
-    having left. Both must ignore it, and neither may record it.
+    The zoning transient reaches two more consumers: ns:SafeGetLootMethod reads its nil as "group", which
+    would fire the destination reset, and the leaver sweep reads its empty roster as everyone leaving.
+    Both must ignore it, and neither may record it.
 ]]
 local function masterLootSetupWithDestinations(ns, env)
 	-- Becoming master looter opens the window; stub it out as the pop-up tests do.
@@ -2952,11 +3079,7 @@ test("a genuine loot method change still clears the destinations", function()
 	checkEqual(nil, ns.db.profile.destinations.epic, "the setup is scoped to one master-loot session")
 end)
 
---[[
-    Frozen, not swallowed: the reading during the window is discarded WITHOUT
-    being recorded, so the first one afterwards still compares against the
-    pre-zone method and the change lands a beat late rather than never.
-]]
+-- Frozen, not swallowed: the mid-window reading is never recorded, so the change lands a beat late rather than never.
 test("a loot method change made mid-loading-screen lands once it settles", function()
 	local ns, env = loadAddon()
 	local state = masterLootSetupWithDestinations(ns, env)
@@ -3020,6 +3143,13 @@ test("a member who can't be named is never taken for a leaver", function()
 
 	checkEqual("bob", ns.db.profile.destinations.epic, "no tier moved while a member can't be named")
 	checkEqual(0, chatCount(env), "and nobody announced as having left")
+
+	-- At login a raider's name reads Unknown until it has loaded.
+	state.unitNames.party1 = env.UNKNOWNOBJECT
+	fire(ns, "GROUP_ROSTER_UPDATE")
+
+	checkEqual("bob", ns.db.profile.destinations.epic, "no tier moved while a name hasn't loaded")
+	checkEqual(0, chatCount(env), "and nobody announced as having left then either")
 end)
 
 test("a destination saved with a realm suffix still matches its member", function()
@@ -3264,10 +3394,7 @@ test("a trade summary writes coin in the client's own symbols", function()
 	check(chatContaining(env, "5po 2pa 3pc") ~= nil, "gold, silver and copper take the client's own symbols")
 end)
 
---[[
-    The order WoW Forever sends: our item goes in, we accept, and then, as the
-    trade executes, our slot empties again just before the result arrives.
-]]
+-- WoW Forever's order: our item goes in, we accept, then our slot empties as the trade executes, just before the result.
 test("what we gave survives the window emptying as the trade completes", function()
 	local ns, env = loadAddon()
 	local state = env.__state
@@ -3523,10 +3650,7 @@ test("an item id the client lacks never holds the cache watcher open", function(
 	)
 end)
 
---[[
-    A default row this client doesn't have is never seeded: a slip in a flavor
-    folder must not reach the saved list, where it could never load.
-]]
+-- A default row this client doesn't have is never seeded: a flavor-folder slip must not reach the saved list, where it could never load.
 test("seeding skips a default item this client doesn't have", function()
 	local ns, env = loadAddon()
 	env.__state.itemsNotOnClient[5002] = true
@@ -3702,10 +3826,7 @@ test("named timers replace rather than stack", function()
 	checkEqual(1, runs, "the cancelled timer did not fire")
 end)
 
---[[
-    Cancelling forgets the identifier, so the timer scheduled next under that
-    same name must not inherit the cancelled one's generation.
-]]
+-- Cancelling forgets the identifier, so the next timer under that name must not inherit the cancelled one's generation.
 test("a cancelled timer cannot fire in place of its replacement", function()
 	local ns, env = loadAddon()
 	local ran = {}
@@ -3744,10 +3865,7 @@ test("every locale carries the same keys as enUS", function()
 	end
 end)
 
---[[
-    Style Guide → Slash Commands. Every locale carries its own copy of the
-    line, so one left behind would show a command that no longer exists.
-]]
+-- Style Guide → Slash Commands. Every locale carries its own copy, so a stale one would show a command that no longer exists.
 test("every locale's /Commands line shows the registered command", function()
 	local _, env = loadAddon()
 	-- rawget: the fake environment answers every other global with a stub.
@@ -3894,10 +4012,7 @@ test("an automated roll prints the item and the roll it made", function()
 	checkEqual(0, #state.prints, "and nothing is printed")
 end)
 
---[[
-    A moment after the loading screen. Greed, the open world, a /reload, and
-    re-entering the same instance soon after say nothing.
-]]
+-- A moment after the loading screen. Greed, the open world, a /reload and re-entering the same instance soon after say nothing.
 test("entering a dungeon set to Need or Pass warns, with a sound", function()
 	local ns, env = loadAddon()
 	local state = env.__state
@@ -3992,6 +4107,7 @@ test("the automated rolls panel ends with a Safety Warnings section", function()
 	for index = 2, #inOrder do
 		check(inOrder[index - 1].order < inOrder[index].order, "row " .. index .. " comes after the one before it")
 	end
+	ns.db.profile.autoRollActionParty = ns.NEED
 	checkEqual(false, args.rollSafetyWarningSoundRow.hidden(), "Play Sound shows while the warning is on")
 	checkEqual(false, args.rollSafetyWarningExampleRow.hidden(), "and so does its Example")
 	ns.db.profile.rollSafetyWarning = false
@@ -4000,6 +4116,53 @@ test("the automated rolls panel ends with a Safety Warnings section", function()
 	ns.db.profile.rollSafetyWarning = true
 	ns.db.profile.autoGreed = false
 	checkEqual(true, args.rollSafetyWarning.hidden(), "the section leaves with the master switch")
+end)
+
+-- Each Example shows what the Party and Raid settings would print, and leaves while they would print nothing.
+test("Automated Rolls' Examples follow the Party and Raid settings", function()
+	local ns, env = loadAddon()
+	local args = ns.BuildAutomatedRollOptions().args
+	local L = ns.L
+	local profile = ns.db.profile
+	profile.autoGreed = true
+	profile.printRolledItems = true
+	local function printExample()
+		return args.printRolledItemsExampleRow.args.lines.args.cell1.name()
+	end
+	local function warningExample()
+		return args.rollSafetyWarningExampleRow.args.lines.args.cell1.name()
+	end
+	local function sample(quality)
+		return ns.OptionsExampleLink(ns.SAMPLE_ITEM_IDS[quality])
+	end
+
+	profile.autoRollActionParty, profile.autoRollThresholdParty = ns.NEED, 3
+	check(
+		printExample():find(L["MESSAGE_ROLL_PRINT"]:format(env.NEED, sample(3)), 1, true) ~= nil,
+		"Print Item follows In Party's roll and quality"
+	)
+	profile.autoRollActionParty = ns.MANUAL
+	profile.autoRollActionRaid, profile.autoRollThresholdRaid = ns.PASS, 1
+	check(
+		printExample():find(L["MESSAGE_ROLL_PASS_PRINT"]:format(sample(1)), 1, true) ~= nil,
+		"and In Raid's while Party is Manual"
+	)
+	profile.autoRollActionRaid = ns.MANUAL
+	checkEqual(true, args.printRolledItemsExampleRow.hidden(), "hidden while both are Manual")
+
+	checkEqual(
+		true,
+		args.rollSafetyWarningExampleRow.hidden(),
+		"the warning's Example hides with neither on Need or Pass"
+	)
+	profile.autoRollActionParty = ns.GREED
+	profile.autoRollActionRaid, profile.autoRollThresholdRaid = ns.NEED, 4
+	checkEqual(false, args.rollSafetyWarningExampleRow.hidden(), "and shows once one is")
+	check(
+		warningExample():find(ns.BuildRollSafetyWarning(ns.NEED, 4), 1, true) ~= nil,
+		"naming that group's roll and quality"
+	)
+	check(warningExample():find(ns.GetQualityColor(4), 1, true) ~= nil, "the quality in its color")
 end)
 
 -- The player still has the roll window for it.
@@ -5427,7 +5590,6 @@ local function equipFishingPole(state)
 	state.equipped[16] = itemLink(FISHING_POLE, "Fishing Pole")
 end
 
--- Runs a forced scan, then the first open tick.
 local function scanAndTick(ns, env)
 	finishWorldLoad(ns, env)
 	ns.ScheduleOpeningScan(true)
@@ -6081,6 +6243,122 @@ test("a fishing pole holds opening once told, and taking it off resumes without 
 	checkEqual(1, #state.usedContainerItems, "taking the pole off resumes opening")
 end)
 
+--[[
+    Open Now sets aside a hold the player chose, opens what waits one at a
+    time, stacks in full, and the hold is back once they are open. Full bags
+    are never set aside.
+]]
+test("Open Now opens what waits under a fishing pole, then the hold comes back", function()
+	local ns, env = loadAddon()
+	local state = env.__state
+	-- An open uses one container, as the game's does.
+	local use = env.C_Container.UseContainerItem
+	env.C_Container.UseContainerItem = function(bagIndex, slotIndex)
+		use(bagIndex, slotIndex)
+		local slot = state.bags[bagIndex][slotIndex]
+		if slot.count and slot.count > 1 then
+			slot.count = slot.count - 1
+		else
+			state.bags[bagIndex][slotIndex] = nil
+		end
+	end
+	local function settle()
+		for _ = 1, 60 do
+			Fake.advance(env, 0.5)
+		end
+	end
+	putInBag(env, 0, 1, CLAM, "Big-mouth Clam", { count = 2 })
+	putInBag(env, 0, 2, CLAM, "Big-mouth Clam")
+	checkEqual(0, ns.CountOpenNow(), "nothing to count while no hold stands in the way")
+	equipFishingPole(state)
+	scanAndTick(ns, env)
+	checkEqual(0, #state.usedContainerItems, "the pole holds opening")
+	checkEqual(3, ns.CountOpenNow(), "three wait, the stack counted in full")
+
+	ns.OpenNow()
+	settle()
+	checkEqual(3, #state.usedContainerItems, "Open Now opens all three, one at a time")
+	checkEqual(0, ns.CountOpenNow(), "and none is left")
+
+	putInBag(env, 0, 3, CLAM, "Big-mouth Clam")
+	ns.ScheduleOpeningScan(true)
+	settle()
+	checkEqual(3, #state.usedContainerItems, "a clam that arrives after waits: the hold is back")
+
+	state.freeSlotsPerBag = 0
+	ns.ScheduleOpeningScan(true)
+	checkEqual(0, ns.CountOpenNow(), "with the bags full there is nothing to count")
+	ns.OpenNow()
+	settle()
+	checkEqual(3, #state.usedContainerItems, "and Open Now never opens into full bags")
+end)
+
+test("Open Now finishes a stack even when each loot window closes before its recheck", function()
+	local ns, env = loadAddon()
+	local state = env.__state
+	local use = env.C_Container.UseContainerItem
+	env.C_Container.UseContainerItem = function(bagIndex, slotIndex)
+		use(bagIndex, slotIndex)
+		local slot = state.bags[bagIndex][slotIndex]
+		if slot.count and slot.count > 1 then
+			slot.count = slot.count - 1
+		else
+			state.bags[bagIndex][slotIndex] = nil
+		end
+		-- The server answers a moment later, and Speedy Loot empties the window well inside the recheck delay.
+		env.C_Timer.After(0.05, function()
+			fire(ns, "LOOT_READY")
+			fire(ns, "LOOT_CLOSED")
+		end)
+	end
+	putInBag(env, 0, 1, CLAM, "Big-mouth Clam", { count = 3 })
+	equipFishingPole(state)
+	scanAndTick(ns, env)
+	checkEqual(3, ns.CountOpenNow(), "a stack of three waits behind the pole")
+
+	ns.OpenNow()
+	for _ = 1, 60 do
+		Fake.advance(env, 0.5)
+	end
+	checkEqual(3, #state.usedContainerItems, "Open Now opens the whole stack")
+	checkEqual(0, ns.CountOpenNow(), "and none is left")
+
+	putInBag(env, 0, 2, CLAM, "Big-mouth Clam")
+	ns.ScheduleOpeningScan(true)
+	for _ = 1, 60 do
+		Fake.advance(env, 0.5)
+	end
+	checkEqual(3, #state.usedContainerItems, "then the hold is back")
+end)
+
+test("the menu offers Open Now under the hold's note, with how many wait", function()
+	local ns, env = loadAddon()
+	local L = ns.L
+	local state = env.__state
+	local function openNow()
+		local entries = ns.BuildMenuEntries()
+		for index, entry in ipairs(entries) do
+			if entry.left == L["MENU_OPEN_NOW"] then
+				return entry, entries[index - 1]
+			end
+		end
+	end
+	putInBag(env, 0, 1, CLAM, "Big-mouth Clam")
+	putInBag(env, 0, 2, CLAM, "Big-mouth Clam")
+	checkEqual(nil, openNow(), "no Open Now while opening runs")
+	equipFishingPole(state)
+	local row, before = openNow()
+	checkEqual("action", row and row.kind, "a blue action row while the pole holds opening")
+	checkEqual(L["MENU_OPENING_FISHING_POLE"], before and before.left, "right under the hold's note")
+	checkEqual(L["MENU_OPEN_NOW_COUNT"]:format(2), row.right, "saying how many wait")
+	checkEqual(true, row.closes, "it closes the menu")
+	checkEqual(ns.OpenNow, row.onClick, "and opens them")
+	state.bags[0][2] = nil
+	checkEqual(L["MENU_OPEN_NOW_COUNT_ONE"]:format(1), (openNow()).right, "one, in the singular")
+	state.bags[0][1] = nil
+	checkEqual(nil, openNow(), "gone while nothing waits")
+end)
+
 test("an ordinary main-hand weapon doesn't hold opening", function()
 	local ns, env = loadAddon()
 	local state = env.__state
@@ -6393,10 +6671,7 @@ test("speedy loot puts arrows in a quiver, but never a bag in a profession bag",
 	check(bagEnv.LootFrame:IsShown(), "which stays up")
 end)
 
---[[
-    The window is gone, so the player is told in chat with the client's reason
-    and hears the inventory-full line, once per cooldown, only after such a pass.
-]]
+-- The window is gone, so chat gives the client's reason and the inventory-full line plays, once per cooldown, only after such a pass.
 test("a pickup refused after speedy loot closed the window is reported once", function()
 	local ns, env = loadAddon()
 	env.__state.itemNames[2589] = { name = "Linen Cloth", quality = 1 }
@@ -6661,10 +6936,7 @@ end)
 -- Loot Notifications: the master switch
 --------------------------------------------------------------------------------
 
---[[
-    Even hand-outs with no toggle of their own stay silent. The sounds are the
-    player's alone and answer to their own toggles, so they still play.
-]]
+-- Even hand-outs with no toggle of their own stay silent; the sounds are the player's alone and still play.
 test("with announcements off, nothing is posted, and the sounds still play", function()
 	local ns, env = loadAddon()
 	local state = env.__state
@@ -6701,10 +6973,12 @@ test("with announcements off, nothing is posted, and the sounds still play", fun
 	checkEqual(1, chatCount(env), "switched back on, announcements go out again")
 end)
 
-test("the trade window checkbox and the pop-up's toggle leave with announcements", function()
+test("the trade window checkbox and Quick Settings' toggle leave with announcements", function()
 	local ns, env = loadAddon()
 	local toggle = ns.BuildAnnouncementOptions().args.lootNotifications
-	local popupArgs = ns.BuildMasterLooterPopupOptions().args
+	local function announceRow()
+		return quickRow(ns, ns.L["QUICK_SETTINGS_DESTINATION_ANNOUNCEMENTS"])
+	end
 	fire(ns, "TRADE_SHOW")
 	local checkbox
 	for _, frame in ipairs(env.__state.createdFrames) do
@@ -6713,15 +6987,15 @@ test("the trade window checkbox and the pop-up's toggle leave with announcements
 		end
 	end
 	check(checkbox ~= nil and checkbox:IsShown(), "the trade window carries the checkbox")
-	check(not evaluate(popupArgs.announceDestinations.hidden), "and the pop-up its destination toggle")
+	check(announceRow() ~= nil, "and Quick Settings its destination toggle")
 
 	toggle.set(nil, false)
 	check(checkbox and not checkbox:IsShown(), "switching notifications off takes the checkbox away")
-	check(evaluate(popupArgs.announceDestinations.hidden), "and the pop-up's toggle")
+	check(announceRow() == nil, "and Quick Settings' toggle")
 
 	toggle.set(nil, true)
 	check(checkbox and checkbox:IsShown(), "switching them back on returns the checkbox")
-	check(not evaluate(popupArgs.announceDestinations.hidden), "and the toggle")
+	check(announceRow() ~= nil, "and the toggle")
 
 	fire(ns, "TRADE_CLOSED")
 	check(checkbox and not checkbox:IsShown(), "closing the trade takes the checkbox with it")
@@ -7082,10 +7356,7 @@ test("the Group boxes add the group's loot with its looter", function()
 	check(not toastShowing(env, "Runecloth|h|r ("), "with no name after it")
 end)
 
---[[
-    The bags may take the item before the loot line prints or after, so the
-    count is read as the toast goes up and again whenever the bags settle.
-]]
+-- The bags may take the item before or after the loot line prints, so the count is read at the toast and again as the bags settle.
 test("Show Bag Count adds what the player now carries, landing once the bags settle", function()
 	local ns, env = loadAddon()
 	local profile = ns.db.profile
@@ -7125,10 +7396,7 @@ test("Show Bag Count adds what the player now carries, landing once the bags set
 	end
 end)
 
---[[
-    Winning Roll: from the roll lines and the won line that follow a roll, or,
-    with the game's roll spam turned down, from the won line alone.
-]]
+-- Winning Roll reads the roll lines and the won line after them, or the won line alone with the game's roll spam turned down.
 test("a loot or roll line parsed twice gives the same answer both times", function()
 	local ns, env = loadAddon()
 	local hammer = itemLink(15259, "Hefty Battlehammer", "1eff00")
@@ -7406,10 +7674,7 @@ test("a client with no roll-won window gets none, and no option", function()
 	check(ns.BuildLootToastOptions().args.blizzardRollWonToggle.hidden(), "and the option stays off the panel")
 end)
 
---[[
-    Print Winner Summary reads the game's roll lines whether or not they are
-    drawn. It needs Hide Roll Messages; the toasts needn't be on.
-]]
+-- Print Winner Summary reads the roll lines whether or not they are drawn. It needs Hide Roll Messages, not the toasts.
 test("two copies of one item rolled at once keep their own winning rolls", function()
 	local ns, env = loadAddon()
 	local profile = ns.db.profile
@@ -7588,6 +7853,32 @@ test("the handle's Lock Position button locks it and keeps the toasts on", funct
 	check(ns.db.profile.lootToastsIntroSeen, "and counts as meeting the handle")
 end)
 
+-- Titled as every window is, and Escape puts it away as a right-click does.
+test("the handle reads Loot Toasts // GogoLoot, and Escape locks it", function()
+	local ns, env = loadAddon()
+	local L = ns.L
+	ns.db.profile.lootToasts = true
+	ns.SetLootToastsUnlocked(true)
+	local handle = ns.GetLootToastAnchor()
+	checkEqual(ns.MenuKit.WindowTitle(L["LOOT_TOASTS_HANDLE_TITLE"]), handle.title:GetText(), "the window's title")
+	local lines = handle.label:GetText()
+	check(
+		lines:find(L["LOOT_TOASTS_CLICK_DRAG"], 1, true) ~= nil
+			and lines:find(L["LOOT_TOASTS_RIGHT_CLICK_LOCK"], 1, true) ~= nil,
+		"then how to move it and lock it"
+	)
+	local named = false
+	for _, name in ipairs(env.UISpecialFrames) do
+		named = named or name == "GogoLootLootToastAnchor"
+	end
+	check(named, "named for Escape")
+	handle:Hide()
+	handle:GetScript("OnHide")(handle)
+	check(not ns.AreLootToastsUnlocked(), "Escape locks it")
+	check(ns.db.profile.lootToasts, "and leaves Loot Toasts on")
+	check(ns.db.profile.lootToastsIntroSeen, "and counts as meeting the handle")
+end)
+
 test("toasts introduce themselves once per profile", function()
 	local ns = loadAddon()
 	ns.db.profile.lootToasts = true
@@ -7644,6 +7935,81 @@ test("a lockbox tooltip names the skill it needs, for a rogue by default", funct
 	check(not tooltipHasLine(env.GameTooltip, ns.L["ADDON_TITLE"]), "and a clam gets no block at all")
 end)
 
+-- Every GogoLoot block on a tooltip opens alike: what it is on the left, GogoLoot on the right, rows one step in.
+test("GogoLoot's tooltip blocks open with what they are, GogoLoot on the right, rows one step in", function()
+	local ns, env = loadAddon(nil, function(env)
+		env.GetNumSkillLines = function()
+			return 0
+		end
+	end)
+	local L = ns.L
+	fire(ns, "PLAYER_LOGIN")
+	local function headerAt(tooltip, title)
+		for index, line in ipairs(tooltip.lines) do
+			if line == title then
+				return index
+			end
+		end
+	end
+
+	env.__state.playerClassFile = "ROGUE"
+	putInBag(env, 0, 1, IRON_LOCKBOX, "Iron Lockbox", { locked = true })
+	local tooltip = env.GameTooltip
+	tooltip:SetBagItem(0, 1)
+	local skillName = ns.GetLockpickingSkillName()
+	local at = headerAt(tooltip, skillName)
+	check(skillName ~= nil and at ~= nil, "a lockbox's block is headed by the game's own name for Lockpicking")
+	checkEqual(L["ADDON_SHORT_NAME"], at and tooltip.rightLines[at], "with GogoLoot on the right")
+	check(tooltip.lines[at + 1]:find("^" .. ns.TOOLTIP_INDENT) ~= nil, "its row one step in")
+	rawget(tooltip, "__postHooks").SetBagItem(tooltip, 0, 1)
+	checkEqual(at + 1, #tooltip.lines, "and a tooltip drawn again gets no second block")
+
+	-- Automated Roll Preview adds its block during the build, before this hook runs.
+	tooltip:SetLines({ "Iron Lockbox", env.LOCKED })
+	ns:AddTooltipHeader(tooltip, L["ROLL_PREVIEW_TOOLTIP_HEADER"])
+	rawget(tooltip, "__postHooks").SetBagItem(tooltip, 0, 1)
+	check(
+		headerAt(tooltip, skillName) ~= nil,
+		"another GogoLoot block above it doesn't keep the Lockpicking block away"
+	)
+
+	fire(ns, "TRADE_SHOW")
+	local checkbox
+	for _, frame in ipairs(env.__state.createdFrames) do
+		if rawget(frame, "frameName") == "GogoLootTradeAnnounceCheckbox" then
+			checkbox = frame
+		end
+	end
+	tooltip:ClearLines()
+	checkbox.scripts.OnEnter(checkbox)
+	checkEqual(L["TAB_TRADE_ANNOUNCEMENTS"], tooltip.lines[1], "the trade box's tooltip is headed by what it is")
+	checkEqual(L["ADDON_SHORT_NAME"], tooltip.rightLines[1], "with GogoLoot on the right, not a line of its own")
+	checkEqual(ns.TOOLTIP_INDENT .. L["TRADE_WHEN"], tooltip.lines[4], "When one step in")
+	checkEqual(ns.TOOLTIP_INDENT .. L["TRADE_CHANNEL"], tooltip.lines[5], "and Channel")
+
+	putInBag(env, 0, 2, BLUE_SACK_OF_GEMS, "Blue Sack of Gems")
+	ns.db.profile.autoOpen = true
+	local sealed
+	for _, entry in ipairs(ns.BuildMenuEntries()) do
+		if entry.kind == "item" and entry.right == L["OPENING_TAG_SEALED"] then
+			sealed = entry
+		end
+	end
+	local recorded = {}
+	sealed.tooltip({
+		SetHyperlink = function() end,
+		AddLine = function(_, text)
+			recorded[#recorded + 1] = { text }
+		end,
+		AddDoubleLine = function(_, left, right)
+			recorded[#recorded + 1] = { left, right }
+		end,
+	})
+	checkEqual(L["OPENING_TAG_SEALED"], recorded[2][1], "a sealed container's tooltip is headed by its tag")
+	checkEqual(L["ADDON_SHORT_NAME"], recorded[2][2], "with GogoLoot on the right")
+	check(recorded[3] ~= nil, "then why it stays sealed")
+end)
+
 test("a lockbox in the loot window gets the same block as in the bags", function()
 	local ns, env = loadAddon(nil, function(env)
 		env.GameTooltip.SetLootItem = function(self, slotIndex)
@@ -7698,6 +8064,11 @@ test("without Lockbox Tooltips loaded, the Lockboxes panel drops its rows", func
 	local args = ns.BuildLockboxOptions().args
 	checkEqual(nil, args.tooltipsRow, "and leaves where it doesn't, as on MoP Classic")
 	check(args.notificationsRow ~= nil, "while the notices stay")
+	checkEqual(
+		ns.L["LOCKBOXES_SECTION_DESCRIPTION_NO_TOOLTIPS"]:format("Rogue"),
+		args.description.name,
+		"and the description says only who picks a lockbox, with no blank where the skill would go"
+	)
 end)
 
 test("WoW Forever never reads a skill rank, even with skill-line globals put back", function()
@@ -7953,7 +8324,8 @@ test("More Features counts and lists only its own switches", function()
 	local ns, env = loadAddon()
 	local L = ns.L
 	local rows = ns.BuildMenuFlyout("features")
-	local expected = { "speedyLoot", "lootToasts", "lootSoundsEnabled", "autoMasterLoot", "rollMacro" }
+	local expected =
+		{ "speedyLoot", "lootToasts", "lootSoundsEnabled", "autoMasterLoot", "rollMacro", "tooltipRollPreview" }
 	checkEqual(#expected, #rows, "one row per set-and-forget feature")
 	for index, setting in ipairs(expected) do
 		local feature = ns.GetFeature(setting)
@@ -7973,16 +8345,17 @@ test("More Features counts and lists only its own switches", function()
 	ns.db.profile.lootSoundsEnabled = false
 	ns.db.profile.autoMasterLoot = false
 	ns.db.global.rollMacro = false
+	ns.db.profile.tooltipRollPreview = false
 	checkEqual(1, (ns.CountMoreFeatures()), "one of them on")
 	check(countText():find(L["MENU_FEATURE_COUNT_ON"]:format(1), 1, true) ~= nil, "the title says 1 On")
-	check(countText():find(L["MENU_FEATURE_COUNT_OFF"]:format(4), 1, true) ~= nil, "and 4 Off")
+	check(countText():find(L["MENU_FEATURE_COUNT_OFF"]:format(5), 1, true) ~= nil, "and 5 Off")
 
 	ns.db.profile.autoGreed = false
 	ns.db.profile.autoOpen = false
 	ns.db.profile.lootNotifications = false
 	local on, off = ns.CountMoreFeatures()
 	checkEqual(1, on, "a block's switch never counts")
-	checkEqual(4, off, "on either side")
+	checkEqual(5, off, "on either side")
 
 	-- A row flips its switch the way the options do, side effects first.
 	local printed = #env.__state.prints
@@ -8015,9 +8388,12 @@ test("the mini-map menu reads back what Automated Rolls rolls in each context", 
 		"|T"
 			.. ns.ROLL_ICONS[ns.GREED]
 			.. ":0:0:0:0:32:32:0:32:0:32:255:255:255|t "
-			.. L["MENU_ROLLS_SETTING"]:format("Greed", L["THRESHOLD_AND_LOWER"]:format("Uncommon")),
+			.. L["MENU_ROLLS_SETTING"]:format(
+				"Greed",
+				ns.GetQualityColor(2) .. L["THRESHOLD_AND_LOWER"]:format("Uncommon") .. "|r"
+			),
 		party and party.right,
-		"and reads its roll with Greed's coin and its quality"
+		"and reads its roll with Greed's coin and its quality in the item color"
 	)
 	checkEqual("value", party and party.kind, "as a value row, so the kit draws it all in light yellow")
 	checkEqual(nil, party and party.rightColor, "with no color of its own")
@@ -8087,7 +8463,7 @@ test("a roll context's flyout sets its roll, quality and Bind on Pickup, and lin
 			"the qualities Poor to Epic: " .. quality
 		)
 		checkEqual(quality == 2, row and row.selected, "only Uncommon is checked: " .. quality)
-		checkEqual(nil, row and row.left:find("|c", 1, true), "no color of its own, nothing dimmed: " .. quality)
+		check(row and row.left:find(ns.GetQualityColor(quality), 1, true) ~= nil, "each in its item color: " .. quality)
 	end
 
 	find(rows, ns.ROLL_OVERRIDE_LABELS[ns.NEED]).onClick()
@@ -8227,10 +8603,7 @@ local function rollAuditParty(env)
 	env.__state.playerClassFile = "DRUID"
 end
 
---[[
-    Hovering an item lists Needs, then Greeds, then Pass, then No Roll for
-    anyone who never picked, the player as You.
-]]
+-- Hovering an item lists Needs, Greeds, Pass, then No Roll for anyone who never picked; the player shows as You.
 test("Roll Audit lists each roll's winner, then everyone's roll in order", function()
 	local ns, env = loadAddon()
 	local L = ns.L
@@ -8244,11 +8617,11 @@ test("Roll Audit lists each roll's winner, then everyone's roll in order", funct
 
 	local auditRow
 	for _, entry in ipairs(ns.BuildMenuEntries()) do
-		if entry.left == L["MENU_ROLL_AUDIT"] then
+		if entry.left == L["MENU_RECENT_ROLLS"] then
 			auditRow = entry
 		end
 	end
-	checkEqual("rollAudit", auditRow and auditRow.submenu, "the Roll Audit row opens Recent Rolls")
+	checkEqual("rollAudit", auditRow and auditRow.submenu, "the Recent Rolls row opens Recent Rolls")
 
 	local rows = ns.BuildMenuFlyout("rollAudit")
 	checkEqual(L["MENU_RECENT_ROLLS"], rows[1].left, "Recent Rolls heads it")
@@ -8269,6 +8642,70 @@ test("Roll Audit lists each roll's winner, then everyone's roll in order", funct
 	checkEqual("|cff" .. ns.CLASS_COLORS.DRUID .. L["MENU_ROLL_AUDIT_YOU"] .. "|r", lines[4].left, "then You")
 	checkEqual(L["MENU_ROLL_AUDIT_NO_ROLL"], lines[4].right, "who never picked")
 end)
+
+test(
+	"Roll Messages, then Recent Rolls, then Sanity Check; its submenu picks the summary or the game's lines",
+	function()
+		local ns = loadAddon()
+		local L = ns.L
+		local function rows()
+			local entries = ns.BuildMenuEntries()
+			for index, entry in ipairs(entries) do
+				if entry.left == L["ROLLS_MESSAGES_HEADER"] then
+					return entry, entries[index + 1], entries[index + 2]
+				end
+			end
+		end
+		local row, after, last = rows()
+		checkEqual("rollMessages", row and row.submenu, "Roll Messages opens its submenu")
+		checkEqual(L["MENU_RECENT_ROLLS"], after and after.left, "with Recent Rolls right below it")
+		checkEqual(L["MENU_SANITY_CHECK"], last and last.left, "then Sanity Check")
+		checkEqual("action", last and last.kind, "a link")
+		ns.OpenOptionsPanel = function(_, key)
+			ns.openedPanel = key
+		end
+		last.onClick()
+		checkEqual("SanityCheck", ns.openedPanel, "Sanity Check opens Options at the Loot Roll Sanity Check")
+		checkEqual(L["MENU_ROLL_MESSAGES_SUMMARY"], row.right, "showing the summary, as it ships")
+
+		local flyout = ns.BuildMenuFlyout("rollMessages")
+		checkEqual(L["ROLLS_MESSAGES_HEADER"], flyout[1].left, "Roll Messages heads it")
+		checkEqual(L["MENU_ROLL_MESSAGES_SUMMARY"], flyout[2].left, "the summary first")
+		checkEqual(true, flyout[2].selected, "checked")
+		local lines = {}
+		flyout[2].tooltip({
+			SetText = function(_, text)
+				lines[#lines + 1] = text
+			end,
+			AddLine = function(_, text)
+				lines[#lines + 1] = text
+			end,
+		})
+		checkEqual(L["MENU_ROLL_MESSAGES_SUMMARY"], lines[1], "its tooltip names it")
+		check(
+			lines[4]:find(L["LOOT_TOASTS_ROLL_RESULT"]:format("Need", 78), 1, true) ~= nil,
+			"and ends on a sample line"
+		)
+		local standard = flyout[3]
+		checkEqual(3, #flyout, "nothing but the two picks under the heading")
+		checkEqual(L["MENU_ROLL_MESSAGES_STANDARD"], standard.left, "then the game's own lines")
+		checkEqual(false, standard.selected, "not checked")
+		checkEqual("function", type(standard.tooltip), "with what it does on hover")
+
+		standard.onClick()
+		checkEqual(false, ns.db.profile.hideRollMessages, "picking the game's lines turns Hide Roll Messages off")
+		checkEqual(L["MENU_ROLL_MESSAGES_STANDARD"], (rows()).right, "and the row says so")
+
+		ns.db.profile.hideRollMessages = true
+		ns.db.profile.winnerSummary = ns.WINNER_SUMMARY_NONE
+		checkEqual(L["ROLLS_WINNER_SUMMARY_NONE"], (rows()).right, "hidden with no summary reads as the page's words")
+		flyout = ns.BuildMenuFlyout("rollMessages")
+		checkEqual(false, flyout[2].selected or flyout[3].selected, "and checks neither pick")
+		flyout[2].onClick()
+		checkEqual(true, ns.db.profile.hideRollMessages, "picking the summary keeps the game's lines hidden")
+		checkEqual(ns.WINNER_SUMMARY_PRINT, ns.db.profile.winnerSummary, "and prints the summary")
+	end
+)
 
 test("Roll Audit's empty list, a roll everyone passed, and the newest roll first", function()
 	local ns, env = loadAddon()
@@ -8293,6 +8730,36 @@ test("Roll Audit's empty list, a roll everyone passed, and the newest roll first
 	checkEqual(cloth, rows[3].link, "then the one before")
 	checkEqual(L["MENU_ROLL_AUDIT_ALL_PASSED"], rows[3].right, "which everyone passed")
 	checkEqual("MUTED", rows[3].rightColor, "in gray")
+end)
+
+-- The row counts the rolls; the list shows the newest eight, then a note counting the rest.
+test("Recent Rolls counts its rolls on its row and lists the newest eight", function()
+	local ns, env = loadAddon()
+	local L = ns.L
+	rollAuditParty(env)
+	local function auditRow()
+		for _, entry in ipairs(ns.BuildMenuEntries()) do
+			if entry.left == L["MENU_RECENT_ROLLS"] then
+				return entry
+			end
+		end
+	end
+	checkEqual(nil, auditRow().right, "nothing on the right while it is empty")
+	local links = {}
+	for index = 1, 10 do
+		links[index] = itemLink(14000 + index, "Item " .. index, "ffffff")
+		fire(ns, "CHAT_MSG_LOOT", env.LOOT_ROLL_ALL_PASSED:format(index, links[index]))
+		if index == 1 then
+			checkEqual(L["MENU_RECENT_ROLLS_COUNT_ONE"]:format(1), auditRow().right, "one roll, in the singular")
+		end
+	end
+	checkEqual(L["MENU_RECENT_ROLLS_COUNT"]:format(10), auditRow().right, "ten rolls counted")
+	local rows = ns.BuildMenuFlyout("rollAudit")
+	checkEqual(links[10], rows[2].link, "the newest first")
+	checkEqual(links[3], rows[9].link, "eight of them")
+	checkEqual("note", rows[10].kind, "then a gray note")
+	checkEqual(L["MENU_MORE"]:format(2), rows[10].left, "counting the other two")
+	checkEqual(10, #rows, "and nothing after it")
 end)
 
 -- With the game's roll spam turned down, only the won line prints.
@@ -8325,10 +8792,7 @@ test("Roll Audit starts over in a different instance, and keeps its list in the 
 	checkEqual(0, #ns.GetRollAudit(), "and gone in a different one")
 end)
 
---[[
-    After the game's lines: the title with GogoLoot on the right, then a Party
-    row and a Raid row. Nothing while Automated Rolls is off.
-]]
+-- After the game's lines: the title with GogoLoot on the right, a Party row, a Raid row. Nothing while Automated Rolls is off.
 test("an item's tooltip says what Automated Rolls would roll in a party and a raid", function()
 	local ns, env = loadAddon()
 	local L = ns.L
@@ -8350,10 +8814,12 @@ test("an item's tooltip says what Automated Rolls would roll in a party and a ra
 		return ns.GREED, "QUALITY"
 	end
 
+	checkEqual(false, ns.db.profile.tooltipRollPreview, "off by default")
+	ns.db.profile.tooltipRollPreview = true
 	ns.db.profile.autoGreed = true
 	hook(tooltip)
 	checkEqual(3, #doubles, "a title and two rows")
-	checkEqual(L["TAB_AUTOMATED_ROLLS"], doubles[1][1], "Automated Rolls heads it")
+	checkEqual(L["ROLL_PREVIEW_TOOLTIP_HEADER"], doubles[1][1], "Automated Roll Preview heads it")
 	checkEqual(L["ADDON_SHORT_NAME"], doubles[1][2], "with GogoLoot on the right")
 	checkEqual("  " .. env.PARTY, doubles[2][1], "then Party")
 	checkEqual(ns.ROLL_OVERRIDE_LABELS[ns.GREED], doubles[2][2], "rolling Greed")
@@ -8366,6 +8832,11 @@ test("an item's tooltip says what Automated Rolls would roll in a party and a ra
 	checkEqual(0, #doubles, "nothing while Automated Rolls is off")
 
 	ns.db.profile.autoGreed = true
+	ns.db.profile.tooltipRollPreview = false
+	hook(tooltip)
+	checkEqual(0, #doubles, "nor while Automated Roll Preview Tooltips is off")
+	ns.db.profile.tooltipRollPreview = true
+
 	ns.DecidePlayerRoll = function()
 		return nil, nil
 	end
@@ -8870,10 +9341,7 @@ test("validate data checks spells too, each in its own block", function()
 	check(report:find("PICK_LOCK", 1, true) ~= nil, "with the row's own key beside it")
 end)
 
---[[
-    The panel's tabs exist only while the gate is on, left out rather than
-    hidden, since hidden tabs still draw an empty bordered frame.
-]]
+-- The tabs exist only while the gate is on: left out, not hidden, since a hidden tab still draws an empty bordered frame.
 test("the diagnostic tabs are left out of the panel until it is enabled", function()
 	local ns = loadAddon()
 	local off = ns.BuildDiagnosticsOptions()
@@ -8975,10 +9443,7 @@ local function ListLayout(listArgs)
 	return table.concat(texts, ", ")
 end
 
---[[
-    The boxes sit in the label column at one width, the two dropdowns in the
-    control column. Restore Defaults closes the list, below its last row.
-]]
+-- The boxes sit in the label column at one width, the dropdowns in the control column; Restore Defaults closes the list.
 test("every item list opens with its add line, a blank line, then the filter line", function()
 	local ns = loadAddon()
 	local L = ns.L
@@ -9053,10 +9518,7 @@ test("the kind filter offers the list's own headers and shows only the one picke
 	state.itemNames[5104] = { name = "Apple Crate", itemType = "Miscellaneous", itemSubType = "Junk" }
 	state.itemNames[5105] = { name = "Worn Reports", itemType = "Quest", itemSubType = "Quest" }
 
-	--[[
-	    Each list holds the four typed items; the Openables List also holds its
-	    defaults, which the fake can't type: under no header, offering no kind.
-	]]
+	-- Each list holds the four typed items; the Openables List also holds its defaults, which the fake can't type: no header, no kind.
 	ns.db.profile.ignoredItemsSolo = { [5101] = ns.NEED, [5102] = ns.NEED, [5103] = ns.NEED, [5104] = ns.NEED }
 	ns.db.profile.ignoredItemsMaster = { [5101] = true, [5102] = true, [5103] = true, [5104] = true }
 	for itemIdentifier = 5101, 5104 do
@@ -9240,10 +9702,7 @@ test("an item just added sits under New at the top until the list is filtered or
 	checkEqual(nil, ListLayout(listArgs()):find(L["ITEM_LIST_NEW"], 1, true), "as does closing the window")
 end)
 
---[[
-    Adding never depends on knowing to press Enter. Each way in fires
-    OnEnterPressed, which AceConfigDialog hands to the entry's set.
-]]
+-- Adding never depends on knowing to press Enter: each way in fires OnEnterPressed, which AceConfigDialog hands to the set.
 test("the add box adds from its Add button, from Enter, and from a dropped item", function()
 	local ns, env = loadAddon()
 	local widget = env.__state.widgetConstructors[ns.ITEM_LIST_ADD_WIDGET_TYPE]()

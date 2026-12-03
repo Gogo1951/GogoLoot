@@ -68,12 +68,10 @@ function ns:InitMinimap()
 	LibDBIcon:Register(ADDON_NAME, brokerObject, ns.db.profile.minimap)
 
 	--[[
-	    On Camelot and Mainline, LibDBIcon's Retail ring has an off-center hole
-	    wider than the 18px square icon, so the icon is masked round, grown to 20
-	    so its rim tucks under the gold, and nudged onto the hole (tuned by eye on
-	    Forever). An icon swap keeps all three. Set by hand, not through
-	    SetButtonIcon, whose ResetButtonIcon errors when another add-on has
-	    replaced the icon.
+	    LibDBIcon's Retail ring has an off-center hole wider than the icon, so it
+	    is masked round, grown and nudged (tuned by eye on Forever); an icon swap
+	    keeps all three. Not SetButtonIcon: its ResetButtonIcon errors when
+	    another add-on has replaced the icon.
 	]]
 	local button = LibDBIcon:GetMinimapButton(ADDON_NAME)
 	if (ns.FLAVOR == "Camelot" or ns.FLAVOR == "Mainline") and button and button.icon then

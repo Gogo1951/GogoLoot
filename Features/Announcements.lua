@@ -11,10 +11,9 @@ local GetColor = ns.GetColor
 --------------------------------------------------------------------------------
 
 --[[
-    Printed: "GogoLoot // <body>", so a printed body carries its own end
-    punctuation. Sent: "{rt4} <body> // GogoLoot" on every channel, so a sent
-    body carries none. Announce is the only sender, and Enable Loot
-    Announcements (lootNotifications) silences everything it sends.
+    A printed body carries its own end punctuation; a sent one, followed by
+    "// GogoLoot", carries none. Announce is the only sender, and
+    lootNotifications silences everything it sends.
 ]]
 
 ---@param text string
@@ -113,10 +112,8 @@ end
 --------------------------------------------------------------------------------
 
 --[[
-    A quiet window holds lines back across a loading screen, when a pause and
-    its resume can land a second apart, and an identical line within
-    ns.STATUS_REPEAT_COOLDOWN prints once. StatusPrint returns false only for a
-    line the quiet window held back, which the caller still owes.
+    The quiet window holds lines back across a loading screen. StatusPrint
+    returns false only for a held line, which the caller still owes.
 ]]
 local quietUntil = 0
 local lastStatusText = nil

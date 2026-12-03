@@ -2,11 +2,7 @@
 -- GogoLoot Auto Loot
 --------------------------------------------------------------------------------
 
---[[
-    Speedy Loot and Automated Opening both need the game's Auto Loot, so it is
-    enforced while either is on; the two switches are the opt-out. It prints
-    nothing: both features' descriptions disclose it.
-]]
+-- Enforced silently while Speedy Loot or Automated Opening is on: both switch descriptions disclose it.
 local _, ns = ...
 
 ---@return boolean

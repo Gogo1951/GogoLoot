@@ -40,7 +40,6 @@ local function IsFeatureOn(feature)
 	return store and store[feature.setting] and true or false
 end
 
--- After every row click: open options pages, the menu and the button's icon redraw.
 local function AfterChange()
 	ns.RefreshSettings()
 end
@@ -117,7 +116,7 @@ local function SealedContainerRows()
 			row.tooltip = function(tooltip)
 				tooltip:SetHyperlink(container.link)
 				tooltip:AddLine(" ")
-				tooltip:AddLine(ns.GetColor("TITLE") .. L["ADDON_SHORT_NAME"] .. "|r")
+				ns:AddTooltipHeader(tooltip, container.tag or L["ADDON_SHORT_NAME"])
 				tooltip:AddLine(ns.GetColor("HELP") .. container.note .. "|r", nil, nil, nil, true)
 			end
 		end
@@ -178,11 +177,19 @@ local ROLL_CONTEXTS = {
 -- Poor to Epic: the qualities Up to Quality offers, lowest first.
 local THRESHOLD_ORDER = { 0, 1, 2, 3, 4 }
 
+-- A quality threshold in its item color ("Uncommon & Lower" in green), as the options page shows it.
+local function ThresholdLabel(quality)
+	local label = ns.ROLL_THRESHOLD_LABELS[quality]
+	if not label then
+		return ""
+	end
+	return ns.GetQualityColor(quality) .. label .. "|r"
+end
+
 -- Manual has no art; a blank of the same size, cut from the Pass art's transparent corner, keeps the labels lined up.
 local ICON_SIZE = 32 -- The art's square; only the ratio matters for the crop
 local BLANK_ICON = "|T" .. ns.ROLL_ICONS[ns.PASS] .. ":0:0:0:0:" .. ICON_SIZE .. ":" .. ICON_SIZE .. ":0:1:0:1|t"
 
--- A roll's icon then a space.
 local function RollIcon(action)
 	local path = ns.ROLL_ICONS[action]
 	if not path then
@@ -210,8 +217,37 @@ function ns.MenuRollSetting(context)
 	if action == ns.MANUAL then
 		return actionLabel
 	end
-	local thresholdLabel = ns.ROLL_THRESHOLD_LABELS[profile[context.thresholdKey]] or ""
+	local thresholdLabel = ThresholdLabel(profile[context.thresholdKey])
 	return RollIcon(action) .. L["MENU_ROLLS_SETTING"]:format(actionLabel, thresholdLabel)
+end
+
+--[[
+    Roll Messages: the Automated Rolls page's Hide Roll Messages and the winner
+    summary beside it, as two picks. Hidden with no summary, a mix only that
+    page makes, reads as the page's own words and checks neither pick.
+]]
+local function ShowingWinnerSummary()
+	local profile = ns.db.profile
+	return profile.hideRollMessages and profile.winnerSummary == ns.WINNER_SUMMARY_PRINT
+end
+
+---@return string
+function ns.MenuRollMessagesSetting()
+	if not ns.db.profile.hideRollMessages then
+		return L["MENU_ROLL_MESSAGES_STANDARD"]
+	end
+	if ShowingWinnerSummary() then
+		return L["MENU_ROLL_MESSAGES_SUMMARY"]
+	end
+	return L["ROLLS_WINNER_SUMMARY_NONE"]
+end
+
+local function RecentRollsCount()
+	local count = #ns.GetRollAudit()
+	if count == 0 then
+		return nil
+	end
+	return (count == 1 and L["MENU_RECENT_ROLLS_COUNT_ONE"] or L["MENU_RECENT_ROLLS_COUNT"]):format(count)
 end
 
 local function RollSettingRows()
@@ -225,7 +261,22 @@ local function RollSettingRows()
 			submenu = context.flyout,
 		}
 	end
-	rows[#rows + 1] = { kind = "value", left = L["MENU_ROLL_AUDIT"], submenu = "rollAudit" }
+	rows[#rows + 1] = {
+		kind = "value",
+		left = L["ROLLS_MESSAGES_HEADER"],
+		right = ns.MenuRollMessagesSetting(),
+		submenu = "rollMessages",
+	}
+	rows[#rows + 1] =
+		{ kind = "value", left = L["MENU_RECENT_ROLLS"], right = RecentRollsCount(), submenu = "rollAudit" }
+	rows[#rows + 1] = {
+		kind = "action",
+		left = L["MENU_SANITY_CHECK"],
+		closes = true,
+		onClick = function()
+			ns:OpenOptionsPanel("SanityCheck")
+		end,
+	}
 	return rows
 end
 
@@ -292,7 +343,7 @@ local function RollAuditFlyout()
 			end or nil,
 		}
 	end
-	Kit.List(entries, rows)
+	Kit.List(entries, rows, LIST_MAX)
 	return entries
 end
 
@@ -343,13 +394,15 @@ local function RollContextFlyout(context)
 	rows[#rows + 1] = { kind = "section", left = L["ROLLS_UP_TO_QUALITY"] }
 	for _, quality in ipairs(THRESHOLD_ORDER) do
 		local selected = profile[context.thresholdKey] == quality
-		rows[#rows + 1] = ChoiceRow(ns.ROLL_THRESHOLD_LABELS[quality] or "", selected, context.thresholdKey, quality)
+		rows[#rows + 1] = ChoiceRow(ThresholdLabel(quality), selected, context.thresholdKey, quality)
 	end
 	rows[#rows + 1] = { kind = "spacer" }
 	rows[#rows + 1] = {
 		kind = "toggle",
 		left = L["ROLLS_INCLUDE_BIND_ON_PICKUP"],
 		on = profile[context.bindOnPickupKey] and true or false,
+		-- The kit grays an Off switch's name; this one stays white, only its Off gray.
+		leftColor = "TEXT",
 		tooltip = Kit.OptionTooltip(L["ROLLS_INCLUDE_BIND_ON_PICKUP"], L["ROLLS_INCLUDE_BIND_ON_PICKUP_DESCRIPTION"]),
 		onClick = function()
 			profile[context.bindOnPickupKey] = not profile[context.bindOnPickupKey]
@@ -362,6 +415,61 @@ local function RollContextFlyout(context)
 		PageLink(L["TAB_ITEM_OVERRIDES"], "ItemOverrides", not profile.customRollList and L["MENU_OFF"] or nil)
 	rows[#rows + 1] = PageLink(L["TAB_CHARACTER_RULES"], "CharacterRules")
 	rows[#rows + 1] = PageLink(L["TAB_SANITY_CHECK"], "SanityCheck")
+	return rows
+end
+
+-- The summary's own line, as chat shows it: a sample Druid winning a green on Need.
+local EXAMPLE_WINNER_CLASS = "DRUID"
+local EXAMPLE_ITEM_QUALITY = 2
+local EXAMPLE_ROLL = 78
+
+local function WinnerSummaryExample()
+	local winner = ns.GetClassColor(EXAMPLE_WINNER_CLASS) .. ns.SAMPLE_NAMES[EXAMPLE_WINNER_CLASS] .. "|r"
+	local item = ns.OptionsExampleLink(ns.SAMPLE_ITEM_IDS[EXAMPLE_ITEM_QUALITY])
+	local rollText = L["LOOT_TOASTS_ROLL_RESULT"]:format(NEED, EXAMPLE_ROLL)
+	return ns.BuildPrintMessage(L["MESSAGE_ROLL_WON_PRINT"]:format(winner, item, rollText))
+end
+
+local function RollMessageChoice(label, selected, hide, tooltip)
+	return {
+		kind = "choice",
+		left = label,
+		selected = selected,
+		tooltip = tooltip,
+		closes = true,
+		onClick = function()
+			local profile = ns.db.profile
+			profile.hideRollMessages = hide
+			if hide then
+				profile.winnerSummary = ns.WINNER_SUMMARY_PRINT
+			end
+		end,
+	}
+end
+
+local function SummaryTooltip(tooltip)
+	Kit.OptionTooltip(
+		L["MENU_ROLL_MESSAGES_SUMMARY"],
+		L["MENU_ROLL_MESSAGES_SUMMARY_DESCRIPTION"]:format(NEED, GREED, PASS)
+	)(tooltip)
+	tooltip:AddLine(" ")
+	tooltip:AddLine(WinnerSummaryExample(), 1, 1, 1, true)
+end
+
+-- The picks alone; what each does is on hover, as every other menu row keeps it.
+---@return table[]
+local function RollMessagesFlyout()
+	local rows = { { kind = "section", left = L["ROLLS_MESSAGES_HEADER"] } }
+	rows[#rows + 1] = RollMessageChoice(L["MENU_ROLL_MESSAGES_SUMMARY"], ShowingWinnerSummary(), true, SummaryTooltip)
+	rows[#rows + 1] = RollMessageChoice(
+		L["MENU_ROLL_MESSAGES_STANDARD"],
+		not ns.db.profile.hideRollMessages,
+		false,
+		Kit.OptionTooltip(
+			L["MENU_ROLL_MESSAGES_STANDARD"],
+			L["MENU_ROLL_MESSAGES_STANDARD_DESCRIPTION"]:format(NEED, GREED, PASS)
+		)
+	)
 	return rows
 end
 
@@ -383,6 +491,41 @@ local function OpeningNote()
 		return L["MENU_OPENING_WAITING"]:format(ns.MIN_FREE_SLOTS)
 	end
 	return hold and L[OPENING_HOLD_NOTES[hold]] or nil
+end
+
+--[[
+    Under a hold the player chose, a blue Open Now row with how many containers
+    wait; never for full bags, and gone while nothing waits.
+]]
+---@return table|nil
+local function OpenNowRow()
+	local hold = OpeningHold()
+	if not OPENING_HOLD_NOTES[hold] then
+		return nil
+	end
+	local count = ns.CountOpenNow()
+	if count == 0 then
+		return nil
+	end
+	return {
+		kind = "action",
+		left = L["MENU_OPEN_NOW"],
+		right = (count == 1 and L["MENU_OPEN_NOW_COUNT_ONE"] or L["MENU_OPEN_NOW_COUNT"]):format(count),
+		closes = true,
+		tooltip = Kit.OptionTooltip(L["MENU_OPEN_NOW"], L["MENU_OPEN_NOW_DESCRIPTION"]),
+		onClick = ns.OpenNow,
+	}
+end
+
+---@return table[]|nil
+local function OpeningRows()
+	local rows = SealedContainerRows()
+	local openNow = OpenNowRow()
+	if openNow then
+		rows = rows or {}
+		table.insert(rows, 1, openNow)
+	end
+	return rows
 end
 
 local function OpeningState()
@@ -425,6 +568,7 @@ for _, context in ipairs(ROLL_CONTEXTS) do
 		return RollContextFlyout(context)
 	end
 end
+FLYOUTS.rollMessages = RollMessagesFlyout
 FLYOUTS.rollAudit = RollAuditFlyout
 
 -- Drawn here rather than with Kit.MoreFeatures, whose tooltips can't fill a description's %s slots.
@@ -512,7 +656,7 @@ function ns.BuildMenuEntries()
 		rightColor = rightColor,
 		description = L["MINIMAP_AUTOMATED_OPENING_DESCRIPTION"],
 		note = OpeningNote(),
-		rows = SealedContainerRows(),
+		rows = OpeningRows(),
 		setting = "autoOpen",
 	})
 

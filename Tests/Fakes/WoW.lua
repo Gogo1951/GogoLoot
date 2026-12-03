@@ -171,14 +171,6 @@ function Fake.newEnvironment()
 					char = { [db.keys.char] = db.char },
 					profileKeys = { [db.keys.char] = "Default" },
 				}
-				--[[
-				    Other characters a test seeds as already saved
-				    (state.savedCharacters, key to char section), each with a
-				    profile choice, as AceDB keeps them. A test can also seed
-				    other profiles (state.savedProfiles), a character's own
-				    profile choice (state.savedProfileKeys) and namespaces
-				    (state.savedNamespaces).
-				]]
 				for characterKey, section in pairs(state.savedCharacters or {}) do
 					db.sv.char[characterKey] = section
 					db.sv.profileKeys[characterKey] = "Default"
@@ -267,6 +259,8 @@ function Fake.newEnvironment()
 			SetDefaultSize = function() end,
 			-- The windows AceConfigDialog has open, by registry name; none unless a test opens one.
 			OpenFrames = {},
+			-- The tooltip the dialog titles a control's hover with; the options kit hooks its SetText.
+			tooltip = {},
 		},
 		--[[
 		    Records each widget type's constructor, and gives a widget it builds
@@ -344,7 +338,6 @@ function Fake.newEnvironment()
 		end,
 	})
 
-	-- Lua standard library
 	env.pairs, env.ipairs, env.type, env.tostring, env.tonumber = pairs, ipairs, type, tostring, tonumber
 	env.string, env.table, env.math, env.select, env.pcall = string, table, math, select, pcall
 	env.rawget, env.rawset, env.setmetatable, env.getmetatable = rawget, rawset, setmetatable, getmetatable
@@ -354,7 +347,6 @@ function Fake.newEnvironment()
 		table.insert(state.prints, table.concat({ ... }, " "))
 	end
 
-	-- WoW helpers
 	env.wipe = function(t)
 		for key in pairs(t) do
 			t[key] = nil
@@ -597,11 +589,9 @@ function Fake.newEnvironment()
 	env.UnitIsGroupAssistant = function(unitIdentifier)
 		return state.inGroup and state.assistantUnit ~= nil and unitIdentifier == state.assistantUnit
 	end
-	-- The realm's clock, in whole seconds; a test moves it with state.serverTime.
 	env.GetServerTime = function()
 		return state.serverTime or 1700000000
 	end
-	-- Every trade slot clicked, in order.
 	env.ClickTradeButton = function(tradeSlot)
 		state.tradeClicks = state.tradeClicks or {}
 		table.insert(state.tradeClicks, tradeSlot)
@@ -610,7 +600,6 @@ function Fake.newEnvironment()
 		state.tradeInitiatedWith = unitIdentifier
 	end
 
-	-- Loot window
 	env.GetNumLootItems = function()
 		return #state.lootSlots
 	end
@@ -1075,7 +1064,6 @@ function Fake.newEnvironment()
 		end
 		return self.shown == true
 	end
-	-- Shown, and every parent shown, as the client answers it.
 	function frameMethods:IsVisible()
 		local parent = self:GetParent()
 		return self:IsShown() and (parent == nil or parent.IsVisible == nil or parent:IsVisible())
@@ -1119,6 +1107,9 @@ function Fake.newEnvironment()
 	function frameMethods:SetPoint(...)
 		self.lastPoint = { ... }
 	end
+	function frameMethods:GetPoint()
+		return unpack(self.lastPoint or {})
+	end
 	-- The toasts' rounded corners are alpha masks; a mask answers every method with a no-op, as a texture does.
 	function frameMethods:CreateMaskTexture()
 		return newObject()
@@ -1143,13 +1134,20 @@ function Fake.newEnvironment()
 	    shows the client's LOCKED line.
 	]]
 	local tooltipMethods = {}
+	-- A double line's right side is kept by line, as TextRightN; a new set of lines starts it over.
 	function tooltipMethods:SetLines(lines)
+		if lines ~= self.lines or not self.rightLines then
+			self.rightLines = {}
+		end
 		self.lines = lines
 		for lineIndex, text in ipairs(lines) do
 			if self.frameName then
 				local fontString = newFontString()
 				fontString.text = text
 				env[self.frameName .. "TextLeft" .. lineIndex] = fontString
+				local rightString = newFontString()
+				rightString.text = self.rightLines[lineIndex]
+				env[self.frameName .. "TextRight" .. lineIndex] = rightString
 			end
 		end
 	end
@@ -1193,7 +1191,9 @@ function Fake.newEnvironment()
 		lines[#lines + 1] = text
 		self:SetLines(lines)
 	end
-	function tooltipMethods:AddDoubleLine(left)
+	function tooltipMethods:AddDoubleLine(left, right)
+		self.rightLines = self.rightLines or {}
+		self.rightLines[#self.lines + 1] = right
 		self:AddLine(left)
 	end
 	function tooltipMethods:GetItem()
@@ -1249,6 +1249,10 @@ function Fake.newEnvironment()
 
 	env.IsShiftKeyDown = function()
 		return state.shiftDown == true
+	end
+	-- Where a right-click menu opens: the screen's corner unless a test moves the cursor.
+	env.GetCursorPosition = function()
+		return state.cursorX or 0, state.cursorY or 0
 	end
 
 	-- Player state the safety gates read.
@@ -1324,6 +1328,7 @@ function Fake.newEnvironment()
 
 	-- The client strings the add-on reads the game's words through, in their enUS forms.
 	env.LOCKED = "Locked"
+	env.UNKNOWNOBJECT = "Unknown"
 	env.ITEM_STARTS_QUEST = "This Item Begins a Quest"
 	env.ITEM_MIN_SKILL = "Requires %s (%d)"
 	env.ChatFrameUtil = {
@@ -1436,6 +1441,7 @@ function Fake.newEnvironment()
 	-- Labels GogoLoot's own sentences name, filled in from the client.
 	env.AUTO_LOOT_DEFAULT_TEXT = "Auto Loot"
 	env.MASTER_LOOTER = "Master Looter"
+	env.OPTIONS = "Options"
 	env.GENERAL = "General"
 	env.ITEM_LOOT = "Item Loot"
 	env.MONEY_LOOT = "Money Loot"

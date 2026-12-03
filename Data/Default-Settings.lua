@@ -15,7 +15,7 @@ local _, ns = ...
 
 ns.DATABASE_DEFAULTS = {
 	profile = {
-		-- The mini-map button's position and its Enable Mini-map Button preference (hide), handed straight to LibDBIcon.
+		-- LibDBIcon's own table: the button's position and hide (Enable Mini-map Button).
 		minimap = {},
 		-- The master switch over everything GogoLoot posts to chat.
 		lootNotifications = true,
@@ -30,6 +30,8 @@ ns.DATABASE_DEFAULTS = {
 		announceTradeOutput = "whisper",
 		-- On, with each character's Character Rules deciding its gear (maintainer, 2026-11-07).
 		autoGreed = true,
+		-- Off (maintainer, 2026-12-02).
+		tooltipRollPreview = false,
 		-- The party pair applies whenever IsInRaid() is false, ungrouped included.
 		autoRollActionParty = ns.GREED,
 		autoRollThresholdParty = 2,
@@ -193,8 +195,8 @@ ns.DATABASE_DEFAULTS = {
 		automatedRollsOnNoticeShown = false,
 		-- Changes the client's loot window, not loot policy.
 		speedyLoot = true,
-		-- The Roll Macro is a General macro, shared by every character, so its switch is too.
-		rollMacro = false,
+		-- The Roll Macro is a General macro, shared by every character, so its switch is too. On (maintainer, 2026-12-02).
+		rollMacro = true,
 		--[[
             { [itemId] = action }, only where it differs from the default, plus
             ns.OPENING_REMOVED for a listed item taken off, so new data reaches

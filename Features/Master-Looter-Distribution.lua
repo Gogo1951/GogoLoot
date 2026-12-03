@@ -79,19 +79,10 @@ local quietTickCount = 0
 --------------------------------------------------------------------------------
 
 --[[
-    GiveMasterLoot returns at once; success shows only as a later
-    LOOT_SLOT_CLEARED, failure as a UI_ERROR_MESSAGE that names no item. So
-    every give registers its OWN entry, and an error goes to the oldest one.
-
-      * success        LOOT_SLOT_CLEARED for that slot -> announce
-      * known failure  a mapped UI_ERROR_MESSAGE      -> resolve oldest, report
-      * silent failure the fallback fires and the slot STILL holds the item
-      * aborted        LOOT_CLOSED -> flush manual entries, drop the rest
-
-    Manual entries are flushed on close: LOOT_CLOSED is local while the
-    confirmation is a round trip, and a deliberate hand-out is owed its line.
-    The automated path stays confirm-only: an unasked-for false "Gave X to Y"
-    is worse than a missed line.
+    GiveMasterLoot returns at once and its failure names no item, so every give
+    registers its OWN entry. Automated success stays confirm-only (a false
+    "Gave X to Y" is worse than a missed line); manual entries flush on
+    LOOT_CLOSED, since a deliberate hand-out is owed its line.
 ]]
 
 local pendingHandouts = {}
@@ -303,10 +294,9 @@ local function ClearDistributionState()
 end
 
 --[[
-    Cross-realm candidates read "Name-Realm" while destinations are stored
-    realm-stripped, so a normalized alias is added, but only when exactly one
-    candidate normalizes to it. With "Bob" and "Bob-OtherRealm", "bob" reaches
-    the same-realm one and the cross-realm one is left for manual handling.
+    Destinations are stored realm-stripped, so a normalized alias is added only
+    when exactly one candidate normalizes to it: with "Bob" and
+    "Bob-OtherRealm", the cross-realm one is left for manual handling.
 ]]
 local function BuildCandidateMap()
 	local map = {}

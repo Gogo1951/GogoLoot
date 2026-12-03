@@ -15,7 +15,6 @@ local GetColor = ns.GetColor
 -- The game's shortest command for its Macros window, the same in every locale.
 local MACRO_COMMAND = "/m"
 
--- The change waiting on combat to end, and whether it prints when it lands.
 local pendingAction = nil
 local pendingAnnounce = false
 

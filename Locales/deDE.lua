@@ -138,6 +138,8 @@ L["TAB_IGNORE_LIST"] = "Ignorierliste"
 -- The panel after Automated Master Looting, named for its switch, Enable Roll Macro.
 L["TAB_ROLL_MACRO"] = "Würfelmakro"
 L["TAB_SANITY_CHECK"] = "Plausibilitätsprüfung für Würfe"
+-- A child panel of Automated Rolls, holding the switch for the Automated Roll Preview on item tooltips.
+L["TAB_TOOLTIP_ROLL_PREVIEW"] = "Vorschau: Automatisches Würfeln in Tooltips"
 -- The panel after Roll Macro, for the Loot Master and Loot Tracker windows; also the Loot Master window's title.
 L["TAB_LOOT_MASTER"] = "Beutemeister"
 
@@ -157,6 +159,12 @@ L["MENU_OPENING_WAITING"] = "Wartet auf %d freie Taschenplätze."
 L["MENU_OPENING_FISHING_POLE"] = "Pausiert, solange eine Angelrute ausgerüstet ist."
 L["MENU_OPENING_INSTANCE"] = "Pausiert in Instanzen."
 L["MENU_OPENING_GROUP"] = "Pausiert, solange du in einer Gruppe bist."
+-- Open Now, a blue row under the hold's note while Automated Opening holds off by the player's choice (fishing pole, instance or group), with how many containers wait on its right; then its tooltip.
+L["MENU_OPEN_NOW"] = "Jetzt öffnen"
+L["MENU_OPEN_NOW_COUNT_ONE"] = "%d Behälter"
+L["MENU_OPEN_NOW_COUNT"] = "%d Behälter"
+L["MENU_OPEN_NOW_DESCRIPTION"] =
+	"Öffnet die Behälter, die in deinen Taschen warten, jetzt einzeln nacheinander. Danach hält sich Automatisches Öffnen wieder zurück."
 L["MINIMAP_ANNOUNCEMENTS_DESCRIPTION"] =
 	"Postet Handelszusammenfassungen, Beuteempfänger, Vergaben und Schlachtzugswürfe im Chat."
 --[[
@@ -168,9 +176,23 @@ L["MENU_ROLLS_SETTING"] = "%s, %s"
 -- The Party and Raid flyouts' first heading, over the roll; the second is ROLLS_UP_TO_QUALITY, the page's own.
 L["MENU_ROLLS_AUTOMATION"] = "Wurf"
 
--- Roll Audit, after Raid in Automated Rolls: it opens Recent Rolls, the rolls since you entered this instance.
-L["MENU_ROLL_AUDIT"] = "Wurfprotokoll"
+-- Roll Messages, after Raid in Automated Rolls, and the two picks in its submenu; its row and heading are ROLLS_MESSAGES_HEADER.
+L["MENU_ROLL_MESSAGES_SUMMARY"] = "Zusammenfassung"
+-- Summary's tooltip. Arguments: the game's own words for Need, Greed and Pass. The winner summary's sample line follows it.
+L["MENU_ROLL_MESSAGES_SUMMARY_DESCRIPTION"] =
+	"Blendet die Chatzeilen des Spiels zu jedem Wurf aus: wer %s, %s oder %s gewählt hat und jede gewürfelte Zahl. Stattdessen erscheint pro Gegenstand eine Zeile mit dem Gewinner und seinem Wurf, etwa so:"
+L["MENU_ROLL_MESSAGES_STANDARD"] = "Standard"
+-- Arguments: the game's own words for Need, Greed and Pass.
+L["MENU_ROLL_MESSAGES_STANDARD_DESCRIPTION"] =
+	"Zeigt die eigenen Chatzeilen des Spiels zu jedem Wurf: wer %s, %s oder %s gewählt hat, jede gewürfelte Zahl und wer gewonnen hat."
+
+-- Recent Rolls, after Roll Messages in Automated Rolls, and the heading of what it opens: the rolls since you entered this instance.
 L["MENU_RECENT_ROLLS"] = "Letzte Würfe"
+-- How many rolls Recent Rolls holds, on its row's right. Argument: the count.
+L["MENU_RECENT_ROLLS_COUNT_ONE"] = "%d Wurf"
+L["MENU_RECENT_ROLLS_COUNT"] = "%d Würfe"
+-- The row after Recent Rolls in Automated Rolls, which opens Options at the Loot Roll Sanity Check.
+L["MENU_SANITY_CHECK"] = "Plausibilitätsprüfung"
 -- The player, in Recent Rolls, in place of their own name.
 L["MENU_ROLL_AUDIT_YOU"] = "Du"
 -- An item's winner and their roll. Arguments: the winner's name, the game's word for the roll (Need, Greed).
@@ -343,7 +365,7 @@ L["ROLL_MACRO_DESCRIPTION"] =
 	"Legt in deinen Allgemeinen Makros ein Makro namens %s mit Goldmünzen-Symbol an, damit jeder Charakter deines Accounts es auf eine Aktionsleiste ziehen kann."
 --[[
     The three rows under it, each beside its mouse button's caption
-    (MENU_CLICK_LEFT and its neighbors). Right-click is the off-spec roll;
+    (MENU_CLICK_LEFT and its neighbors). Right-Click is the off-spec roll;
     a raid roll picks a number from 1 to the group's size.
 ]]
 L["ROLL_MACRO_LEFT_CLICK"] = "1-100 würfeln"
@@ -442,6 +464,13 @@ L["MASTER_LOOTER_QUEST_ITEMS_DESCRIPTION"] =
 
 -- The pop-up's own title, which code joins with the add-on name: "Quick Settings // GogoLoot".
 L["QUICK_SETTINGS_TITLE"] = "Schnelleinstellungen"
+-- The Quick Settings window's two headings, its Destination Announcements and Quick Settings Pop-up switches, and its Send All Loot To tooltip.
+L["QUICK_SETTINGS_MASTER_LOOTING"] = "Beuteverteilung"
+L["QUICK_SETTINGS_GROUP_LOOT"] = "Gruppenbeute"
+L["QUICK_SETTINGS_DESTINATION_ANNOUNCEMENTS"] = "Empfänger-Ankündigungen"
+L["QUICK_SETTINGS_POPUP"] = "Schnelleinstellungsfenster"
+L["QUICK_SETTINGS_SEND_ALL_DESCRIPTION"] =
+	"Schickt alle Qualitäten an einen Spieler. Jede Qualität einzeln legst du auf der Seite Automatische Beuteverteilung fest."
 -- Argument: the game's own word for Master Looter.
 L["MASTER_LOOTER_POPUP_TOOLTIP"] = "Öffnet die Schnelleinstellungen, sobald du %s wirst."
 L["MASTER_LOOTER_POPUP_ENABLE"] = "Schnelleinstellungsfenster aktivieren"
@@ -583,6 +612,18 @@ L["CHARACTER_RULES_LOW_LEVEL_BELOW"] = "Deine Stufe - %d"
 -- Printed once per account, at the first login where Automated Rolls is on by default.
 L["MESSAGE_AUTOMATED_ROLLS_ON"] =
 	"Automatisches Würfeln ist jetzt an: Ausrüstung, die ein Charakter will, bleibt dir zum Würfeln überlassen, und auf den Rest wird Gier gewürfelt. Ändern kannst du das unter Optionen > AddOns > GogoLoot > Automatisches Würfeln."
+
+--------------------------------------------------------------------------------
+-- Options: Automated Roll Preview Tooltips
+--------------------------------------------------------------------------------
+
+L["TOOLTIP_ROLL_PREVIEW_DESCRIPTION"] =
+	"Ergänzt am Ende des Tooltips eines Gegenstands, was Automatisches Würfeln in einer Gruppe und in einem Schlachtzug darauf würfeln würde."
+L["TOOLTIP_ROLL_PREVIEW_ENABLE"] = "Vorschau: Automatisches Würfeln in Tooltips aktivieren"
+L["TOOLTIP_ROLL_PREVIEW_SWITCH_DESCRIPTION"] =
+	"Fahre über einen Gegenstand in deinen Taschen oder klicke einen im Chat an, um zu sehen, was Automatisches Würfeln in einer Gruppe und in einem Schlachtzug darauf würfeln würde."
+-- Heads the lines at the end of an item's tooltip, with GogoLoot on the right and a Party and a Raid row under it.
+L["ROLL_PREVIEW_TOOLTIP_HEADER"] = "Vorschau: Automatisches Würfeln"
 
 --------------------------------------------------------------------------------
 -- Options: Loot Roll Sanity Check
@@ -809,8 +850,10 @@ L["LOOT_TOASTS_LOCK_DESCRIPTION"] = "Zeigt oder verbirgt den Griff, mit dem du d
 L["LOOT_TOASTS_RESET_DESCRIPTION"] = "Setzt die Hinweise an ihre Standardposition oberhalb der Bildschirmmitte zurück."
 
 -- The drag handle, titled "Loot Toasts // GogoLoot" by code: the two gestures it answers to, its button, and the preview rows.
-L["LOOT_TOASTS_CLICK_DRAG"] = "Klicken + Ziehen zum Verschieben"
-L["LOOT_TOASTS_RIGHT_CLICK_LOCK"] = "Rechtsklick zum Sperren"
+L["LOOT_TOASTS_CLICK_DRAG"] = "Ziehen zum Verschieben"
+L["LOOT_TOASTS_RIGHT_CLICK_LOCK"] = "Rechtsklick oder Esc zum Sperren"
+-- The drag handle's title, before " // GogoLoot".
+L["LOOT_TOASTS_HANDLE_TITLE"] = "Beutehinweise"
 L["LOOT_TOASTS_DISABLE_BUTTON"] = "Beutehinweise deaktivieren"
 -- The stand-in item on the sample toasts the position preview shows; Example lines link real items.
 L["LOOT_TOASTS_EXAMPLE_ITEM"] = "Beispielgegenstand"
@@ -855,6 +898,7 @@ L["AUTOMATED_OPENING_WITH_FISHING_POLE_DESCRIPTION"] =
 -- Arguments: the game's own name for the Rogue class, then for the Lockpicking skill.
 L["LOCKBOXES_SECTION_DESCRIPTION"] =
 	"Eine Schließkassette öffnet sich erst, wenn ein %s sie knackt. Diese Optionen zeigen dir die %s-Fertigkeit, die jede braucht, und melden dir, wenn eine wartet."
+L["LOCKBOXES_SECTION_DESCRIPTION_NO_TOOLTIPS"] = "Eine Schließkassette öffnet sich erst, wenn ein %s sie knackt."
 L["LOCKBOXES_TOOLTIPS_ENABLE"] = "Schließkassetten-Tooltips aktivieren"
 -- Argument: the game's own name for the Lockpicking skill.
 L["LOCKBOXES_TOOLTIPS_SKILL_DESCRIPTION"] =
@@ -1063,7 +1107,7 @@ L["LOOT_MASTER_NO_LIMIT"] = "Keine Frist"
 L["LOOT_MASTER_STATUS_ROLLING"] = "Läuft, %d Würfe"
 L["LOOT_MASTER_STATUS_TIE_BREAK"] = "Stechen, %d Würfe"
 L["LOOT_MASTER_STATUS_ON_HOLD"] = "Angehalten, %d Würfe"
--- STATUS_TIED and STATUS_NOBODY also title a finished roll in the Loot Tracker.
+-- STATUS_TIED also titles a finished roll in the Loot Tracker.
 L["LOOT_MASTER_STATUS_TIED"] = "Gleichstand"
 L["LOOT_MASTER_STATUS_NOBODY"] = "Niemand gewürfelt"
 L["LOOT_MASTER_STATUS_SOULBOUND"] = "Jetzt seelengebunden"
@@ -1093,7 +1137,7 @@ L["LOOT_MASTER_ROUND_TIE_BREAK"] = "Stechen"
 L["LOOT_MASTER_HASNT_ROLLED"] = "Noch nicht gewürfelt (%d): %s"
 
 L["LOOT_MASTER_EMPTY"] =
-	"Noch nichts zu vergeben. Handelbare Beute, die du aufhebst, landet von selbst hier; mit Alt-Klick fügst du jeden anderen Taschengegenstand hinzu."
+	"Noch nichts zu vergeben. Handelbare Beute, die du aufhebst, landet von selbst hier; mit Alt + Linksklick fügst du jeden anderen Taschengegenstand hinzu."
 -- The line beside the Roll List's buttons.
 L["LOOT_MASTER_STATE_PAUSED"] = "Pausiert."
 L["LOOT_MASTER_STATE_ROLL_ALL"] = "Alle auswürfeln: noch %d."
@@ -1102,7 +1146,7 @@ L["LOOT_MASTER_STATE_WAITING"] = "Warten auf einen Wurf: %d."
 -- The foot of the Roll List. Arguments: how many items, then the time left on the soonest trade clock.
 L["LOOT_MASTER_FOOTER"] = "Zu vergeben: %d."
 L["LOOT_MASTER_FOOTER_CLOCK"] = "Zu vergeben: %d, die nächste Handelsfrist endet in %s."
-L["LOOT_MASTER_ALT_CLICK_HINT"] = "Alt-Klick auf einen Taschengegenstand fügt ihn hinzu."
+L["LOOT_MASTER_ALT_CLICK_HINT"] = "Alt + Linksklick auf einen Taschengegenstand fügt ihn hinzu."
 
 -- The Disqualify window.
 L["LOOT_MASTER_DISQUALIFY_TITLE"] = "Wurf disqualifizieren"
@@ -1191,8 +1235,10 @@ L["LOOT_TRACKER_UNSYNCED_NOTE"] =
 	"%s nutzt GogoLoot nicht, daher sind das die im Chat gesehenen Würfe, geprüft nach den üblichen Regeln: 1-100, nur der erste Wurf. Das letzte Wort hat, wer zum Würfeln aufgerufen hat."
 L["LOOT_TRACKER_ON_HOLD"] = "Angehalten. Warte auf den Aufruf, um erneut zu würfeln."
 L["LOOT_TRACKER_TIE_BREAK_ROLLS"] = "Würfe im Stechen"
--- Arguments: the winner, then the winning roll.
+-- A finished roll's heading. Arguments: the winner, then the winning roll.
 L["LOOT_TRACKER_WON_WITH"] = "%s hat mit %d gewonnen"
+-- The same heading when nobody rolled.
+L["LOOT_TRACKER_NOBODY_ROLLED"] = "Niemand hat gewürfelt"
 L["LOOT_TRACKER_CLOSED"] = "Beendet"
 -- The sort buttons.
 L["LOOT_TRACKER_SORT_HIGH"] = "Höchste"

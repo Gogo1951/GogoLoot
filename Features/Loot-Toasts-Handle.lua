@@ -17,9 +17,10 @@ local TOAST_HANDLE_WIDTH = 400 -- The drag handle only; rows size themselves
 local TOAST_HANDLE_HEIGHT = 128
 local TOAST_HANDLE_LABEL_WIDTH = 256
 local TOAST_HANDLE_BUTTON_GAP = 8
-local TOAST_HANDLE_BUTTON_WIDTH = (TOAST_HANDLE_LABEL_WIDTH - TOAST_HANDLE_BUTTON_GAP) / 2
+local TOAST_HANDLE_BUTTON_WIDTH = 128
 local TOAST_HANDLE_BUTTON_HEIGHT = 32
-local TOAST_HANDLE_PADDING = 8
+local TOAST_HANDLE_PADDING = 16 -- From the handle's edge to its text and buttons, as a window's (Style Guide → WINDOWS)
+local TOAST_HANDLE_LINE_GAP = 8 -- Between the title and the lines under it
 
 local anchor
 local unlocked = false
@@ -42,8 +43,11 @@ local function GetAnchor()
 	anchor.background:SetAllPoints()
 	anchor.background:SetColorTexture(0, 0, 0, 0.5)
 
-	-- A width of its own, so a long translated title wraps inside the handle.
-	anchor.label = anchor:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+	-- Widths of their own, so long translated lines wrap inside the handle.
+	anchor.title = anchor:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+	anchor.title:SetWidth(TOAST_HANDLE_LABEL_WIDTH)
+	anchor.title:SetJustifyV("TOP")
+	anchor.label = anchor:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
 	anchor.label:SetWidth(TOAST_HANDLE_LABEL_WIDTH)
 	anchor.label:SetJustifyV("TOP")
 
@@ -77,6 +81,14 @@ local function GetAnchor()
 		ns.DismissLootToastIntro()
 		ns.SetLootToastsUnlocked(false)
 	end)
+	-- Named in UISpecialFrames, so Escape hides it; hidden while unlocked, it locks as a right-click would.
+	table.insert(UISpecialFrames, anchor:GetName())
+	anchor:SetScript("OnHide", function()
+		if unlocked then
+			ns.DismissLootToastIntro()
+			ns.SetLootToastsUnlocked(false)
+		end
+	end)
 	return anchor
 end
 
@@ -91,16 +103,21 @@ end
 -- Re-run on every appearance change: the alignment setting can flip which end the rows use.
 local function ApplyHandleLayout()
 	local frame = GetAnchor()
+	frame.title:ClearAllPoints()
 	frame.label:ClearAllPoints()
 	frame.disable:ClearAllPoints()
 	frame.lock:ClearAllPoints()
 	if ns.LootToastsAlignRight() then
-		frame.label:SetPoint("TOPLEFT", frame, "TOPLEFT", TOAST_HANDLE_PADDING, -TOAST_HANDLE_PADDING)
+		frame.title:SetPoint("TOPLEFT", frame, "TOPLEFT", TOAST_HANDLE_PADDING, -TOAST_HANDLE_PADDING)
+		frame.title:SetJustifyH("LEFT")
+		frame.label:SetPoint("TOPLEFT", frame.title, "BOTTOMLEFT", 0, -TOAST_HANDLE_LINE_GAP)
 		frame.label:SetJustifyH("LEFT")
 		frame.disable:SetPoint("BOTTOMLEFT", frame, "BOTTOMLEFT", TOAST_HANDLE_PADDING, TOAST_HANDLE_PADDING)
 		frame.lock:SetPoint("LEFT", frame.disable, "RIGHT", TOAST_HANDLE_BUTTON_GAP, 0)
 	else
-		frame.label:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -TOAST_HANDLE_PADDING, -TOAST_HANDLE_PADDING)
+		frame.title:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -TOAST_HANDLE_PADDING, -TOAST_HANDLE_PADDING)
+		frame.title:SetJustifyH("RIGHT")
+		frame.label:SetPoint("TOPRIGHT", frame.title, "BOTTOMRIGHT", 0, -TOAST_HANDLE_LINE_GAP)
 		frame.label:SetJustifyH("RIGHT")
 		frame.disable:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -TOAST_HANDLE_PADDING, TOAST_HANDLE_PADDING)
 		frame.lock:SetPoint("RIGHT", frame.disable, "LEFT", -TOAST_HANDLE_BUTTON_GAP, 0)
@@ -133,23 +150,20 @@ function ns.ResetLootToastPosition()
 	ns.ApplyLootToastPosition()
 end
 
--- Body white rather than helper silver: these lines ARE the point, read over open world.
+--[[
+    The window's title, "Loot Toasts // GogoLoot", then the lines in body white
+    rather than helper silver: they ARE the point, read over open world.
+    unlocked is set before the handle hides, so its OnHide (Escape) doesn't lock it twice.
+]]
 ---@param isUnlocked boolean
 ---@return nil
 local function ApplyUnlocked(isUnlocked)
 	local frame = GetAnchor()
+	unlocked = isUnlocked and true or false
 	if isUnlocked then
-		local function BodyLine(key)
-			return "\n\n" .. GetColor("BODY") .. L[key] .. "|r"
-		end
+		frame.title:SetText(ns.MenuKit.WindowTitle(L["LOOT_TOASTS_HANDLE_TITLE"]))
 		frame.label:SetText(
-			GetColor("TITLE")
-				.. L["TAB_LOOT_TOASTS"]
-				.. " // "
-				.. L["ADDON_TITLE"]
-				.. "|r"
-				.. BodyLine("LOOT_TOASTS_CLICK_DRAG")
-				.. BodyLine("LOOT_TOASTS_RIGHT_CLICK_LOCK")
+			GetColor("BODY") .. L["LOOT_TOASTS_CLICK_DRAG"] .. "\n" .. L["LOOT_TOASTS_RIGHT_CLICK_LOCK"] .. "|r"
 		)
 		frame:RegisterForDrag("LeftButton")
 		frame:EnableMouse(true)
@@ -159,7 +173,6 @@ local function ApplyUnlocked(isUnlocked)
 		frame:EnableMouse(false)
 		frame:Hide()
 	end
-	unlocked = isUnlocked and true or false
 	ns.RefreshLootToastSamples()
 end
 
@@ -179,11 +192,7 @@ end
 -- The Introduction
 --------------------------------------------------------------------------------
 
---[[
-    Remembered per profile, so a new or reset profile shows it again. Any of
-    the four ways out counts: right-click, Lock Position, Disable, and the
-    panel's Lock button.
-]]
+-- Per profile, so a new or reset profile shows it again. Every way out of the handle calls this.
 ---@return nil
 function ns.DismissLootToastIntro()
 	if ns.db then

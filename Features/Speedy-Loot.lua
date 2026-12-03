@@ -70,12 +70,9 @@ local function ReadBagSpace()
 end
 
 --[[
-    Cheapest first, as the client fills bags:
-    1. ONTO A CARRIED STACK, counted as if every stack but the last were full,
-       the least room they can have.
-    2. A SPECIALTY BAG of the item's family. A looted bag or quiver is never
-       one: its family names what it HOLDS, not where it may go.
-    3. A GENERAL SLOT, also where an uncached or linkless item falls.
+    Cheapest first, as the client fills bags. Carried stacks count as if all
+    but the last were full. A looted bag or quiver never goes in a specialty
+    bag: its family names what it HOLDS, not where it may go.
 ]]
 local function TakeSpaceFor(space, itemLink, itemIdentifier, quantity)
 	local stackSize = itemLink and select(8, C_Item.GetItemInfo(itemLink))
@@ -229,14 +226,10 @@ end
 --------------------------------------------------------------------------------
 
 --[[
-    The old LootFrame and ElvUI's and Tukui's are shown by one Show() and close
-    the loot from OnHide, so hiding from OnShow is clean.
-
-    WoW Forever's Retail LootFrameMixin Open() keeps going after the show: a
-    hide from OnShow lands mid-Open and later strands an empty, un-closable
-    "Items" window. There the hide waits for Open to return and goes through
-    Close and HideUIPanel. Open is a mixin method on the frame table, so rawget
-    finds it only there.
+    WoW Forever's Retail LootFrameMixin: a hide from OnShow lands mid-Open and
+    strands an empty, un-closable "Items" window, so there the hide waits for
+    Open to return and goes through Close and HideUIPanel. Open is a mixin
+    method on the frame table, so rawget finds it only there.
 ]]
 local function HideFromOnShow(frame)
 	if suppressLootWindow then

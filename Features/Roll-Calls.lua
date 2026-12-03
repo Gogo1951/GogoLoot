@@ -2,21 +2,7 @@
 -- GogoLoot Roll Calls
 --------------------------------------------------------------------------------
 
---[[
-    The roll engine behind the Loot Master and the Loot Tracker: one roll at a
-    time, every /roll kept, counted or not, with the reason. A roll counts if
-    it is a plain 1-100, the player's first of the round, from a group member,
-    while open plus ns.ROLL_GRACE_SECONDS for lag; a tie-break counts only the
-    tied players.
-
-    The player's own call (session.isMine) is sent to other GogoLoot users as
-    add-on messages so their Trackers follow its rulings. A call made without
-    GogoLoot is spotted from the chat line carrying the item and counted here,
-    with the caller keeping the final say.
-
-    Only CHAT_MSG_SYSTEM is trusted for a roll: anyone can type "Aero rolls
-    100 (1-100)" in normal chat.
-]]
+-- Only CHAT_MSG_SYSTEM is trusted for a roll: anyone can type "Aero rolls 100 (1-100)" in normal chat.
 local _, ns = ...
 local L = ns.L
 local GetColor = ns.GetColor
@@ -92,11 +78,7 @@ end
 -- Sending
 --------------------------------------------------------------------------------
 
---[[
-    Roll calls ignore Enable Announcements: a switch meant to quiet trade
-    summaries must not leave a raid waiting on a call that never came. Solo,
-    the line is printed as a preview so the flow can be tried alone.
-]]
+-- Ignores Enable Announcements, so a raid never waits on a call that never came. Solo, it prints a preview instead.
 ---@param channel string|nil
 ---@param message string|nil
 ---@return nil
@@ -119,11 +101,7 @@ local function Send(channel, formatKey, ...)
 	SendLine(channel, ns:BuildAnnounceMessage(formatKey, ...))
 end
 
---[[
-    Packs a list into as few lines as fit the chat limit, split only between
-    parts so no link is cut. formatArguments(joinedParts) returns the
-    template's arguments in order.
-]]
+-- Splits only between parts, so no link is cut; formatArguments(joinedParts) returns the template's arguments.
 ---@param channel string|nil
 ---@param formatKey string
 ---@param parts string[]
@@ -849,7 +827,6 @@ function ns:RestoreRoll(session, roll)
 	Changed()
 end
 
--- The winner, said again, for a raid that missed it.
 ---@param session table
 ---@return nil
 function ns:AnnounceRollWinner(session)

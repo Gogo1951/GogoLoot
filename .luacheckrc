@@ -277,6 +277,7 @@ read_globals = {
 	"UnitName",
 	"UnitRace",
 	"UnitSex",
+	"UNKNOWNOBJECT",
 	"WHISPER",
 	"wipe",
 	"WorldFrame",

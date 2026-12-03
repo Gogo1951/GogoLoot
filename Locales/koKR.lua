@@ -141,6 +141,8 @@ L["TAB_IGNORE_LIST"] = "무시 목록"
 -- The panel after Automated Master Looting, named for its switch, Enable Roll Macro.
 L["TAB_ROLL_MACRO"] = "주사위 매크로"
 L["TAB_SANITY_CHECK"] = "전리품 주사위 점검"
+-- A child panel of Automated Rolls, holding the switch for the Automated Roll Preview on item tooltips.
+L["TAB_TOOLTIP_ROLL_PREVIEW"] = "자동 주사위 미리 보기 툴팁"
 -- The panel after Roll Macro, for the Loot Master and Loot Tracker windows; also the Loot Master window's title.
 L["TAB_LOOT_MASTER"] = "전리품 관리자"
 
@@ -161,6 +163,12 @@ L["MENU_OPENING_WAITING"] = "가방 빈 칸 %d개를 기다리는 중입니다."
 L["MENU_OPENING_FISHING_POLE"] = "낚싯대를 장착한 동안 대기 중입니다."
 L["MENU_OPENING_INSTANCE"] = "인스턴스 안에서는 대기 중입니다."
 L["MENU_OPENING_GROUP"] = "파티에 있는 동안 대기 중입니다."
+-- Open Now, a blue row under the hold's note while Automated Opening holds off by the player's choice (fishing pole, instance or group), with how many containers wait on its right; then its tooltip.
+L["MENU_OPEN_NOW"] = "지금 열기"
+L["MENU_OPEN_NOW_COUNT_ONE"] = "보관함 %d개"
+L["MENU_OPEN_NOW_COUNT"] = "보관함 %d개"
+L["MENU_OPEN_NOW_DESCRIPTION"] =
+	"가방에서 기다리는 보관함을 지금 하나씩 엽니다. 그 후 자동 열기는 다시 대기합니다."
 L["MINIMAP_ANNOUNCEMENTS_DESCRIPTION"] =
 	"거래 요약, 전리품 받을 사람, 분배 내역, 공격대 주사위를 대화창에 게시합니다."
 --[[
@@ -172,9 +180,23 @@ L["MENU_ROLLS_SETTING"] = "%s, %s"
 -- The Party and Raid flyouts' first heading, over the roll; the second is ROLLS_UP_TO_QUALITY, the page's own.
 L["MENU_ROLLS_AUTOMATION"] = "주사위"
 
--- Roll Audit, after Raid in Automated Rolls: it opens Recent Rolls, the rolls since you entered this instance.
-L["MENU_ROLL_AUDIT"] = "주사위 기록"
+-- Roll Messages, after Raid in Automated Rolls, and the two picks in its submenu; its row and heading are ROLLS_MESSAGES_HEADER.
+L["MENU_ROLL_MESSAGES_SUMMARY"] = "요약"
+-- Summary's tooltip. Arguments: the game's own words for Need, Greed and Pass. The winner summary's sample line follows it.
+L["MENU_ROLL_MESSAGES_SUMMARY_DESCRIPTION"] =
+	"각 주사위에 대한 게임의 채팅 줄을 숨깁니다: 누가 %s, %s, %s 중 무엇을 골랐는지와 굴린 모든 숫자. 대신 아이템마다 승자와 주사위 결과를 한 줄로 보여 줍니다. 예:"
+L["MENU_ROLL_MESSAGES_STANDARD"] = "기본"
+-- Arguments: the game's own words for Need, Greed and Pass.
+L["MENU_ROLL_MESSAGES_STANDARD_DESCRIPTION"] =
+	"각 주사위에 대한 게임 자체의 채팅 줄을 보여 줍니다: 누가 %s, %s, %s 중 무엇을 골랐는지, 굴린 모든 숫자, 그리고 승자."
+
+-- Recent Rolls, after Roll Messages in Automated Rolls, and the heading of what it opens: the rolls since you entered this instance.
 L["MENU_RECENT_ROLLS"] = "최근 주사위"
+-- How many rolls Recent Rolls holds, on its row's right. Argument: the count.
+L["MENU_RECENT_ROLLS_COUNT_ONE"] = "주사위 %d개"
+L["MENU_RECENT_ROLLS_COUNT"] = "주사위 %d개"
+-- The row after Recent Rolls in Automated Rolls, which opens Options at the Loot Roll Sanity Check.
+L["MENU_SANITY_CHECK"] = "점검"
 -- The player, in Recent Rolls, in place of their own name.
 L["MENU_ROLL_AUDIT_YOU"] = "나"
 -- An item's winner and their roll. Arguments: the winner's name, the game's word for the roll (Need, Greed).
@@ -348,7 +370,7 @@ L["ROLL_MACRO_DESCRIPTION"] =
 	"금화 아이콘이 붙은 %s 매크로를 일반 매크로에 추가해, 계정의 모든 캐릭터가 행동 단축바로 끌어다 놓을 수 있게 합니다."
 --[[
     The three rows under it, each beside its mouse button's caption
-    (MENU_CLICK_LEFT and its neighbors). Right-click is the off-spec roll;
+    (MENU_CLICK_LEFT and its neighbors). Right-Click is the off-spec roll;
     a raid roll picks a number from 1 to the group's size.
 ]]
 L["ROLL_MACRO_LEFT_CLICK"] = "1-100 굴리기"
@@ -447,6 +469,13 @@ L["MASTER_LOOTER_QUEST_ITEMS_DESCRIPTION"] =
 
 -- The pop-up's own title, which code joins with the add-on name: "Quick Settings // GogoLoot".
 L["QUICK_SETTINGS_TITLE"] = "빠른 설정"
+-- The Quick Settings window's two headings, its Destination Announcements and Quick Settings Pop-up switches, and its Send All Loot To tooltip.
+L["QUICK_SETTINGS_MASTER_LOOTING"] = "전리품 분배"
+L["QUICK_SETTINGS_GROUP_LOOT"] = "파티 전리품"
+L["QUICK_SETTINGS_DESTINATION_ANNOUNCEMENTS"] = "받을 사람 공지"
+L["QUICK_SETTINGS_POPUP"] = "빠른 설정 팝업"
+L["QUICK_SETTINGS_SEND_ALL_DESCRIPTION"] =
+	"모든 품질을 한 플레이어에게 보냅니다. 품질별 설정은 자동 전리품 분배 페이지에서 합니다."
 -- Argument: the game's own word for Master Looter.
 L["MASTER_LOOTER_POPUP_TOOLTIP"] = "%s 역할을 맡게 될 때마다 빠른 설정을 엽니다."
 L["MASTER_LOOTER_POPUP_ENABLE"] = "빠른 설정 팝업 사용"
@@ -590,6 +619,18 @@ L["CHARACTER_RULES_LOW_LEVEL_BELOW"] = "내 레벨 - %d"
 -- Printed once per account, at the first login where Automated Rolls is on by default.
 L["MESSAGE_AUTOMATED_ROLLS_ON"] =
 	"자동 주사위가 이제 켜져 있습니다. 각 캐릭터가 원하는 장비는 직접 굴리도록 남겨 두고, 나머지는 차비를 선택합니다. 설정 > 애드온 > GogoLoot > 자동 주사위에서 바꿀 수 있습니다."
+
+--------------------------------------------------------------------------------
+-- Options: Automated Roll Preview Tooltips
+--------------------------------------------------------------------------------
+
+L["TOOLTIP_ROLL_PREVIEW_DESCRIPTION"] =
+	"아이템 툴팁 끝에 파티와 공격대에서 자동 주사위가 그 아이템에 무엇을 굴릴지 추가합니다."
+L["TOOLTIP_ROLL_PREVIEW_ENABLE"] = "자동 주사위 미리 보기 툴팁 사용"
+L["TOOLTIP_ROLL_PREVIEW_SWITCH_DESCRIPTION"] =
+	"가방의 아이템에 마우스를 올리거나 대화창의 아이템을 클릭하면 파티와 공격대에서 자동 주사위가 무엇을 굴릴지 보여 줍니다."
+-- Heads the lines at the end of an item's tooltip, with GogoLoot on the right and a Party and a Raid row under it.
+L["ROLL_PREVIEW_TOOLTIP_HEADER"] = "자동 주사위 미리 보기"
 
 --------------------------------------------------------------------------------
 -- Options: Loot Roll Sanity Check
@@ -818,8 +859,10 @@ L["LOOT_TOASTS_LOCK_DESCRIPTION"] = "알림을 새 위치로 끌어 옮기는 �
 L["LOOT_TOASTS_RESET_DESCRIPTION"] = "알림을 화면 중앙 위쪽의 기본 위치로 되돌립니다."
 
 -- The drag handle, titled "Loot Toasts // GogoLoot" by code: the two gestures it answers to, its button, and the preview rows.
-L["LOOT_TOASTS_CLICK_DRAG"] = "클릭 후 끌어서 위치 지정"
-L["LOOT_TOASTS_RIGHT_CLICK_LOCK"] = "오른쪽 클릭으로 잠금"
+L["LOOT_TOASTS_CLICK_DRAG"] = "끌어서 위치 지정"
+L["LOOT_TOASTS_RIGHT_CLICK_LOCK"] = "오른쪽 클릭 또는 Esc로 잠금"
+-- The drag handle's title, before " // GogoLoot".
+L["LOOT_TOASTS_HANDLE_TITLE"] = "획득 알림"
 L["LOOT_TOASTS_DISABLE_BUTTON"] = "획득 알림 끄기"
 -- The stand-in item on the sample toasts the position preview shows; Example lines link real items.
 L["LOOT_TOASTS_EXAMPLE_ITEM"] = "예시 아이템"
@@ -867,6 +910,7 @@ L["AUTOMATED_OPENING_WITH_FISHING_POLE_DESCRIPTION"] =
 -- Arguments: the game's own name for the Rogue class, then for the Lockpicking skill.
 L["LOCKBOXES_SECTION_DESCRIPTION"] =
 	"잠긴 상자는 %s에게 따 달라고 해야 열 수 있습니다. 이 설정은 각 상자에 필요한 %s 숙련도를 보여 주고, 따야 할 상자가 생기면 알려 줍니다."
+L["LOCKBOXES_SECTION_DESCRIPTION_NO_TOOLTIPS"] = "잠긴 상자는 %s에게 따 달라고 해야 열 수 있습니다."
 L["LOCKBOXES_TOOLTIPS_ENABLE"] = "잠긴 상자 툴팁 사용"
 -- Argument: the game's own name for the Lockpicking skill.
 L["LOCKBOXES_TOOLTIPS_SKILL_DESCRIPTION"] =
@@ -1075,7 +1119,7 @@ L["LOOT_MASTER_NO_LIMIT"] = "제한 없음"
 L["LOOT_MASTER_STATUS_ROLLING"] = "진행 중, 주사위 %d개"
 L["LOOT_MASTER_STATUS_TIE_BREAK"] = "동점 재굴림, 주사위 %d개"
 L["LOOT_MASTER_STATUS_ON_HOLD"] = "보류, 주사위 %d개"
--- STATUS_TIED and STATUS_NOBODY also title a finished roll in the Loot Tracker.
+-- STATUS_TIED also titles a finished roll in the Loot Tracker.
 L["LOOT_MASTER_STATUS_TIED"] = "동점"
 L["LOOT_MASTER_STATUS_NOBODY"] = "아무도 굴리지 않음"
 L["LOOT_MASTER_STATUS_SOULBOUND"] = "이제 귀속됨"
@@ -1105,7 +1149,7 @@ L["LOOT_MASTER_ROUND_TIE_BREAK"] = "동점 재굴림"
 L["LOOT_MASTER_HASNT_ROLLED"] = "굴리지 않음 (%d): %s"
 
 L["LOOT_MASTER_EMPTY"] =
-	"아직 분배할 것이 없습니다. 획득한 거래 가능 전리품은 자동으로 여기에 추가되며, 다른 가방 아이템은 Alt + 클릭으로 추가하세요."
+	"아직 분배할 것이 없습니다. 획득한 거래 가능 전리품은 자동으로 여기에 추가되며, 다른 가방 아이템은 Alt + 왼쪽 클릭으로 추가하세요."
 -- The line beside the Roll List's buttons.
 L["LOOT_MASTER_STATE_PAUSED"] = "일시 중지됨."
 L["LOOT_MASTER_STATE_ROLL_ALL"] = "전체 주사위: %d개 남음."
@@ -1114,7 +1158,7 @@ L["LOOT_MASTER_STATE_WAITING"] = "%d개가 주사위를 기다리는 중."
 -- The foot of the Roll List. Arguments: how many items, then the time left on the soonest trade clock.
 L["LOOT_MASTER_FOOTER"] = "분배할 아이템 %d개."
 L["LOOT_MASTER_FOOTER_CLOCK"] = "분배할 아이템 %d개, 다음 거래 기한은 %s 후 만료됩니다."
-L["LOOT_MASTER_ALT_CLICK_HINT"] = "가방 아이템을 Alt + 클릭하면 추가됩니다."
+L["LOOT_MASTER_ALT_CLICK_HINT"] = "가방 아이템을 Alt + 왼쪽 클릭하면 추가됩니다."
 
 -- The Disqualify window.
 L["LOOT_MASTER_DISQUALIFY_TITLE"] = "주사위 실격"
@@ -1207,8 +1251,10 @@ L["LOOT_TRACKER_UNSYNCED_NOTE"] =
 	"%s님은 GogoLoot를 사용하지 않으므로, 대화창에서 본 주사위를 일반 규칙(1-100, 첫 주사위만)으로 확인한 결과입니다. 최종 결정은 요청자에게 있습니다."
 L["LOOT_TRACKER_ON_HOLD"] = "보류 중입니다. 다시 굴리라는 요청을 기다리세요."
 L["LOOT_TRACKER_TIE_BREAK_ROLLS"] = "동점 재굴림 주사위"
--- Arguments: the winner, then the winning roll.
+-- A finished roll's heading. Arguments: the winner, then the winning roll.
 L["LOOT_TRACKER_WON_WITH"] = "%s님 승리: %d"
+-- The same heading when nobody rolled.
+L["LOOT_TRACKER_NOBODY_ROLLED"] = "아무도 굴리지 않음"
 L["LOOT_TRACKER_CLOSED"] = "마감"
 -- The sort buttons.
 L["LOOT_TRACKER_SORT_HIGH"] = "높은 순"

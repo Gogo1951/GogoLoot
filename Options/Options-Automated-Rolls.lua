@@ -22,12 +22,43 @@ local function HideWhenRollsOff(entry)
 	return entry
 end
 
--- Greed, the default roll.
+-- Uncommon, the shipped quality ceiling; the winner summary's sample item.
 local EXAMPLE_ITEM_QUALITY = 2
 
+-- Each group context's roll and its quality ceiling, Party first.
+local ROLL_CONTEXT_KEYS = {
+	{ action = "autoRollActionParty", threshold = "autoRollThresholdParty" },
+	{ action = "autoRollActionRaid", threshold = "autoRollThresholdRaid" },
+}
+
+---@return string|nil action, number|nil threshold # the first group context that rolls, Party then Raid
+local function ExampleRoll()
+	local profile = ns.db.profile
+	for _, keys in ipairs(ROLL_CONTEXT_KEYS) do
+		local action = profile[keys.action]
+		if action ~= ns.MANUAL then
+			return action, profile[keys.threshold]
+		end
+	end
+end
+
+---@param quality number
+---@return string
+local function ExampleItem(quality)
+	return ns.OptionsExampleLink(ns.SAMPLE_ITEM_IDS[quality] or ns.SAMPLE_ITEM_IDS[EXAMPLE_ITEM_QUALITY])
+end
+
 local function PrintItemExample()
-	local item = ns.OptionsExampleLink(ns.SAMPLE_ITEM_IDS[EXAMPLE_ITEM_QUALITY])
-	return ns.OptionsPrintedLine(L["MESSAGE_ROLL_PRINT"]:format(GREED, item))
+	local action, threshold = ExampleRoll()
+	local item = ExampleItem(threshold)
+	if action == ns.PASS then
+		return ns.OptionsPrintedLine(L["MESSAGE_ROLL_PASS_PRINT"]:format(item))
+	end
+	return ns.OptionsPrintedLine(L["MESSAGE_ROLL_PRINT"]:format(ns.ROLL_OVERRIDE_LABELS[action], item))
+end
+
+local function PrintItemExampleHidden()
+	return RollsOff() or not ns.db.profile.printRolledItems or ExampleRoll() == nil
 end
 
 -- Shown only while that line prints: Hide Roll Messages on, and Print beside it.
@@ -36,7 +67,7 @@ local EXAMPLE_ROLL = 95
 
 local function WinnerSummaryExample()
 	local winner = ns.OptionsExampleOther(EXAMPLE_PLAYER_CLASS)
-	local item = ns.OptionsExampleLink(ns.SAMPLE_ITEM_IDS[EXAMPLE_ITEM_QUALITY])
+	local item = ExampleItem(EXAMPLE_ITEM_QUALITY)
 	local rollText = L["LOOT_TOASTS_ROLL_RESULT"]:format(GREED, EXAMPLE_ROLL)
 	return ns.OptionsPrintedLine(L["MESSAGE_ROLL_WON_PRINT"]:format(winner, item, rollText))
 end
@@ -45,13 +76,27 @@ local function WinnerSummaryExampleHidden()
 	return RollsOff() or not ns.PrintingWinnerSummary()
 end
 
--- Need on Uncommon and lower, the shipped quality ceiling.
+---@return string|nil action, number|nil threshold # the first group context set to Need or Pass, Party then Raid
+local function SafetyWarningRoll()
+	local profile = ns.db.profile
+	for _, keys in ipairs(ROLL_CONTEXT_KEYS) do
+		local action = profile[keys.action]
+		if action == ns.NEED or action == ns.PASS then
+			return action, profile[keys.threshold]
+		end
+	end
+end
+
 local function SafetyWarningExample()
-	return ns.OptionsPrintedLine(ns.BuildRollSafetyWarning(ns.NEED, EXAMPLE_ITEM_QUALITY))
+	return ns.OptionsPrintedLine(ns.BuildRollSafetyWarning(SafetyWarningRoll()))
 end
 
 local function SafetyWarningOff()
 	return RollsOff() or not ns.db.profile.rollSafetyWarning
+end
+
+local function SafetyWarningExampleHidden()
+	return SafetyWarningOff() or SafetyWarningRoll() == nil
 end
 
 ---@return table
@@ -145,9 +190,7 @@ function ns.BuildAutomatedRollOptions()
 		set = Kit.Set("profile", "printRolledItems"),
 	})
 	order = order + 1
-	args.printRolledItemsExampleRow = Kit.Example(order, function()
-		return RollsOff() or not ns.db.profile.printRolledItems
-	end, PrintItemExample)
+	args.printRolledItemsExampleRow = Kit.Example(order, PrintItemExampleHidden, PrintItemExample)
 	order = order + 1
 	args.spacerAfterPrintRolledItems = HideWhenRollsOff(Kit.Spacer(order))
 	order = order + 1
@@ -205,7 +248,7 @@ function ns.BuildAutomatedRollOptions()
 		Kit.SoundPreview(ns.PlayRollSafetyWarning),
 	})
 	order = order + 1
-	args.rollSafetyWarningExampleRow = Kit.Example(order, SafetyWarningOff, SafetyWarningExample)
+	args.rollSafetyWarningExampleRow = Kit.Example(order, SafetyWarningExampleHidden, SafetyWarningExample)
 
 	return {
 		type = "group",

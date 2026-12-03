@@ -12,7 +12,6 @@ for _, seconds in ipairs(ns.LOOT_TOAST_DURATIONS) do
 	DURATION_VALUES[seconds] = tostring(seconds)
 end
 
--- Unlimited last, at the "more" end of the scale.
 local COUNT_VALUES = { [ns.LOOT_TOAST_UNLIMITED] = L["LOOT_TOASTS_UNLIMITED"] }
 local COUNT_SORTING = {}
 for _, count in ipairs(ns.LOOT_TOAST_COUNTS) do
@@ -34,7 +33,6 @@ local function LootToastsOff()
 	return not ns.db.profile.lootToasts
 end
 
--- Every change redraws the samples, so the player sees it land.
 local function SettingRow(captionKey, control, settingKey, afterSet)
 	control.get = function()
 		return ns.db.profile[settingKey]

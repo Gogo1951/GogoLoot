@@ -108,7 +108,6 @@ local function BuildCharacterArgs(characterKey)
 		end
 	end
 
-	-- Saved only where it differs from the class's starter list.
 	local function SaveTicked(key, ticked, starter)
 		if ticked == starter then
 			Save("wanted", key, nil)

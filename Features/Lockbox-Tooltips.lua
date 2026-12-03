@@ -12,11 +12,9 @@ local GetColor = ns.GetColor
 --------------------------------------------------------------------------------
 
 --[[
-    The skill line's own name, from its ID. Never the Lockpicking spell's name
-    (a different record; esMX words it differently) and never the tooltip's
-    "Requires Lockpicking" line: circular, so on a client that doesn't print it
-    the rank is never found. WoW Forever has no skill-line API, so the name only
-    captions the block; MoP Classic has no Lockpicking skill line, so nil.
+    From the skill line's ID, never the Lockpicking spell (a different record;
+    esMX words it differently) or the tooltip's requirement line (circular).
+    MoP Classic has no Lockpicking skill line, so nil.
 ]]
 local lockpickingSkillName
 
@@ -42,46 +40,56 @@ end
 -- The format, not the skill's name: other add-ons print lines naming Lockpicking without stating a requirement.
 local requirementPattern = ns.BuildFormatPattern(ITEM_MIN_SKILL)
 
--- Built once per line index: a hovered tooltip re-runs the scan every frame.
+-- Built once per line index and side: a hovered tooltip re-runs the scan every frame.
 local lineNamesByTooltip = {}
 
 ---@param tooltipName string
+---@param side string "Left" or "Right"
 ---@param lineIndex number
 ---@return string
-local function LeftLineName(tooltipName, lineIndex)
-	local names = lineNamesByTooltip[tooltipName]
+local function LineName(tooltipName, side, lineIndex)
+	local key = tooltipName .. side
+	local names = lineNamesByTooltip[key]
 	if not names then
 		names = {}
-		lineNamesByTooltip[tooltipName] = names
+		lineNamesByTooltip[key] = names
 	end
 	local name = names[lineIndex]
 	if not name then
-		name = tooltipName .. "TextLeft" .. lineIndex
+		name = tooltipName .. "Text" .. side .. lineIndex
 		names[lineIndex] = name
 	end
 	return name
 end
 
--- The Short Name is matched as a substring: our own lines carry a color escape.
+--[[
+    Our header is the skill's name on the left and the Short Name on its right
+    (matched as a substring, in case a color escape wraps it). The right side
+    alone isn't enough: every GogoLoot block's header carries the Short Name.
+]]
+---@param tooltip table
+---@param skillName string
 ---@return boolean hasOurBlock
 ---@return boolean statesRequirement
-local function ScanTooltipLines(tooltip)
+local function ScanTooltipLines(tooltip, skillName)
 	local tooltipName = tooltip:GetName()
 	if not tooltipName then
 		return false, false
 	end
-	local title = L["ADDON_SHORT_NAME"]
+	local shortName = L["ADDON_SHORT_NAME"]
 	local statesRequirement = false
 	for lineIndex = 1, tooltip:NumLines() do
-		local line = _G[LeftLineName(tooltipName, lineIndex)]
+		local line = _G[LineName(tooltipName, "Left", lineIndex)]
 		local text = line and line:GetText()
-		if text then
-			if string.find(text, title, 1, true) then
+		if text == skillName then
+			local right = _G[LineName(tooltipName, "Right", lineIndex)]
+			local rightText = right and right:GetText()
+			if type(rightText) == "string" and string.find(rightText, shortName, 1, true) then
 				return true, statesRequirement
 			end
-			if requirementPattern and string.match(text, requirementPattern) then
-				statesRequirement = true
-			end
+		end
+		if type(text) == "string" and requirementPattern and string.match(text, requirementPattern) then
+			statesRequirement = true
 		end
 	end
 	return false, statesRequirement
@@ -99,13 +107,13 @@ local function AddLockboxLine(tooltip, itemIdentifier)
 	if not requiredSkill then
 		return
 	end
-	-- A tooltip can be re-processed without being cleared; the Short Name marks the block as added.
-	local hasOurBlock, statesRequirement = ScanTooltipLines(tooltip)
-	if hasOurBlock then
-		return
-	end
 	local skillName = ns.GetLockpickingSkillName()
 	if not skillName then
+		return
+	end
+	-- A tooltip can be re-processed without being cleared; our header marks the block as added.
+	local hasOurBlock, statesRequirement = ScanTooltipLines(tooltip, skillName)
+	if hasOurBlock then
 		return
 	end
 
@@ -128,8 +136,8 @@ local function AddLockboxLine(tooltip, itemIdentifier)
 	end
 
 	tooltip:AddLine(" ")
-	tooltip:AddLine(GetColor("TITLE") .. L["ADDON_SHORT_NAME"] .. "|r")
-	tooltip:AddDoubleLine(color .. label .. "|r", color .. value .. "|r")
+	ns:AddTooltipHeader(tooltip, skillName)
+	tooltip:AddDoubleLine(ns.TOOLTIP_INDENT .. color .. label .. "|r", color .. value .. "|r")
 	tooltip:Show()
 end
 
@@ -138,15 +146,10 @@ end
 --------------------------------------------------------------------------------
 
 --[[
-    The block goes last by being late in the build, never late to it: post-hooks
-    run in registration order, so hooking at PLAYER_LOGIN puts it behind every
-    add-on that hooked while loading. Deferring the add (C_Timer.After(0))
-    strobes, since a hovered bag button re-runs SetBagItem every frame: never add
-    lines outside the build. Best effort by design; a later hook can still land
-    below it.
-
-    SetBagItem exists on every shipped client. The bank's own slots show through
-    SetInventoryItem where the bank is container -1.
+    Hooked at PLAYER_LOGIN so the block lands behind add-ons that hooked while
+    loading. Never add lines outside the build: a hovered bag button re-runs
+    SetBagItem every frame, so a deferred add strobes. The bank's own slots
+    show through SetInventoryItem.
 ]]
 local hookInstalled = false
 

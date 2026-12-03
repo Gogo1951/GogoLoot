@@ -2,11 +2,7 @@
 -- GogoLoot Loot Master Window
 --------------------------------------------------------------------------------
 
---[[
-    Tabs: Roll List, Floor Loot, Awarded, and Soft Reserves (drawn, not wired
-    up). Built on first open. It keeps no state of its own beyond the open
-    tab, the expanded rows and the filter.
-]]
+-- Keeps no state of its own beyond the open tab, the expanded rows and the filter.
 local _, ns = ...
 local L = ns.L
 local GetColor = ns.GetColor
@@ -407,7 +403,6 @@ local function LayoutRound(panel, session, round, title)
 	header.text:SetText(Colored("TITLE", title))
 	list:Place(header, LINE_HEIGHT, DETAIL_INDENT)
 
-	-- Counted rolls first, highest first, then the ones that don't count, in the order they came.
 	local counted = {}
 	for _, roll in ipairs(session.rolls) do
 		if roll.round == round and not roll.reject then
@@ -1210,7 +1205,6 @@ local function BuildWindow()
 	panels.DONE = BuildAwardedPanel(content)
 	panels.SOFT = BuildSoftReservesPanel(content)
 
-	-- The clocks run while the window shows.
 	local elapsedSinceRefresh = 0
 	frame:SetScript("OnUpdate", function(_, elapsed)
 		elapsedSinceRefresh = elapsedSinceRefresh + elapsed

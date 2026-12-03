@@ -7,11 +7,7 @@ local CountKeys = ns.CountDiagnosticKeys
 -- API Endpoints
 --------------------------------------------------------------------------------
 
---[[
-    Existence and shape checks only: read-only, no side effects, no protected
-    calls. Modern and legacy fallbacks are separate rows, so a FAIL on one half
-    shows which branch this client took.
-]]
+-- Read-only, no protected calls. Modern and legacy halves are separate rows, so a FAIL on one shows this client's branch.
 local function GlobalIsType(globalName, expectedType)
 	return function()
 		return type(_G[globalName]) == expectedType
@@ -256,6 +252,8 @@ ns.DIAGNOSTIC_API_CHECKS = {
 			return type(GiveMasterLoot) == "function"
 		end,
 	},
+	-- The name a member reads until it loads; the leaver check waits while any reads it.
+	{ "UNKNOWNOBJECT", GlobalIsType("UNKNOWNOBJECT", "string") },
 	{
 		"hooksecurefunc",
 		function()
@@ -687,11 +685,7 @@ ns.DIAGNOSTIC_API_CHECKS = {
 -- Add-on Context Probes
 --------------------------------------------------------------------------------
 
---[[
-    Probes read state through the feature files' own accessors, so a report
-    shows the values the features act on; where a gate is private, they print
-    its inputs.
-]]
+-- Probes read through the features' own accessors; where a gate is private, they print its inputs.
 
 -- The add-on's own example reports, appended to the shared Event Log intro.
 ns.DiagnosticsStrings.EVENT_LOG_EXAMPLES =
@@ -763,11 +757,7 @@ ns.DiagnosticBagItemLinks = BagItemLinks
 -- Loot Method
 --------------------------------------------------------------------------------
 
---[[
-    An existence check can't prove the loot-method APIs return the shapes
-    GogoLoot's guards expect, so this prints their actual returns and how
-    GogoLoot reads them. Read-only.
-]]
+-- An existence check can't prove the loot-method APIs' return shapes, so this prints their actual returns. Read-only.
 
 local function PackReturns(...)
 	return select("#", ...), { ... }
@@ -857,6 +847,28 @@ local function AppendTradableTintLines(lines, profile)
 	end
 end
 
+-- As GetCurrentGroupMemberLookup (Features/Master-Looter.lua) reads it: an Unknown or secret name makes the leaver check wait.
+local function AppendLeaverCheckLine(lines)
+	local unknownName = ns:NormalizePlayerName(UNKNOWNOBJECT)
+	local unitPrefix = IsInRaid() and "raid" or "party"
+	local notLoaded, unreadable = 0, 0
+	for memberIndex = 1, GetNumGroupMembers() do
+		local unitIdentifier = unitPrefix .. memberIndex
+		local memberName = ns:GetLowercaseUnitName(unitIdentifier)
+		if memberName and memberName == unknownName then
+			notLoaded = notLoaded + 1
+		elseif not memberName and UnitExists(unitIdentifier) then
+			unreadable = unreadable + 1
+		end
+	end
+	lines[#lines + 1] = string.format(
+		"Leaver check: names not loaded yet %d, names unreadable %d, so it %s",
+		notLoaded,
+		unreadable,
+		(notLoaded > 0 or unreadable > 0) and "waits" or "can run"
+	)
+end
+
 -- What Automated Master Looting reads before it hands anything out.
 local function AppendMasterLootSettings(lines)
 	local _, instanceType = GetInstanceInfo()
@@ -886,12 +898,14 @@ local function AppendMasterLootSettings(lines)
 		return
 	end
 	lines[#lines + 1] = string.format(
-		"Automated Master Looting: %s, outside instances %s, quest items %s, master looter pop-up %s",
+		"Automated Master Looting: %s, outside instances %s, quest items %s, master looter pop-up %s, Quick Settings window open now %s",
 		OnOff(profile.autoMasterLoot),
 		OnOff(profile.autoMasterLootOutsideInstances),
 		OnOff(profile.autoMasterLootQuestItems),
-		OnOff(profile.masterLooterPopup)
+		OnOff(profile.masterLooterPopup),
+		YesNo(ns.IsMasterLooterPopupShown())
 	)
+	AppendLeaverCheckLine(lines)
 	AppendTradableTintLines(lines, profile)
 	lines[#lines + 1] =
 		string.format("Ignore List: %d items, never handed out automatically", CountKeys(profile.ignoredItemsMaster))
@@ -908,11 +922,7 @@ local function AppendMasterLootSettings(lines)
 	end
 end
 
---[[
-    Keyed as BuildCandidateMap (Features/Master-Looter-Distribution.lua) keys
-    them: the lowercased full name, plus the realm-stripped name only where
-    one candidate carries it.
-]]
+-- Keyed as BuildCandidateMap (Features/Master-Looter-Distribution.lua) keys them; keep the two in step.
 local function SlotCandidates(slotIndex)
 	local candidates, names, normalizedCounts = {}, {}, {}
 	for groupIndex = 1, GetNumGroupMembers() do
@@ -1059,11 +1069,7 @@ function ns:BuildLootMethodReport()
 		AppendOpenLootWindow(lines)
 	end
 
-	--[[
-	    Ids are per flavor and looked up by name, so a constant that resolves
-	    to nothing here is a result this client never reports. One walk serves
-	    both tables, so the two blocks can't disagree about the message count.
-	]]
+	-- Ids are per flavor, so NOT FOUND is a result this client never reports. One walk serves both tables.
 	lines[#lines + 1] = ""
 	if type(ns.GetGameMessageInfo) ~= "function" then
 		lines[#lines + 1] = "Game message ids: GetGameMessageInfo not available"
@@ -1149,10 +1155,7 @@ local function AppendLootSoundInputs(lines)
 	)
 end
 
---[[
-    As ReadBagSpace (Features/Speedy-Loot.lua) reads it; family 0 is a general
-    bag. An item with no bag of its family left takes a general slot.
-]]
+-- As ReadBagSpace (Features/Speedy-Loot.lua) reads it; family 0 is a general bag.
 local function AppendBagSpaceLines(lines)
 	local bags = {}
 	for bagIndex = 0, NUM_BAG_SLOTS do
@@ -1174,11 +1177,7 @@ local function AppendBagSpaceLines(lines)
 	)
 end
 
---[[
-    Bottom first, as the pass walks it. A LOCKED slot is skipped; a Bind on
-    Pickup or not-yet-loaded item keeps the window up. STACK, CARRIED and
-    FAMILY are what TakeSpaceFor weighs.
-]]
+-- Bottom first, as the pass walks it; STACK, CARRIED and FAMILY are what TakeSpaceFor weighs.
 local function AppendSpeedyLootSlots(lines)
 	local slotCount = GetNumLootItems()
 	if slotCount == 0 then
@@ -1218,12 +1217,7 @@ local function AppendSpeedyLootSlots(lines)
 	)
 end
 
---[[
-    Speedy Loot acts on LOOT_READY only with its switch on, not as master
-    looter, and when Auto Loot and the auto-loot modifier disagree.
-    GetModifiedClick is read through _G and may be nil: GogoLoot itself never
-    calls it.
-]]
+-- GetModifiedClick is read through _G and may be nil: GogoLoot itself never calls it.
 function ns:BuildSpeedyLootContextReport()
 	local lines = { GetClientHeader(), "" }
 	AppendProfileLines(lines)
@@ -1279,10 +1273,7 @@ end
 -- Automated Opening Context
 --------------------------------------------------------------------------------
 
---[[
-    As IsInteractionActive (Features/Automated-Opening.lua) lists them; a frame
-    the client lacks reads as closed. The loot window is added separately.
-]]
+-- As IsInteractionActive (Features/Automated-Opening.lua) lists them; keep the two in step.
 local INTERACTION_FRAMES = {
 	"MerchantFrame",
 	"MailFrame",
@@ -1309,10 +1300,7 @@ local function OpenInteractionFrames()
 	return #shown > 0 and table.concat(shown, ", ") or "none"
 end
 
---[[
-    On WoW Forever an aura or cast can read secret, and a secret can't be
-    tested, so each is asked of C_Secrets first and left unread if secret.
-]]
+-- On WoW Forever an aura or cast can read secret and a secret can't be tested, so C_Secrets is asked first.
 local function AppendStealthAndCastLines(lines)
 	local auraSecret = C_Secrets.ShouldSpellAuraBeSecret(ns.SPELLS.SHADOWMELD) and true or false
 	local shadowmeld = "secret, not read"
@@ -1397,11 +1385,7 @@ end
 -- Open Sesame, which GogoLoot replaced, opens the same containers; with both loaded the two race.
 local OPEN_SESAME_FOLDER = "Open-Sesame"
 
---[[
-    IsSafeToOpen's inputs and the open tick's (Features/Automated-Opening.lua).
-    Items set aside after refused opens stay private to that file and don't
-    show here.
-]]
+-- IsSafeToOpen's and the open tick's inputs (Features/Automated-Opening.lua); items set aside are private there.
 function ns:BuildOpeningContextReport()
 	local lines = { GetClientHeader(), "" }
 	AppendProfileLines(lines)
@@ -1416,6 +1400,12 @@ function ns:BuildOpeningContextReport()
 		"Automated Opening: %s, paused for bag space %s",
 		OnOff(profile.autoOpen),
 		YesNo(ns:IsAutomatedOpeningPaused())
+	)
+	-- The mini-map menu's Open Now row shows only under a hold the player chose, and only while this count is above 0.
+	lines[#lines + 1] = string.format(
+		"Hold now: %s; Open Now would open %d (it sets aside FISHING, INSTANCE and GROUP, never BAGS)",
+		tostring(ns:GetAutomatedOpeningHold() or "none"),
+		ns.CountOpenNow()
 	)
 	lines[#lines + 1] = string.format(
 		"Where: %s, in an instance %s // Group: %s, in a group %s",
@@ -1467,11 +1457,7 @@ local function OpeningVerdict(action, requiredLevel, locked)
 	return "OPEN"
 end
 
---[[
-    Matched as Lockbox Tooltips matches it. When the client states the
-    requirement, Lockbox Tooltips adds only your rank, or nothing if the rank
-    can't be read.
-]]
+-- Matched as Lockbox Tooltips matches it: where the client states the requirement, it adds only your rank.
 local function ClientStatesRequirement(bagIndex, slotIndex)
 	local pattern = ns.BuildFormatPattern(ITEM_MIN_SKILL)
 	if not pattern then
@@ -1485,11 +1471,7 @@ local function ClientStatesRequirement(bagIndex, slotIndex)
 	return false
 end
 
---[[
-    TOOLTIP_LINES separates a truly unlocked box from a scan tooltip that read
-    nothing, since both answer "not locked". A lockbox off the Openables List
-    still gets a row. Read-only.
-]]
+-- TOOLTIP_LINES tells a truly unlocked box from a scan tooltip that read nothing: both answer "not locked".
 ---@return string
 function ns:BuildLockedBoxesReport()
 	local lines = {
@@ -1585,11 +1567,7 @@ local function SavedRules()
 	return #saved > 0 and table.concat(saved, ", ") or nil
 end
 
---[[
-    An open roll is checked as the roll handler checks it: a Need with no Need
-    open falls back to Greed, and nothing rolls without Greed. Must match
-    ROLL_RETRY_TIMER_PREFIX in Features/Automated-Rolls.lua.
-]]
+-- Must match ROLL_RETRY_TIMER_PREFIX in Features/Automated-Rolls.lua.
 local ROLL_RETRY_TIMER_PREFIX = "GogoLoot.RollRetry."
 
 -- Roll Verdicts' reading of one item (below), which each open roll gives too.
@@ -1630,10 +1608,7 @@ local function AppendOpenRolls(lines)
 	end
 end
 
---[[
-    An Equip spell not loaded yet builds no pattern, so its stat goes unseen
-    on an Equip line. Read before Roll Verdicts and Gear Stats ask for them.
-]]
+-- An Equip spell not loaded yet builds no pattern, so its stat goes unseen on an Equip line.
 local function EquipSpellsLoaded()
 	local loaded, total = 0, 0
 	local canRead = type(C_Spell) == "table" and type(C_Spell.GetSpellDescription) == "function"
@@ -1647,11 +1622,7 @@ local function EquipSpellsLoaded()
 	return loaded, total
 end
 
---[[
-    CheckRollSafety (Features/Automated-Rolls.lua) also stays quiet on a
-    /reload and on a return to the same instance with the same roll within
-    half an hour, which this can't see.
-]]
+-- CheckRollSafety (Features/Automated-Rolls.lua) also stays quiet on a /reload or a quick same-instance return; this can't see that.
 local SAFETY_WARNING_ROLLS = { [ns.NEED] = true, [ns.PASS] = true }
 
 local function AppendRollSafetyLines(lines, profile)
@@ -1675,17 +1646,14 @@ local function AppendRollPreviewLine(lines, profile)
 		and Enum
 		and Enum.TooltipDataType
 	lines[#lines + 1] = string.format(
-		"Roll preview on item tooltips: shows now %s (needs Automated Rolls), hooked through %s",
-		YesNo(profile.autoGreed),
+		"Roll preview on item tooltips: %s, shows now %s (needs Automated Rolls), hooked through %s",
+		OnOff(profile.tooltipRollPreview),
+		YesNo(profile.autoGreed and profile.tooltipRollPreview),
 		hasPostCall and "TooltipDataProcessor" or "OnTooltipSetItem"
 	)
 end
 
---[[
-    Roll Audit (Features/Roll-Audit.lua), newest first. A roll still waiting
-    on its won or everyone-passed line is private to that file and doesn't
-    show here.
-]]
+-- Roll Audit (Features/Roll-Audit.lua), newest first; a roll still waiting on its result line is private there.
 local ROLL_AUDIT_SHOWN = 5
 
 local function AppendRollAuditLines(lines)
@@ -1802,10 +1770,7 @@ end
 -- Roll Verdicts
 --------------------------------------------------------------------------------
 
---[[
-    Decided by the live roll's own ns.DecideRoll. Only a live roll knows
-    whether Need is open, so a NEED verdict may still roll Greed.
-]]
+-- Only a live roll knows whether Need is open, so a NEED verdict may still roll Greed.
 local ROLL_REASON_LABELS = {
 	OFF = "AUTOMATED ROLLS OFF",
 	NEVER = "NEVER AUTOMATED",
@@ -1910,10 +1875,7 @@ local function IsGear(itemLink)
 	return classId == ns.ITEM_CLASS_ARMOR or classId == ns.ITEM_CLASS_WEAPON
 end
 
---[[
-    Every rule stat read on an item, in panel order, each with the sources that
-    saw it: ITEM (GetItemStats) and TOOLTIP ("+15 Intellect" lines).
-]]
+-- Sources: ITEM (GetItemStats) and TOOLTIP ("+15 Intellect" lines).
 ---@param found table
 ---@return string
 local function StatsCell(found)
@@ -1944,10 +1906,7 @@ local function RuleCell(itemLink, rules)
 	return (verdict == ns.CHARACTER_RULE_WANTED and "WANTED" or "NOT WANTED") .. " (" .. where .. ")"
 end
 
---[[
-    The same read the roll makes, so a piece that rolled when it shouldn't
-    have can be checked without waiting for another drop. Read-only.
-]]
+-- The same read the roll makes, so a wrong roll can be checked without waiting for another drop. Read-only.
 ---@return string
 function ns:BuildGearStatsReport()
 	local rules = ns.db.char.characterRules
@@ -2138,11 +2097,7 @@ local GROUP_LINE_FORMATS = {
 	{ "LOOT_ITEM_PUSHED_MULTIPLE", EXAMPLE_COUNT },
 }
 
---[[
-    Whether a roll reader would claim a loot line, which the toast handler
-    would then drop. Read through the parsers alone, never RecordRollLine,
-    which stores what it reads.
-]]
+-- Through the parsers alone, never RecordRollLine, which stores what it reads.
 local function RollClaim(line)
 	if select(4, ns.ParseRollResultMessage(line)) then
 		return "a roll result"
@@ -2292,11 +2247,7 @@ end
 
 local EXAMPLE_ROLL = 77
 
---[[
-    Arguments filled by kind, not position, as the parsers read them: a
-    number is the roll (or, first in a line opening on the "[Loot]" history
-    link, that link's id), the last text is the item, any other the player.
-]]
+-- Filled by kind, as the parsers read them: a number is the roll (or a leading "[Loot]" link's id), last text the item.
 local function BuildRollLine(format, link)
 	if type(format) ~= "string" then
 		return nil
@@ -2458,12 +2409,7 @@ local function SampleLink()
 	return hearthstoneLink, "the Hearthstone"
 end
 
---[[
-    Builds each line the client would print, with a real link from the bags so
-    the link's shape is the client's, and runs it through the same parsers. A
-    FAIL names a format this client's line no longer matches. Builds strings
-    only: nothing is printed or shown.
-]]
+-- A real bag link, so the link's shape is the client's. Builds strings only: nothing is printed or shown.
 function ns:BuildLootLineReport()
 	local lines = { GetClientHeader(), "" }
 	local link, source = SampleLink()
@@ -2564,11 +2510,7 @@ end
 -- Roll Macro Context
 --------------------------------------------------------------------------------
 
---[[
-    Raid Roll Winner counts only a /roll from 1 to the group's size, two or
-    more, with roller and winner found by roster place. With Enable Loot
-    Announcements off, Group output prints instead.
-]]
+-- With Enable Loot Announcements off, Raid Roll Winner's Group output prints instead.
 local function AppendRaidRollLines(lines, groupSize)
 	local profile = ns.db.profile
 	local posts = profile.raidRollOutput == ns.RAID_ROLL_OUTPUT_GROUP and profile.lootNotifications
@@ -2633,11 +2575,7 @@ local function AppendRaidRollLines(lines, groupSize)
 	end
 end
 
---[[
-    GetNumMacros is read through _G, since GogoLoot itself never calls it;
-    MAX_ACCOUNT_MACROS comes from the Macros window, so it reads nil until
-    that window has loaded.
-]]
+-- GetNumMacros is read through _G (GogoLoot never calls it); MAX_ACCOUNT_MACROS reads nil until the Macros window loads.
 ---@return string
 function ns:BuildRollMacroContextReport()
 	local lines = { GetClientHeader(), "" }
@@ -2742,12 +2680,7 @@ end
 -- Name Lookups
 --------------------------------------------------------------------------------
 
---[[
-    The Game Names report: every name GogoLoot shows or matches, read exactly
-    as the features read it. A NIL on a chat format is a line that goes unread
-    on this client. A row whose name loads late (a spell) adds `request`,
-    which the report calls and polls.
-]]
+-- Read exactly as the features read them; a row whose name loads late (a spell) adds `request`, which the report polls.
 local function UiLabel(constant)
 	return {
 		constant = constant,
@@ -2857,11 +2790,7 @@ for _, constant in ipairs(UI_LABELS) do
 	AddNameLookup(UiLabel(constant))
 end
 
---[[
-    The Character Rules captions this client offers (already cut to its
-    folder at load). A section label reads NIL before WoW Forever, where the
-    panel uses its own words.
-]]
+-- A Character Rules section label reads NIL before WoW Forever, where the panel uses its own words.
 for _, group in ipairs(ns.CHARACTER_RULE_GROUPS) do
 	AddNameLookup(UiLabel(group.labelGlobal))
 end

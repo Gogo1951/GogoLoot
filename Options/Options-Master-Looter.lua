@@ -11,11 +11,6 @@ local GetQualityColor = ns.GetQualityColor
 -- Shared Rows
 --------------------------------------------------------------------------------
 
---[[
-    Rows shared with the master looter pop-up, built once so the two can't
-    drift. Each takes (args, order) and returns the next free order.
-]]
-
 -- Personal Loot is listed only where the client names it, so the dropdown reads it back rather than going blank.
 local function BuildLootTypeValues()
 	local values = {
@@ -48,6 +43,10 @@ local function BuildThresholdValues()
 	values[0] = GetQualityColor(0) .. ITEM_QUALITY0_DESC .. "|r"
 	return values
 end
+
+-- The Quick Settings window lists the same picks in its flyouts.
+ns.LootMethodValues = BuildLootTypeValues
+ns.LootThresholdValues = BuildThresholdValues
 
 local function IsNotLeader()
 	return not ns:IsGroupLeader()
@@ -304,42 +303,43 @@ end
 
 ---@param order number
 ---@return table
-local function BuildTradableTintRow(order)
-	return Kit.Row(order, nil, {
-		{
-			type = "toggle",
-			width = Kit.LABEL_WIDTH,
-			name = L["TRADABLE_TINT_ENABLE"],
-			desc = L["TRADABLE_TINT_ENABLE_DESCRIPTION"],
-			get = Kit.Get("profile", "tradableTintEnabled"),
-			set = function(_, value)
-				ns.db.profile.tradableTintEnabled = value
-				if ns.RefreshTradableTints then
-					ns:RefreshTradableTints()
-				end
-				ns.RefreshSettings()
-			end,
-		},
-		{
-			type = "color",
-			width = Kit.CONTROL_WIDTH,
-			name = L["TRADABLE_TINT_COLOR"],
-			desc = L["TRADABLE_TINT_COLOR_DESCRIPTION"],
-			hasAlpha = true,
-			hidden = IsTradableTintOff,
-			get = function()
-				local color = ns.db.profile.tradableTintColor
-				return color.r, color.g, color.b, color.a
-			end,
-			set = function(_, r, g, b, a)
-				local color = ns.db.profile.tradableTintColor
-				color.r, color.g, color.b, color.a = r, g, b, a
-				if ns.RefreshTradableTints then
-					ns:RefreshTradableTints()
-				end
-				ns.RefreshSettings()
-			end,
-		},
+local function BuildTradableTintToggle(order)
+	return {
+		type = "toggle",
+		width = "full",
+		order = order,
+		name = L["TRADABLE_TINT_ENABLE"],
+		desc = L["TRADABLE_TINT_ENABLE_DESCRIPTION"],
+		get = Kit.Get("profile", "tradableTintEnabled"),
+		set = function(_, value)
+			ns.db.profile.tradableTintEnabled = value
+			if ns.RefreshTradableTints then
+				ns:RefreshTradableTints()
+			end
+			ns.RefreshSettings()
+		end,
+	}
+end
+
+---@param order number
+---@return table
+local function BuildTradableTintColorRow(order)
+	return Kit.SubLabelRow(order, IsTradableTintOff, L["TRADABLE_TINT_COLOR"], {
+		type = "color",
+		desc = L["TRADABLE_TINT_COLOR_DESCRIPTION"],
+		hasAlpha = true,
+		get = function()
+			local color = ns.db.profile.tradableTintColor
+			return color.r, color.g, color.b, color.a
+		end,
+		set = function(_, r, g, b, a)
+			local color = ns.db.profile.tradableTintColor
+			color.r, color.g, color.b, color.a = r, g, b, a
+			if ns.RefreshTradableTints then
+				ns:RefreshTradableTints()
+			end
+			ns.RefreshSettings()
+		end,
 	})
 end
 
@@ -432,7 +432,9 @@ function ns.BuildMasterLooterOptions()
 	order = order + 1
 	args.spacerAfterTradableTintDesc = Kit.Spacer(order)
 	order = order + 1
-	args.tradableTintRow = BuildTradableTintRow(order)
+	args.tradableTintRow = BuildTradableTintToggle(order)
+	order = order + 1
+	args.tradableTintColorRow = BuildTradableTintColorRow(order)
 
 	return {
 		type = "group",

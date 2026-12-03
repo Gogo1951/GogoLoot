@@ -2,17 +2,11 @@
 -- GogoLoot Loot Windows — Shared Parts
 --------------------------------------------------------------------------------
 
---[[
-    What the Loot Master and Loot Tracker windows share. Nothing here is
-    protected, so the windows work in combat. Widgets are pooled, so a list
-    costs no more frames than its longest showing; repaints are coalesced to
-    once on the next frame.
-]]
+-- Nothing here is protected, so the loot windows work in combat.
 local _, ns = ...
 local L = ns.L
 local GetColor = ns.GetColor
 
--- The item lists' remove icon, so a remove button reads the same everywhere.
 ns.LOOT_WINDOW_REMOVE_ICON = "Interface/Buttons/UI-GroupLoot-Pass-Up"
 ns.LOOT_WINDOW_ARROW_UP = "Interface\\ChatFrame\\UI-ChatIcon-ScrollUp-Up"
 ns.LOOT_WINDOW_ARROW_DOWN = "Interface\\ChatFrame\\UI-ChatIcon-ScrollDown-Up"
@@ -136,7 +130,6 @@ function ns.LootWindowIconButton(parent, texture, size, tooltip, onClick)
 	button:SetSize(size, size)
 	button:SetNormalTexture(texture)
 	button:SetHighlightTexture("Interface\\Buttons\\ButtonHilight-Square", "ADD")
-	-- Grayed out while it can't be used, such as the top row's Move Up.
 	button:SetDisabledTexture(texture)
 	local disabled = button:GetDisabledTexture()
 	if disabled then
@@ -230,7 +223,6 @@ function ns.LootWindowList(parent)
 	return scroll
 end
 
--- Release hides every widget before a layout; Acquire hands out the next, making one when the pool runs out.
 ---@param parent table
 ---@param make function
 ---@return table
@@ -258,7 +250,6 @@ end
 -- Items in Rows
 --------------------------------------------------------------------------------
 
--- Shows the tooltip of `frame.itemLink` on hover.
 ---@param frame table
 ---@return nil
 function ns.MakeItemHoverable(frame)

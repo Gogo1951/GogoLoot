@@ -2,12 +2,7 @@
 -- GogoLoot Loot Master
 --------------------------------------------------------------------------------
 
---[[
-    The Loot Master's state without its window. The Roll List fills itself
-    with every still-tradable Bind on Pickup item in the bags, keyed by item
-    GUID so an entry survives moving between bags. Kept in ns.db.char, so a
-    /reload mid-raid loses only the rolls themselves.
-]]
+-- Kept in ns.db.char, so a /reload mid-raid loses only the rolls themselves.
 local _, ns = ...
 local L = ns.L
 
@@ -759,11 +754,7 @@ ns:RegisterModuleEvent("GROUP_ROSTER_UPDATE", OnRosterUpdate)
 -- Master Looter: Items Still on the Corpse
 --------------------------------------------------------------------------------
 
---[[
-    Added a moment after the loot window opens, so Automated Master Looting's
-    hand-outs have left first. On close they leave, except one won or being
-    rolled for, which waits for the window to open again.
-]]
+-- Added a moment after the loot window opens, so Automated Master Looting's hand-outs have left first.
 local function CorpseKey(itemLink, slotIndex)
 	return "corpse:" .. itemLink .. "@" .. slotIndex
 end
