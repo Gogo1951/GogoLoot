@@ -15,10 +15,7 @@ ns.SAVED_VARIABLES_NAME = "GogoLootDB"
 -- Item Constants
 --------------------------------------------------------------------------------
 
---[[
-    The client's own symbol first (Enum, then the legacy LE_* global), the
-    number last, so a future renumbering can't silently reclassify items.
-]]
+-- The client's symbol first (Enum, then LE_*), the number last, so a renumbering can't silently reclassify items.
 
 ns.BIND_ON_PICKUP = (Enum and Enum.ItemBind and Enum.ItemBind.OnAcquire) or 1
 ns.BIND_ON_EQUIP = (Enum and Enum.ItemBind and Enum.ItemBind.OnEquip) or 2
@@ -76,6 +73,7 @@ ns.PALETTE = {
 	OFF = "CC3333", -- Red: Off
 	SEPARATOR = "AAAAAA", -- Gray: Separators, Dividers
 	MUTED = "808080", -- Dark Gray: Meta-data, Version Numbers
+	VALUE = "FFFF99", -- Light Yellow: What a Setting Is Set To, in a Menu
 }
 
 -- Class colors through Wrath, so every flavor draws a class in the same color.
@@ -565,10 +563,7 @@ ns.LOOT_TOAST_FONT_SIZES = { 8, 10, 12, 14, 16, 18, 20, 22, 24 }
 -- SetFont flag strings in dropdown order. "NONE" is ours, for the empty string SetFont wants.
 ns.LOOT_TOAST_FONT_FLAGS = { "NONE", "OUTLINE", "THICKOUTLINE", "MONOCHROME", "MONOCHROMEOUTLINE" }
 
---[[
-    The position preview's sample toasts, a potion colored to each quality.
-    { [quality] = iconPath }
-]]
+-- The position preview's sample toasts, a potion colored to each quality.
 ns.LOOT_TOAST_SAMPLE_ICONS = {
 	[0] = "Interface\\Icons\\inv_potion_132", -- Poor (gray)
 	[1] = "Interface\\Icons\\inv_potion_133", -- Common (white)
@@ -578,7 +573,6 @@ ns.LOOT_TOAST_SAMPLE_ICONS = {
 	[5] = "Interface\\Icons\\inv_potion_135", -- Legendary (orange)
 }
 
--- The money toast's icon, one coin pile per magnitude.
 ns.MONEY_ICON_GOLD = "Interface\\Icons\\INV_Misc_Coin_02"
 ns.MONEY_ICON_SILVER = "Interface\\Icons\\INV_Misc_Coin_04"
 ns.MONEY_ICON_COPPER = "Interface\\Icons\\INV_Misc_Coin_06"
@@ -747,9 +741,8 @@ ns.OPTIONS_REGISTRY = {
 	Announcements = ADDON_NAME .. "_Announcements",
 	RollMacro = ADDON_NAME .. "_RollMacro",
 	SanityCheck = ADDON_NAME .. "_SanityCheck",
+	TooltipRollPreview = ADDON_NAME .. "_TooltipRollPreview",
 	LootMaster = ADDON_NAME .. "_LootMaster",
-	-- Registered but never added to the Blizzard tree: it opens as its own window.
-	MasterLooterPopup = ADDON_NAME .. "_MasterLooterPopup",
 	Profiles = ADDON_NAME .. "_Profiles",
 	FeedbackSupport = ADDON_NAME .. "_FeedbackSupport",
 	Diagnostics = ADDON_NAME .. "_Diagnostics",

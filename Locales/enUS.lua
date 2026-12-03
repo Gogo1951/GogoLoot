@@ -136,6 +136,8 @@ L["TAB_IGNORE_LIST"] = "Ignore List"
 -- The panel after Automated Master Looting, named for its switch, Enable Roll Macro.
 L["TAB_ROLL_MACRO"] = "Roll Macro"
 L["TAB_SANITY_CHECK"] = "Loot Roll Sanity Check"
+-- A child panel of Automated Rolls, holding the switch for the Automated Roll Preview on item tooltips.
+L["TAB_TOOLTIP_ROLL_PREVIEW"] = "Automated Roll Preview Tooltips"
 -- The panel after Roll Macro, for the Loot Master and Loot Tracker windows; also the Loot Master window's title.
 L["TAB_LOOT_MASTER"] = "Loot Master"
 
@@ -154,6 +156,12 @@ L["MENU_OPENING_WAITING"] = "Waiting for %d free bag slots."
 L["MENU_OPENING_FISHING_POLE"] = "Holding off while a fishing pole is equipped."
 L["MENU_OPENING_INSTANCE"] = "Holding off inside instances."
 L["MENU_OPENING_GROUP"] = "Holding off while you're in a group."
+-- Open Now, a blue row under the hold's note while Automated Opening holds off by the player's choice (fishing pole, instance or group), with how many containers wait on its right; then its tooltip.
+L["MENU_OPEN_NOW"] = "Open Now"
+L["MENU_OPEN_NOW_COUNT_ONE"] = "%d Container"
+L["MENU_OPEN_NOW_COUNT"] = "%d Containers"
+L["MENU_OPEN_NOW_DESCRIPTION"] =
+	"Opens the containers waiting in your bags now, one at a time. Automated Opening goes back to holding off after."
 L["MINIMAP_ANNOUNCEMENTS_DESCRIPTION"] = "Posts trade summaries, loot destinations, hand-outs, and raid rolls to chat."
 --[[
     The menu's read-back of each group context's roll, on the right of its
@@ -164,9 +172,23 @@ L["MENU_ROLLS_SETTING"] = "%s, %s"
 -- The Party and Raid flyouts' first heading, over the roll; the second is ROLLS_UP_TO_QUALITY, the page's own.
 L["MENU_ROLLS_AUTOMATION"] = "Roll"
 
--- Roll Audit, after Raid in Automated Rolls: it opens Recent Rolls, the rolls since you entered this instance.
-L["MENU_ROLL_AUDIT"] = "Roll Audit"
+-- Roll Messages, after Raid in Automated Rolls, and the two picks in its submenu; its row and heading are ROLLS_MESSAGES_HEADER.
+L["MENU_ROLL_MESSAGES_SUMMARY"] = "Summary"
+-- Summary's tooltip. Arguments: the game's own words for Need, Greed and Pass. The winner summary's sample line follows it.
+L["MENU_ROLL_MESSAGES_SUMMARY_DESCRIPTION"] =
+	"Hides the game's chat lines for each roll: who picked %s, %s, or %s, and every number rolled. Prints one line per item instead, naming the winner and their roll, like this:"
+L["MENU_ROLL_MESSAGES_STANDARD"] = "Standard"
+-- Arguments: the game's own words for Need, Greed and Pass.
+L["MENU_ROLL_MESSAGES_STANDARD_DESCRIPTION"] =
+	"Shows the game's own chat lines for each roll: who picked %s, %s, or %s, every number rolled, and who won."
+
+-- Recent Rolls, after Roll Messages in Automated Rolls, and the heading of what it opens: the rolls since you entered this instance.
 L["MENU_RECENT_ROLLS"] = "Recent Rolls"
+-- How many rolls Recent Rolls holds, on its row's right. Argument: the count.
+L["MENU_RECENT_ROLLS_COUNT_ONE"] = "%d Roll"
+L["MENU_RECENT_ROLLS_COUNT"] = "%d Rolls"
+-- The row after Recent Rolls in Automated Rolls, which opens Options at the Loot Roll Sanity Check.
+L["MENU_SANITY_CHECK"] = "Sanity Check"
 -- The player, in Recent Rolls, in place of their own name.
 L["MENU_ROLL_AUDIT_YOU"] = "You"
 -- An item's winner and their roll. Arguments: the winner's name, the game's word for the roll (Need, Greed).
@@ -335,7 +357,7 @@ L["ROLL_MACRO_DESCRIPTION"] =
 	"Adds a macro named %s, with a gold coins icon, to your General Macros, so every character on your account can drag it to an action bar."
 --[[
     The three rows under it, each beside its mouse button's caption
-    (MENU_CLICK_LEFT and its neighbors). Right-click is the off-spec roll;
+    (MENU_CLICK_LEFT and its neighbors). Right-Click is the off-spec roll;
     a raid roll picks a number from 1 to the group's size.
 ]]
 L["ROLL_MACRO_LEFT_CLICK"] = "Roll 1-100"
@@ -432,6 +454,13 @@ L["MASTER_LOOTER_QUEST_ITEMS_DESCRIPTION"] =
 
 -- The pop-up's own title, which code joins with the add-on name: "Quick Settings // GogoLoot".
 L["QUICK_SETTINGS_TITLE"] = "Quick Settings"
+-- The Quick Settings window's two headings, its Destination Announcements and Quick Settings Pop-up switches, and its Send All Loot To tooltip.
+L["QUICK_SETTINGS_MASTER_LOOTING"] = "Master Looting"
+L["QUICK_SETTINGS_GROUP_LOOT"] = "Group Loot"
+L["QUICK_SETTINGS_DESTINATION_ANNOUNCEMENTS"] = "Destination Announcements"
+L["QUICK_SETTINGS_POPUP"] = "Quick Settings Pop-up"
+L["QUICK_SETTINGS_SEND_ALL_DESCRIPTION"] =
+	"Sends every quality to one player. Set each quality on its own on the Automated Master Looting page."
 -- Argument: the game's own word for Master Looter.
 L["MASTER_LOOTER_POPUP_TOOLTIP"] = "Opens Quick Settings whenever you become %s."
 L["MASTER_LOOTER_POPUP_ENABLE"] = "Enable Quick Settings Pop-up"
@@ -565,6 +594,18 @@ L["CHARACTER_RULES_LOW_LEVEL_BELOW"] = "Your Level - %d"
 -- Printed once per account, at the first login where Automated Rolls is on by default.
 L["MESSAGE_AUTOMATED_ROLLS_ON"] =
 	"Automated Rolls is now on: gear each character wants is left for you to roll, and the rest is greeded. Change it under Options > AddOns > GogoLoot > Automated Rolls."
+
+--------------------------------------------------------------------------------
+-- Options: Automated Roll Preview Tooltips
+--------------------------------------------------------------------------------
+
+L["TOOLTIP_ROLL_PREVIEW_DESCRIPTION"] =
+	"Adds what Automated Rolls would roll on an item, in a party and in a raid, to the end of its tooltip."
+L["TOOLTIP_ROLL_PREVIEW_ENABLE"] = "Enable Automated Roll Preview Tooltips"
+L["TOOLTIP_ROLL_PREVIEW_SWITCH_DESCRIPTION"] =
+	"Hover an item in your bags, or click one in chat, to see what Automated Rolls would roll on it in a party and in a raid."
+-- Heads the lines at the end of an item's tooltip, with GogoLoot on the right and a Party and a Raid row under it.
+L["ROLL_PREVIEW_TOOLTIP_HEADER"] = "Automated Roll Preview"
 
 --------------------------------------------------------------------------------
 -- Options: Loot Roll Sanity Check
@@ -784,8 +825,10 @@ L["LOOT_TOASTS_LOCK_DESCRIPTION"] = "Shows or hides the handle for dragging the 
 L["LOOT_TOASTS_RESET_DESCRIPTION"] = "Moves the toasts back to their default spot above the center of the screen."
 
 -- The drag handle, titled "Loot Toasts // GogoLoot" by code: the two gestures it answers to, its button, and the preview rows.
-L["LOOT_TOASTS_CLICK_DRAG"] = "Click + Drag to Position"
-L["LOOT_TOASTS_RIGHT_CLICK_LOCK"] = "Right-Click to Lock"
+L["LOOT_TOASTS_CLICK_DRAG"] = "Drag to position"
+L["LOOT_TOASTS_RIGHT_CLICK_LOCK"] = "Right-Click or Escape to lock"
+-- The drag handle's title, before " // GogoLoot".
+L["LOOT_TOASTS_HANDLE_TITLE"] = "Loot Toasts"
 L["LOOT_TOASTS_DISABLE_BUTTON"] = "Disable Loot Toasts"
 -- The stand-in item on the sample toasts the position preview shows; Example lines link real items.
 L["LOOT_TOASTS_EXAMPLE_ITEM"] = "Example Item"
@@ -830,6 +873,7 @@ L["AUTOMATED_OPENING_WITH_FISHING_POLE_DESCRIPTION"] =
 -- Arguments: the game's own name for the Rogue class, then for the Lockpicking skill.
 L["LOCKBOXES_SECTION_DESCRIPTION"] =
 	"A lockbox won't open until a %s picks it. These show the %s skill each one needs, and tell you when one is waiting."
+L["LOCKBOXES_SECTION_DESCRIPTION_NO_TOOLTIPS"] = "A lockbox won't open until a %s picks it."
 L["LOCKBOXES_TOOLTIPS_ENABLE"] = "Enable Lockbox Tooltips"
 -- Argument: the game's own name for the Lockpicking skill.
 L["LOCKBOXES_TOOLTIPS_SKILL_DESCRIPTION"] =
@@ -1033,7 +1077,7 @@ L["LOOT_MASTER_NO_LIMIT"] = "No Limit"
 L["LOOT_MASTER_STATUS_ROLLING"] = "Rolling, %d rolls"
 L["LOOT_MASTER_STATUS_TIE_BREAK"] = "Tie-break, %d rolls"
 L["LOOT_MASTER_STATUS_ON_HOLD"] = "On hold, %d rolls"
--- STATUS_TIED and STATUS_NOBODY also title a finished roll in the Loot Tracker.
+-- STATUS_TIED also titles a finished roll in the Loot Tracker.
 L["LOOT_MASTER_STATUS_TIED"] = "Tied"
 L["LOOT_MASTER_STATUS_NOBODY"] = "Nobody rolled"
 L["LOOT_MASTER_STATUS_SOULBOUND"] = "Soulbound now"
@@ -1063,7 +1107,7 @@ L["LOOT_MASTER_ROUND_TIE_BREAK"] = "Tie-break"
 L["LOOT_MASTER_HASNT_ROLLED"] = "Hasn't rolled (%d): %s"
 
 L["LOOT_MASTER_EMPTY"] =
-	"Nothing to hand out yet. Tradable loot you pick up lands here on its own; Alt-Click any other bag item to add it."
+	"Nothing to hand out yet. Tradable loot you pick up lands here on its own; Alt + Left-Click any other bag item to add it."
 -- The line beside the Roll List's buttons.
 L["LOOT_MASTER_STATE_PAUSED"] = "Paused."
 L["LOOT_MASTER_STATE_ROLL_ALL"] = "Roll All: %d to go."
@@ -1072,7 +1116,7 @@ L["LOOT_MASTER_STATE_WAITING"] = "%d waiting for a roll."
 -- The foot of the Roll List. Arguments: how many items, then the time left on the soonest trade clock.
 L["LOOT_MASTER_FOOTER"] = "%d to hand out."
 L["LOOT_MASTER_FOOTER_CLOCK"] = "%d to hand out, next trade clock runs out in %s."
-L["LOOT_MASTER_ALT_CLICK_HINT"] = "Alt-Click a bag item to add it."
+L["LOOT_MASTER_ALT_CLICK_HINT"] = "Alt + Left-Click a bag item to add it."
 
 -- The Disqualify window.
 L["LOOT_MASTER_DISQUALIFY_TITLE"] = "Disqualify a Roll"
@@ -1157,8 +1201,10 @@ L["LOOT_TRACKER_UNSYNCED_NOTE"] =
 	"%s isn't running GogoLoot, so these are the rolls seen in chat, checked by the usual rules: 1-100, first roll only. The caller has the final say."
 L["LOOT_TRACKER_ON_HOLD"] = "On hold. Wait for the call to roll again."
 L["LOOT_TRACKER_TIE_BREAK_ROLLS"] = "Tie-break Rolls"
--- Arguments: the winner, then the winning roll.
-L["LOOT_TRACKER_WON_WITH"] = "%s won with %d"
+-- A finished roll's heading. Arguments: the winner, then the winning roll.
+L["LOOT_TRACKER_WON_WITH"] = "%s Won with %d"
+-- The same heading when nobody rolled.
+L["LOOT_TRACKER_NOBODY_ROLLED"] = "Nobody Rolled"
 L["LOOT_TRACKER_CLOSED"] = "Closed"
 -- The sort buttons.
 L["LOOT_TRACKER_SORT_HIGH"] = "Highest"

@@ -2,11 +2,7 @@
 -- GogoLoot Loot Tracker Window
 --------------------------------------------------------------------------------
 
---[[
-    The window every raider sees: Rolls and Drops tabs. It opens itself when
-    someone calls for rolls, never for the player's own call (they have the
-    Loot Master open), and closes itself after if it opened itself.
-]]
+-- Never opens itself for the player's own call (they have the Loot Master open); closes itself only if it opened itself.
 local _, ns = ...
 local L = ns.L
 local GetColor = ns.GetColor
@@ -181,7 +177,7 @@ local function RollTitle(session)
 	elseif session.status == ns.ENTRY_TIED then
 		return L["LOOT_MASTER_STATUS_TIED"]
 	elseif session.status == ns.ENTRY_NOBODY then
-		return L["LOOT_MASTER_STATUS_NOBODY"]
+		return L["LOOT_TRACKER_NOBODY_ROLLED"]
 	end
 	return L["LOOT_TRACKER_CLOSED"]
 end
@@ -572,7 +568,6 @@ local function BuildWindow()
 	local elapsedSinceRefresh = 0
 	frame:SetScript("OnUpdate", function(_, elapsed)
 		elapsedSinceRefresh = elapsedSinceRefresh + elapsed
-		-- A live roll's countdown repaints four times a second; otherwise once.
 		local every = ns:IsRollOpen() and ns.ROLL_TICK_SECONDS or ns.WINDOW_TICK_SECONDS
 		if elapsedSinceRefresh >= every then
 			elapsedSinceRefresh = 0

@@ -6,10 +6,8 @@ local _, ns = ...
 local L = ns.L
 
 --[[
-    Rolls are kept by the roll's own "[Loot]" link (two copies rolled at once
-    are two rolls), else by item link, and by player until the won line; the
-    winner's roll then waits for their loot line. Anything never claimed (an
-    all-pass, a win the loot window kept) ages out.
+    Keyed by the roll's own "[Loot]" link, so two copies rolled at once stay two
+    rolls. Anything never claimed (an all-pass, a win the loot window kept) ages out.
 ]]
 local ROLL_RECORD_SECONDS = 300
 

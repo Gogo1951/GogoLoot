@@ -4,7 +4,6 @@
 local _, ns = ...
 local L = ns.L
 local Kit = ns.OptionsKit
-local AceConfigRegistry = LibStub("AceConfigRegistry-3.0")
 
 --------------------------------------------------------------------------------
 -- Initialization & Registration
@@ -34,6 +33,12 @@ local FEATURE_PANELS = {
 		key = "SanityCheck",
 		builder = "BuildSanityCheckOptions",
 		title = "TAB_SANITY_CHECK",
+		parent = "AutomatedRolls",
+	},
+	{
+		key = "TooltipRollPreview",
+		builder = "BuildTooltipRollPreviewOptions",
+		title = "TAB_TOOLTIP_ROLL_PREVIEW",
 		parent = "AutomatedRolls",
 	},
 	{ key = "AutomatedOpening", builder = "BuildAutomatedOpeningOptions", title = "TAB_AUTOMATED_OPENING" },
@@ -97,11 +102,6 @@ end
 ---@return nil
 function ns.RegisterOptionsPanels()
 	Kit.RegisterPanel("General", ns.BuildGeneralOptions, L["ADDON_TITLE"])
-
-	-- Registered only, never in the tree: the pop-up opens as its own AceConfigDialog window.
-	if ns.BuildMasterLooterPopupOptions then
-		AceConfigRegistry:RegisterOptionsTable(ns.OPTIONS_REGISTRY.MasterLooterPopup, ns.BuildMasterLooterPopupOptions)
-	end
 
 	-- Registration order is tree order. A panel whose parent never registered is skipped, not misplaced.
 	local panelsByKey, registered = {}, {}

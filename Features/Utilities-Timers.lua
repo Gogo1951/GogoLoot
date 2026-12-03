@@ -4,8 +4,8 @@
 local _, ns = ...
 
 --[[
-    Scheduling a pending identifier replaces it. C_Timer.After has no cancel, so
-    a superseded or canceled timer still fires and checks its generation.
+    C_Timer.After has no cancel, so a superseded or canceled timer still fires
+    and checks its generation.
     Generations are global, not per identifier: canceling forgets the
     identifier, so a per-identifier count would restart and let a canceled
     timer match its replacement.

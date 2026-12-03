@@ -101,6 +101,7 @@ Features/Roll-Macro.lua
 Features/Raid-Roll-Winner.lua
 Features/Tint-Tradable-Gear.lua
 Features/Menu-Kit.lua
+Features/Quick-Settings-Window.lua
 Features/Minimap-Menu.lua
 Features/Minimap-Button.lua
 
@@ -129,9 +130,9 @@ Options/Options-Item-Overrides.lua
 Options/Options-Character-Rules.lua
 Options/Options-Master-Looter.lua
 Options/Options-Master-Looter-Ignore-List.lua
-Options/Options-Master-Looter-Popup.lua
 Options/Options-Roll-Macro.lua
 Options/Options-Sanity-Check.lua
+Options/Options-Tooltip-Roll-Preview.lua
 Options/Options-Automated-Opening.lua
 Options/Options-Openable-Items.lua
 Options/Options-Lockboxes.lua

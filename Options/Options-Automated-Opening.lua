@@ -14,6 +14,10 @@ local function AutomatedOpeningOff()
 	return not ns.db.profile.autoOpen
 end
 
+local function PausedExample()
+	return ns.OptionsPrintedLine(L["MESSAGE_OPENING_PAUSED"]:format(ns.MIN_FREE_SLOTS))
+end
+
 --------------------------------------------------------------------------------
 -- Options Table Builder
 --------------------------------------------------------------------------------
@@ -66,6 +70,7 @@ function ns.BuildAutomatedOpeningOptions()
 					ns.RefreshSettings()
 				end,
 			}),
+			pausedExampleRow = Kit.Example(7, AutomatedOpeningOff, PausedExample),
 		},
 	}
 end

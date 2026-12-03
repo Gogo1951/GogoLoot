@@ -146,7 +146,7 @@ end
 
 --[[
     Kept apart from ns.ParseOwnLootMessage on purpose: only the toasts read a
-    crafted item, so loot sounds and the opening features stay as they were.
+    crafted item, so loot sounds and the opening features ignore crafting.
 ]]
 ---@param message any
 ---@return string|nil itemLink

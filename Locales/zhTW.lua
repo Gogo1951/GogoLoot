@@ -136,6 +136,8 @@ L["TAB_IGNORE_LIST"] = "忽略清單"
 -- The panel after Automated Master Looting, named for its switch, Enable Roll Macro.
 L["TAB_ROLL_MACRO"] = "擲骰巨集"
 L["TAB_SANITY_CHECK"] = "戰利品擲骰檢查"
+-- A child panel of Automated Rolls, holding the switch for the Automated Roll Preview on item tooltips.
+L["TAB_TOOLTIP_ROLL_PREVIEW"] = "自動擲骰預覽滑鼠提示"
 -- The panel after Roll Macro, for the Loot Master and Loot Tracker windows; also the Loot Master window's title.
 L["TAB_LOOT_MASTER"] = "戰利品總管"
 
@@ -154,6 +156,11 @@ L["MENU_OPENING_WAITING"] = "正在等待 %d 個空閒背包格。"
 L["MENU_OPENING_FISHING_POLE"] = "裝備釣竿時暫停。"
 L["MENU_OPENING_INSTANCE"] = "在副本中暫停。"
 L["MENU_OPENING_GROUP"] = "在隊伍中時暫停。"
+-- Open Now, a blue row under the hold's note while Automated Opening holds off by the player's choice (fishing pole, instance or group), with how many containers wait on its right; then its tooltip.
+L["MENU_OPEN_NOW"] = "立即開啟"
+L["MENU_OPEN_NOW_COUNT_ONE"] = "%d 個容器"
+L["MENU_OPEN_NOW_COUNT"] = "%d 個容器"
+L["MENU_OPEN_NOW_DESCRIPTION"] = "立即逐一開啟背包中等待的容器。之後自動開啟會恢復暫停。"
 L["MINIMAP_ANNOUNCEMENTS_DESCRIPTION"] =
 	"將交易摘要、戰利品去向、分配結果和團隊擲骰發送到聊天頻道。"
 --[[
@@ -165,9 +172,23 @@ L["MENU_ROLLS_SETTING"] = "%s, %s"
 -- The Party and Raid flyouts' first heading, over the roll; the second is ROLLS_UP_TO_QUALITY, the page's own.
 L["MENU_ROLLS_AUTOMATION"] = "擲骰"
 
--- Roll Audit, after Raid in Automated Rolls: it opens Recent Rolls, the rolls since you entered this instance.
-L["MENU_ROLL_AUDIT"] = "擲骰紀錄"
+-- Roll Messages, after Raid in Automated Rolls, and the two picks in its submenu; its row and heading are ROLLS_MESSAGES_HEADER.
+L["MENU_ROLL_MESSAGES_SUMMARY"] = "摘要"
+-- Summary's tooltip. Arguments: the game's own words for Need, Greed and Pass. The winner summary's sample line follows it.
+L["MENU_ROLL_MESSAGES_SUMMARY_DESCRIPTION"] =
+	"隱藏遊戲對每次擲骰的聊天訊息：誰選擇了%s、%s或%s，以及擲出的每個點數。改為每件物品顯示一行，列出獲勝者及其擲骰結果，例如："
+L["MENU_ROLL_MESSAGES_STANDARD"] = "標準"
+-- Arguments: the game's own words for Need, Greed and Pass.
+L["MENU_ROLL_MESSAGES_STANDARD_DESCRIPTION"] =
+	"顯示遊戲內建的每次擲骰聊天訊息：誰選擇了%s、%s或%s、擲出的每個點數以及誰獲勝。"
+
+-- Recent Rolls, after Roll Messages in Automated Rolls, and the heading of what it opens: the rolls since you entered this instance.
 L["MENU_RECENT_ROLLS"] = "最近擲骰"
+-- How many rolls Recent Rolls holds, on its row's right. Argument: the count.
+L["MENU_RECENT_ROLLS_COUNT_ONE"] = "%d 次擲骰"
+L["MENU_RECENT_ROLLS_COUNT"] = "%d 次擲骰"
+-- The row after Recent Rolls in Automated Rolls, which opens Options at the Loot Roll Sanity Check.
+L["MENU_SANITY_CHECK"] = "擲骰檢查"
 -- The player, in Recent Rolls, in place of their own name.
 L["MENU_ROLL_AUDIT_YOU"] = "你"
 -- An item's winner and their roll. Arguments: the winner's name, the game's word for the roll (Need, Greed).
@@ -336,7 +357,7 @@ L["ROLL_MACRO_DESCRIPTION"] =
 	"在你的共用巨集中新增一個名為 %s、圖示為金幣的巨集，讓你帳號中的每個角色都能把它拖到快捷列上。"
 --[[
     The three rows under it, each beside its mouse button's caption
-    (MENU_CLICK_LEFT and its neighbors). Right-click is the off-spec roll;
+    (MENU_CLICK_LEFT and its neighbors). Right-Click is the off-spec roll;
     a raid roll picks a number from 1 to the group's size.
 ]]
 L["ROLL_MACRO_LEFT_CLICK"] = "擲骰 1-100"
@@ -432,6 +453,13 @@ L["MASTER_LOOTER_QUEST_ITEMS_DESCRIPTION"] =
 
 -- The pop-up's own title, which code joins with the add-on name: "Quick Settings // GogoLoot".
 L["QUICK_SETTINGS_TITLE"] = "快速設定"
+-- The Quick Settings window's two headings, its Destination Announcements and Quick Settings Pop-up switches, and its Send All Loot To tooltip.
+L["QUICK_SETTINGS_MASTER_LOOTING"] = "隊長分配"
+L["QUICK_SETTINGS_GROUP_LOOT"] = "隊伍拾取"
+L["QUICK_SETTINGS_DESTINATION_ANNOUNCEMENTS"] = "戰利品去向通報"
+L["QUICK_SETTINGS_POPUP"] = "快速設定彈出視窗"
+L["QUICK_SETTINGS_SEND_ALL_DESCRIPTION"] =
+	"將所有品質都交給同一名玩家。各品質可在自動隊長分配頁面單獨設定。"
 -- Argument: the game's own word for Master Looter.
 L["MASTER_LOOTER_POPUP_TOOLTIP"] = "每當你接手%s時，開啟快速設定。"
 L["MASTER_LOOTER_POPUP_ENABLE"] = "啟用快速設定彈出視窗"
@@ -563,6 +591,18 @@ L["CHARACTER_RULES_LOW_LEVEL_BELOW"] = "你的等級 - %d"
 -- Printed once per account, at the first login where Automated Rolls is on by default.
 L["MESSAGE_AUTOMATED_ROLLS_ON"] =
 	"自動擲骰現已開啟：每個角色想要的裝備留給你擲骰，其餘的選擇貪婪。可在 選項 > 插件 > GogoLoot > 自動擲骰 中更改。"
+
+--------------------------------------------------------------------------------
+-- Options: Automated Roll Preview Tooltips
+--------------------------------------------------------------------------------
+
+L["TOOLTIP_ROLL_PREVIEW_DESCRIPTION"] =
+	"在物品滑鼠提示末尾加上自動擲骰在隊伍和團隊中會對它如何擲骰。"
+L["TOOLTIP_ROLL_PREVIEW_ENABLE"] = "啟用自動擲骰預覽滑鼠提示"
+L["TOOLTIP_ROLL_PREVIEW_SWITCH_DESCRIPTION"] =
+	"將滑鼠游標停在背包中的物品上，或點擊聊天中的物品，即可看到自動擲骰在隊伍和團隊中會對它如何擲骰。"
+-- Heads the lines at the end of an item's tooltip, with GogoLoot on the right and a Party and a Raid row under it.
+L["ROLL_PREVIEW_TOOLTIP_HEADER"] = "自動擲骰預覽"
 
 --------------------------------------------------------------------------------
 -- Options: Loot Roll Sanity Check
@@ -784,8 +824,10 @@ L["LOOT_TOASTS_LOCK_DESCRIPTION"] = "顯示或隱藏用來將提示拖曳到新�
 L["LOOT_TOASTS_RESET_DESCRIPTION"] = "將提示移回螢幕中央上方的預設位置。"
 
 -- The drag handle, titled "Loot Toasts // GogoLoot" by code: the two gestures it answers to, its button, and the preview rows.
-L["LOOT_TOASTS_CLICK_DRAG"] = "點擊 + 拖曳以調整位置"
-L["LOOT_TOASTS_RIGHT_CLICK_LOCK"] = "右鍵點擊以鎖定"
+L["LOOT_TOASTS_CLICK_DRAG"] = "拖曳以調整位置"
+L["LOOT_TOASTS_RIGHT_CLICK_LOCK"] = "右鍵點擊或按 Esc 以鎖定"
+-- The drag handle's title, before " // GogoLoot".
+L["LOOT_TOASTS_HANDLE_TITLE"] = "拾取提示"
 L["LOOT_TOASTS_DISABLE_BUTTON"] = "停用拾取提示"
 -- The stand-in item on the sample toasts the position preview shows; Example lines link real items.
 L["LOOT_TOASTS_EXAMPLE_ITEM"] = "範例物品"
@@ -830,6 +872,7 @@ L["AUTOMATED_OPENING_WITH_FISHING_POLE_DESCRIPTION"] =
 -- Arguments: the game's own name for the Rogue class, then for the Lockpicking skill.
 L["LOCKBOXES_SECTION_DESCRIPTION"] =
 	"鎖箱必須由%s開鎖後才能開啟。這些選項會顯示每個鎖箱所需的%s技能，並在有鎖箱等待開啟時提醒你。"
+L["LOCKBOXES_SECTION_DESCRIPTION_NO_TOOLTIPS"] = "鎖箱必須由%s開鎖後才能開啟。"
 L["LOCKBOXES_TOOLTIPS_ENABLE"] = "啟用鎖箱滑鼠提示"
 -- Argument: the game's own name for the Lockpicking skill.
 L["LOCKBOXES_TOOLTIPS_SKILL_DESCRIPTION"] =
@@ -1033,7 +1076,7 @@ L["LOOT_MASTER_NO_LIMIT"] = "無時限"
 L["LOOT_MASTER_STATUS_ROLLING"] = "擲骰中，%d 次擲骰"
 L["LOOT_MASTER_STATUS_TIE_BREAK"] = "平手加骰，%d 次擲骰"
 L["LOOT_MASTER_STATUS_ON_HOLD"] = "暫停中，%d 次擲骰"
--- STATUS_TIED and STATUS_NOBODY also title a finished roll in the Loot Tracker.
+-- STATUS_TIED also titles a finished roll in the Loot Tracker.
 L["LOOT_MASTER_STATUS_TIED"] = "平手"
 L["LOOT_MASTER_STATUS_NOBODY"] = "無人擲骰"
 L["LOOT_MASTER_STATUS_SOULBOUND"] = "已靈魂綁定"
@@ -1063,7 +1106,7 @@ L["LOOT_MASTER_ROUND_TIE_BREAK"] = "平手加骰"
 L["LOOT_MASTER_HASNT_ROLLED"] = "尚未擲骰 (%d)：%s"
 
 L["LOOT_MASTER_EMPTY"] =
-	"還沒有要分配的物品。你拾取的可交易戰利品會自動出現在這裡；Alt + 點擊其他背包物品即可加入。"
+	"還沒有要分配的物品。你拾取的可交易戰利品會自動出現在這裡；Alt + 左鍵點擊其他背包物品即可加入。"
 -- The line beside the Roll List's buttons.
 L["LOOT_MASTER_STATE_PAUSED"] = "已暫停。"
 L["LOOT_MASTER_STATE_ROLL_ALL"] = "全部擲骰：還剩 %d 件。"
@@ -1072,7 +1115,7 @@ L["LOOT_MASTER_STATE_WAITING"] = "%d 件等待擲骰。"
 -- The foot of the Roll List. Arguments: how many items, then the time left on the soonest trade clock.
 L["LOOT_MASTER_FOOTER"] = "%d 件待分配。"
 L["LOOT_MASTER_FOOTER_CLOCK"] = "%d 件待分配，下一件的交易時限剩 %s。"
-L["LOOT_MASTER_ALT_CLICK_HINT"] = "Alt + 點擊背包物品即可加入。"
+L["LOOT_MASTER_ALT_CLICK_HINT"] = "Alt + 左鍵點擊背包物品即可加入。"
 
 -- The Disqualify window.
 L["LOOT_MASTER_DISQUALIFY_TITLE"] = "取消擲骰資格"
@@ -1159,8 +1202,10 @@ L["LOOT_TRACKER_UNSYNCED_NOTE"] =
 	"%s 沒有使用 GogoLoot，因此這些是從聊天中看到的擲骰，依一般規則檢查：1-100，只計第一次擲骰。最終由開骰者決定。"
 L["LOOT_TRACKER_ON_HOLD"] = "暫停中。請等待重新擲骰的通知。"
 L["LOOT_TRACKER_TIE_BREAK_ROLLS"] = "平手加骰"
--- Arguments: the winner, then the winning roll.
+-- A finished roll's heading. Arguments: the winner, then the winning roll.
 L["LOOT_TRACKER_WON_WITH"] = "%s 以 %d 獲勝"
+-- The same heading when nobody rolled.
+L["LOOT_TRACKER_NOBODY_ROLLED"] = "無人擲骰"
 L["LOOT_TRACKER_CLOSED"] = "已截止"
 -- The sort buttons.
 L["LOOT_TRACKER_SORT_HIGH"] = "最高"

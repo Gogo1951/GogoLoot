@@ -95,9 +95,7 @@ end
 
 --[[
     Classic Era, SoD and TBC carry secondary stats as "Equip:" item spells, which
-    GetItemStats doesn't report. Each pattern is built from the spell's own
-    description in the player's language, so no locale needs patterns of its
-    own. An unloaded description is requested and built on a later read.
+    GetItemStats doesn't report; patterns come from each spell's own description.
 ]]
 local equipLinePatterns, equipLineEntries, equipSpellsRead = {}, {}, {}
 
@@ -170,12 +168,7 @@ local function AddTooltipStats(itemLink, found)
 	end
 end
 
---[[
-    { [statKey] = { source, ... } }; sources are kept for Diagnostics. Three
-    sources, because none sees every stat: GetItemStats (base item only on the
-    Classic clients; WoW Forever also reads the random suffix), the tooltip's
-    stat lines (random suffixes), and its Equip lines.
-]]
+-- { [statKey] = { source, ... } }: three sources, since none sees every stat; kept for Diagnostics.
 ---@param itemLink string
 ---@return table
 function ns.ReadCharacterRuleStats(itemLink)

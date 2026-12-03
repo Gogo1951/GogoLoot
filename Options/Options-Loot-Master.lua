@@ -2,10 +2,7 @@
 -- GogoLoot Options — Loot Master
 --------------------------------------------------------------------------------
 
---[[
-    Its own panel, not a child of Master Looter: the Loot Master is for anyone
-    holding tradable loot, and the Loot Tracker for every raider.
-]]
+-- Its own panel, not under Master Looter: the Loot Master is for anyone holding tradable loot, the Tracker for every raider.
 local _, ns = ...
 local L = ns.L
 local Kit = ns.OptionsKit

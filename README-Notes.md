@@ -58,6 +58,12 @@
 - **Instead:** Between Automated Rolls' description and its Toggle row, a Party and a Raid value row, each named in the game's own word for it, say what it rolls on the right, such as "Greed, Uncommon & Lower", or the roll alone on Manual.
 - **Why:** The rows show what Automated Rolls will roll, right above its Toggle row.
 
+### Quality names keep their item colors
+
+- **Departs from:** MENUS → Rows, a setting's value and its picked choice in C_VALUE; OPTIONS PANEL → Widget Conventions, captions white.
+- **Instead:** A quality named as a setting's value or choice (the menu's Party and Raid rows and their Up to Quality picks) or as a caption (Automated Master Looting's Epic to Poor destinations) is drawn in its item quality color.
+- **Why:** Players read a quality by its item color.
+
 ### Loot Toasts settings sit at panel level
 
 - **Departs from:** Build Reference → Sub-Option Rows, controls that mean something only while a toggle is on.
@@ -75,6 +81,12 @@
 - **Departs from:** OPTIONS PANEL → Widget Conventions, destructive actions confirm.
 - **Instead:** Character Rules' Reset to Class Defaults clears a character's changed boxes on one click, with no confirmation.
 - **Why:** The boxes it clears are quick to tick again, so a dialog would cost more than the rare misclick.
+
+### Quick Settings always opens in the center
+
+- **Departs from:** WINDOWS, reopens where the player left it with a Reset Position.
+- **Instead:** The Quick Settings window opens in the center of the screen every time; dragging it by its title moves it only until it closes, and it has no Reset Position.
+- **Why:** The maintainer wants it to always start in the default location.
 
 ### Unfinished features ship parked
 

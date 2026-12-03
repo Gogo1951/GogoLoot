@@ -18,10 +18,7 @@ local function TradeAnnouncementsOff()
 	return not ns.db.profile.announceTrade
 end
 
---[[
-    Shared with the master looter pop-up, beside the destination it announces.
-    Hides with the master switch on both, since nothing it decides can post.
-]]
+-- Hides with the master switch, since nothing it decides can post.
 ---@param args table
 ---@param order number
 ---@return number # the next free order
@@ -179,7 +176,6 @@ function ns.BuildAnnouncementOptions()
 	AddSpacer("spacerAfterMasterLooterHeader")
 	Add("masterLooterDesc", Kit.Desc(L["MASTER_LOOTER_ANNOUNCE_DESCRIPTION"], 0))
 	AddSpacer("spacerAfterMasterLooterDesc")
-	-- Shared with the pop-up, so its own builder adds it, and hides it with the master switch itself.
 	order = order + 1
 	ns.AddDestinationMessagesRow(args, order)
 	Add(

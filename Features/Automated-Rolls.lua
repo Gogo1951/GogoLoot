@@ -12,11 +12,9 @@ local L = ns.L
 local rollsInitiatedByAddon = {}
 
 --[[
-    CANCEL_LOOT_ROLL cancelling the named timer is the teardown. The attempt cap
-    only backstops a cancel that never arrives, so it is sized past the 60-second
-    roll window and must never become the give-up point: a war-effort token's
-    first drop of the night can keep its item query in flight past a short cap,
-    and giving up there means no roll and no error.
+    CANCEL_LOOT_ROLL is the teardown. The cap only backstops a cancel that never
+    arrives, so keep it past the 60-second roll window: a cold token can stay
+    unresolved past a short cap, and giving up there means no roll and no error.
 ]]
 local ROLL_RETRY_TIMER_PREFIX = "GogoLoot.RollRetry."
 local ROLL_RETRY_INTERVAL = 0.5
@@ -136,11 +134,6 @@ function ns.DecideRoll(itemIdentifier, itemInformation, itemLink, quality, rules
 
 	local contextRollAction, contextRollThreshold, contextBindOnPickup = GetContextRollSettings(inRaid)
 
-	--[[
-        Wanted gear keeps its roll window at any quality. Unwanted gear rolls its
-        Everything Else action up to the context's quality unless the context is
-        Manual; past that quality it falls through to the threshold path.
-    ]]
 	local verdict = ns.CharacterRuleVerdict(itemInformation, itemLink, rules, classFile)
 	local bindOk = itemInformation.bindType ~= ns.BIND_ON_PICKUP or contextBindOnPickup
 
@@ -319,10 +312,8 @@ ns:RegisterModuleEvent("CANCEL_LOOT_ROLL", OnCancelLootRoll)
 --------------------------------------------------------------------------------
 
 --[[
-    Need and Pass both give loot away unasked, so entering a dungeon or raid with
-    either set warns. It waits so the line lands below the zone-in chatter; the
-    same instance and roll within SAFETY_WARNING_REPEAT_SECONDS stays quiet, so
-    a corpse run doesn't repeat it.
+    Need and Pass both give loot away unasked. Delayed so the line lands below the
+    zone-in chatter; a repeat within the window stays quiet for a corpse run.
 ]]
 local SAFETY_WARNING_TIMER = "GogoLoot.RollSafetyWarning"
 local SAFETY_WARNING_DELAY = 3

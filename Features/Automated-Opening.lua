@@ -2,11 +2,7 @@
 -- GogoLoot Automated Opening
 --------------------------------------------------------------------------------
 
---[[
-    Scan, queue, open: one container every ns.OPEN_TICK_INTERVAL while every
-    safety gate holds. Auto Loot is enforced while this is on, since a container
-    opened into a loot window nobody empties would stall the queue.
-]]
+-- Auto Loot is enforced while this is on: a loot window nobody empties would stall the queue.
 local _, ns = ...
 local L = ns.L
 
@@ -23,13 +19,14 @@ local worldReady = false
 local scanPending = false
 local scanDueAt = 0
 local toldFishingPoleHold = false
+-- Open Now sets aside only the holds the player chose; every other safety check still applies.
+local openingNow = false
+-- Rechecks still waiting to run; each may put the rest of a stack back in the queue.
+local rechecksInFlight = 0
 
 --[[
-    Refused opens. Only a shrinking stack proves an open used the container: a
-    loot session doesn't, since a refused loot (a unique item already carried)
-    leaves the container in its slot and closes the window. After
-    ns.OPEN_REFUSAL_LIMIT refusals in a row the item is left alone until the
-    next level-up or login, rather than tried every tick into the same error.
+    Only a shrinking stack proves an open used the container: a refused loot (a
+    unique item already carried) leaves it in its slot and still closes the window.
 ]]
 local pendingOpenItem, pendingOpenAt = nil, 0
 -- { bagIndex, slotIndex, stackBefore }
@@ -122,9 +119,8 @@ local function IsWaitingOnPlayer()
 end
 
 --[[
-    Where and Group keep bag space free for drops; GROUP_ROSTER_UPDATE and a
-    zone change rescan, so leaving either state resumes opening without a bag
-    event. The mini-map menu reads this to say why opening is paused.
+    GROUP_ROSTER_UPDATE and a zone change rescan, so leaving either state resumes
+    opening without a bag event. The mini-map menu reads this.
 ]]
 ---@return string|nil # "BAGS", "FISHING", "INSTANCE", "GROUP", or nil
 function ns:GetAutomatedOpeningHold()
@@ -143,8 +139,12 @@ function ns:GetAutomatedOpeningHold()
 	return nil
 end
 
+-- The holds the player chose, which Open Now sets aside; full bags are never one of them.
+local OPEN_NOW_HOLDS = { FISHING = true, INSTANCE = true, GROUP = true }
+
 local function IsSafeToOpen()
-	if not IsAutomatedOpeningOn() or ns:GetAutomatedOpeningHold() then
+	local hold = ns:GetAutomatedOpeningHold()
+	if not IsAutomatedOpeningOn() or (hold and not (openingNow and OPEN_NOW_HOLDS[hold])) then
 		return false
 	end
 
@@ -301,13 +301,26 @@ local function StartOpenTick()
 	C_Timer.After(ns.OPEN_TICK_INTERVAL, OpenTick)
 end
 
+local function SettleOpenNow()
+	if not openingNow then
+		return
+	end
+	local waiting = pendingOpenItem and GetTime() - pendingOpenAt < ns.OPEN_ANSWER_TIMEOUT
+	local idle = queueHead > queueTail and not openTimerLive and not waiting and rechecksInFlight == 0
+	if idle or not IsAutomatedOpeningOn() or not ns:GetAutomatedOpeningHold() then
+		openingNow = false
+	end
+end
+
 --[[
     Re-queues a stack or an open the server didn't take. A shrunk stack means
     the game took it, whatever the loot events did: a session Speedy Loot
     empties can close before LOOT_OPENED, or even LOOT_READY, reaches us.
 ]]
 local function RecheckSlot(bagIndex, slotIndex, itemIdentifier, stackBefore, openedAt)
+	rechecksInFlight = rechecksInFlight + 1
 	C_Timer.After(ns.OPEN_RECHECK_DELAY, function()
+		rechecksInFlight = rechecksInFlight - 1
 		local stillThere = ns.GetBagItemIdentifier(bagIndex, slotIndex)
 		local stackNow = stillThere == itemIdentifier and GetSlotStackCount(bagIndex, slotIndex) or 0
 		if stackNow < stackBefore then
@@ -316,6 +329,7 @@ local function RecheckSlot(bagIndex, slotIndex, itemIdentifier, stackBefore, ope
 		if stillThere == itemIdentifier and ShouldOpen(bagIndex, slotIndex, stillThere) then
 			QueuePush(bagIndex, slotIndex, stillThere)
 		end
+		SettleOpenNow()
 		if IsSafeToOpen() and not openTimerLive and queueHead <= queueTail then
 			StartOpenTick()
 		end
@@ -392,6 +406,14 @@ local function RunScan()
 	if not IsAutomatedOpeningOn() or UnitAffectingCombat("player") then
 		return
 	end
+	-- Open Now drains the queue it built; a scan neither adds to it nor holds it back.
+	SettleOpenNow()
+	if openingNow then
+		if IsSafeToOpen() and not openTimerLive and queueHead <= queueTail then
+			StartOpenTick()
+		end
+		return
+	end
 	-- These holds rescan when they lift; the fishing-pole notice is owed only when something waits.
 	local hold = ns:GetAutomatedOpeningHold()
 	if hold == "BAGS" or hold == "INSTANCE" or hold == "GROUP" then
@@ -402,6 +424,38 @@ local function RunScan()
 		StartOpenTick()
 	end
 	AnnounceFishingPoleHold()
+end
+
+-- Stacks count in full; 0 unless a hold the player chose is all that stands in the way.
+---@return number
+function ns.CountOpenNow()
+	if not IsAutomatedOpeningOn() or not OPEN_NOW_HOLDS[ns:GetAutomatedOpeningHold()] then
+		return 0
+	end
+	local count = 0
+	for bagIndex = 0, NUM_BAG_SLOTS do
+		for slotIndex = 1, C_Container.GetContainerNumSlots(bagIndex) or 0 do
+			local itemIdentifier = ns.GetBagItemIdentifier(bagIndex, slotIndex)
+			if itemIdentifier and ShouldOpen(bagIndex, slotIndex, itemIdentifier) then
+				count = count + GetSlotStackCount(bagIndex, slotIndex)
+			end
+		end
+	end
+	return count
+end
+
+-- Opens what waits now, one at a time; the hold comes back once they are open.
+---@return nil
+function ns.OpenNow()
+	if not IsAutomatedOpeningOn() or not OPEN_NOW_HOLDS[ns:GetAutomatedOpeningHold()] then
+		return
+	end
+	openingNow = true
+	BuildQueue()
+	SettleOpenNow()
+	if IsSafeToOpen() and not openTimerLive and queueHead <= queueTail then
+		StartOpenTick()
+	end
 end
 
 local function OnScanDebounceElapsed()

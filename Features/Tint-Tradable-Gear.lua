@@ -9,11 +9,10 @@ local IsAddOnLoaded = C_AddOns.IsAddOnLoaded
 local min = math.min
 
 --[[
-    Purely visual, and answers to its own switch, not Automated Master Looting.
-    The verdict is the item's trade clock line, read only for Bind on Pickup
-    items at or above ns.TRADABLE_MIN_QUALITY: a handful of buttons, never the
-    whole bag. Each bag window gets an adapter (TINT_ADAPTERS); Magic Eraser's
-    Junk Item Tint keeps the long notes on each bag add-on's hooks.
+    Answers to its own switch, not Automated Master Looting. The trade clock is
+    read only for Bind on Pickup items at or above ns.TRADABLE_MIN_QUALITY: a
+    handful of buttons, never the whole bag. Magic Eraser's Junk Item Tint
+    keeps the long notes on each bag add-on's hooks.
 ]]
 local paintedButtons = setmetatable({}, { __mode = "k" })
 
@@ -430,7 +429,6 @@ local function RedrawTintWindows()
 	end
 end
 
--- For a change that moves no item: a new color, the switch, a profile change, a clock running out.
 function ns:RefreshTradableTints()
 	for button, record in pairs(paintedButtons) do
 		if record.bag then
@@ -464,7 +462,7 @@ local function OnClockCheck()
 	end
 end
 
-local function OnBagsChanged()
+local function OnBagUpdateDelayed()
 	verdicts = {}
 	ns:RefreshTradableTints()
 end
@@ -481,4 +479,4 @@ end
 
 ns:RegisterModuleEvent("ADDON_LOADED", OnAddonLoaded)
 ns:RegisterModuleEvent("PLAYER_LOGIN", OnPlayerLogin)
-ns:RegisterModuleEvent("BAG_UPDATE_DELAYED", OnBagsChanged)
+ns:RegisterModuleEvent("BAG_UPDATE_DELAYED", OnBagUpdateDelayed)

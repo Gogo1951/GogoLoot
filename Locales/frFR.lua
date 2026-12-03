@@ -139,6 +139,8 @@ L["TAB_IGNORE_LIST"] = "Liste d'ignorés"
 -- The panel after Automated Master Looting, named for its switch, Enable Roll Macro.
 L["TAB_ROLL_MACRO"] = "Macro de jet"
 L["TAB_SANITY_CHECK"] = "Vérification des jets de butin"
+-- A child panel of Automated Rolls, holding the switch for the Automated Roll Preview on item tooltips.
+L["TAB_TOOLTIP_ROLL_PREVIEW"] = "Aperçu des jets automatiques dans les infobulles"
 -- The panel after Roll Macro, for the Loot Master and Loot Tracker windows; also the Loot Master window's title.
 L["TAB_LOOT_MASTER"] = "Maître du butin"
 
@@ -159,6 +161,12 @@ L["MENU_OPENING_WAITING"] = "En attente de %d emplacements de sac libres."
 L["MENU_OPENING_FISHING_POLE"] = "En pause tant qu'une canne à pêche est équipée."
 L["MENU_OPENING_INSTANCE"] = "En pause dans les instances."
 L["MENU_OPENING_GROUP"] = "En pause tant que vous êtes en groupe."
+-- Open Now, a blue row under the hold's note while Automated Opening holds off by the player's choice (fishing pole, instance or group), with how many containers wait on its right; then its tooltip.
+L["MENU_OPEN_NOW"] = "Ouvrir maintenant"
+L["MENU_OPEN_NOW_COUNT_ONE"] = "%d conteneur"
+L["MENU_OPEN_NOW_COUNT"] = "%d conteneurs"
+L["MENU_OPEN_NOW_DESCRIPTION"] =
+	"Ouvre maintenant, un par un, les conteneurs en attente dans vos sacs. Ouverture automatique se remet ensuite en attente."
 L["MINIMAP_ANNOUNCEMENTS_DESCRIPTION"] =
 	"Publie dans la discussion les résumés d'échange, les destinataires du butin, les distributions et les jets de raid."
 --[[
@@ -170,9 +178,23 @@ L["MENU_ROLLS_SETTING"] = "%s, %s"
 -- The Party and Raid flyouts' first heading, over the roll; the second is ROLLS_UP_TO_QUALITY, the page's own.
 L["MENU_ROLLS_AUTOMATION"] = "Jet"
 
--- Roll Audit, after Raid in Automated Rolls: it opens Recent Rolls, the rolls since you entered this instance.
-L["MENU_ROLL_AUDIT"] = "Journal des jets"
+-- Roll Messages, after Raid in Automated Rolls, and the two picks in its submenu; its row and heading are ROLLS_MESSAGES_HEADER.
+L["MENU_ROLL_MESSAGES_SUMMARY"] = "Résumé"
+-- Summary's tooltip. Arguments: the game's own words for Need, Greed and Pass. The winner summary's sample line follows it.
+L["MENU_ROLL_MESSAGES_SUMMARY_DESCRIPTION"] =
+	"Masque les lignes de discussion du jeu pour chaque jet : qui a choisi %s, %s ou %s, et chaque nombre tiré. À la place, une ligne par objet indique le gagnant et son jet, comme ceci :"
+L["MENU_ROLL_MESSAGES_STANDARD"] = "Standard"
+-- Arguments: the game's own words for Need, Greed and Pass.
+L["MENU_ROLL_MESSAGES_STANDARD_DESCRIPTION"] =
+	"Affiche les lignes de discussion du jeu pour chaque jet : qui a choisi %s, %s ou %s, chaque nombre tiré et qui a gagné."
+
+-- Recent Rolls, after Roll Messages in Automated Rolls, and the heading of what it opens: the rolls since you entered this instance.
 L["MENU_RECENT_ROLLS"] = "Jets récents"
+-- How many rolls Recent Rolls holds, on its row's right. Argument: the count.
+L["MENU_RECENT_ROLLS_COUNT_ONE"] = "%d jet"
+L["MENU_RECENT_ROLLS_COUNT"] = "%d jets"
+-- The row after Recent Rolls in Automated Rolls, which opens Options at the Loot Roll Sanity Check.
+L["MENU_SANITY_CHECK"] = "Vérification"
 -- The player, in Recent Rolls, in place of their own name.
 L["MENU_ROLL_AUDIT_YOU"] = "Vous"
 -- An item's winner and their roll. Arguments: the winner's name, the game's word for the roll (Need, Greed).
@@ -344,7 +366,7 @@ L["ROLL_MACRO_DESCRIPTION"] =
 	"Ajoute à vos macros générales une macro nommée %s, avec une icône de pièces d'or, pour que chaque personnage de votre compte puisse la glisser sur une barre d'action."
 --[[
     The three rows under it, each beside its mouse button's caption
-    (MENU_CLICK_LEFT and its neighbors). Right-click is the off-spec roll;
+    (MENU_CLICK_LEFT and its neighbors). Right-Click is the off-spec roll;
     a raid roll picks a number from 1 to the group's size.
 ]]
 L["ROLL_MACRO_LEFT_CLICK"] = "Jet 1-100"
@@ -441,6 +463,13 @@ L["MASTER_LOOTER_QUEST_ITEMS_DESCRIPTION"] =
 
 -- The pop-up's own title, which code joins with the add-on name: "Quick Settings // GogoLoot".
 L["QUICK_SETTINGS_TITLE"] = "Réglages rapides"
+-- The Quick Settings window's two headings, its Destination Announcements and Quick Settings Pop-up switches, and its Send All Loot To tooltip.
+L["QUICK_SETTINGS_MASTER_LOOTING"] = "Maître du butin"
+L["QUICK_SETTINGS_GROUP_LOOT"] = "Butin de groupe"
+L["QUICK_SETTINGS_DESTINATION_ANNOUNCEMENTS"] = "Annonces de destinataire"
+L["QUICK_SETTINGS_POPUP"] = "Fenêtre des réglages rapides"
+L["QUICK_SETTINGS_SEND_ALL_DESCRIPTION"] =
+	"Envoie toutes les qualités à un seul joueur. Réglez chaque qualité séparément sur la page Distribution automatique."
 -- Argument: the game's own word for Master Looter.
 L["MASTER_LOOTER_POPUP_TOOLTIP"] = "Ouvre les réglages rapides dès que vous devenez %s."
 L["MASTER_LOOTER_POPUP_ENABLE"] = "Activer la fenêtre des réglages rapides"
@@ -581,6 +610,18 @@ L["CHARACTER_RULES_LOW_LEVEL_BELOW"] = "Votre niveau - %d"
 -- Printed once per account, at the first login where Automated Rolls is on by default.
 L["MESSAGE_AUTOMATED_ROLLS_ON"] =
 	"Les Jets automatiques sont maintenant activés : l'équipement que veut chaque personnage vous est laissé pour lancer les dés, et le reste est joué en Cupidité. Modifiez-le dans Options > AddOns > GogoLoot > Jets automatiques."
+
+--------------------------------------------------------------------------------
+-- Options: Automated Roll Preview Tooltips
+--------------------------------------------------------------------------------
+
+L["TOOLTIP_ROLL_PREVIEW_DESCRIPTION"] =
+	"Ajoute à la fin de l'infobulle d'un objet ce que Jets automatiques lancerait dessus en groupe et en raid."
+L["TOOLTIP_ROLL_PREVIEW_ENABLE"] = "Activer l'aperçu des jets automatiques dans les infobulles"
+L["TOOLTIP_ROLL_PREVIEW_SWITCH_DESCRIPTION"] =
+	"Survolez un objet de vos sacs, ou cliquez sur un objet dans le chat, pour voir ce que Jets automatiques lancerait dessus en groupe et en raid."
+-- Heads the lines at the end of an item's tooltip, with GogoLoot on the right and a Party and a Raid row under it.
+L["ROLL_PREVIEW_TOOLTIP_HEADER"] = "Aperçu des jets automatiques"
 
 --------------------------------------------------------------------------------
 -- Options: Loot Roll Sanity Check
@@ -811,8 +852,10 @@ L["LOOT_TOASTS_RESET_DESCRIPTION"] =
 	"Replace les notifications à leur position par défaut, au-dessus du centre de l'écran."
 
 -- The drag handle, titled "Loot Toasts // GogoLoot" by code: the two gestures it answers to, its button, and the preview rows.
-L["LOOT_TOASTS_CLICK_DRAG"] = "Clic + glisser pour déplacer"
-L["LOOT_TOASTS_RIGHT_CLICK_LOCK"] = "Clic droit pour verrouiller"
+L["LOOT_TOASTS_CLICK_DRAG"] = "Glisser pour déplacer"
+L["LOOT_TOASTS_RIGHT_CLICK_LOCK"] = "Clic droit ou Échap pour verrouiller"
+-- The drag handle's title, before " // GogoLoot".
+L["LOOT_TOASTS_HANDLE_TITLE"] = "Notifications de butin"
 L["LOOT_TOASTS_DISABLE_BUTTON"] = "Désactiver les notifications de butin"
 -- The stand-in item on the sample toasts the position preview shows; Example lines link real items.
 L["LOOT_TOASTS_EXAMPLE_ITEM"] = "Objet d'exemple"
@@ -857,6 +900,7 @@ L["AUTOMATED_OPENING_WITH_FISHING_POLE_DESCRIPTION"] =
 -- Arguments: the game's own name for the Rogue class, then for the Lockpicking skill.
 L["LOCKBOXES_SECTION_DESCRIPTION"] =
 	"Un coffret ne s'ouvre pas tant qu'un %s ne l'a pas crocheté. Ces options affichent la compétence %s requise pour chacun et vous préviennent quand l'un d'eux attend."
+L["LOCKBOXES_SECTION_DESCRIPTION_NO_TOOLTIPS"] = "Un coffret ne s'ouvre pas tant qu'un %s ne l'a pas crocheté."
 L["LOCKBOXES_TOOLTIPS_ENABLE"] = "Activer les infobulles de coffrets"
 -- Argument: the game's own name for the Lockpicking skill.
 L["LOCKBOXES_TOOLTIPS_SKILL_DESCRIPTION"] =
@@ -1064,7 +1108,7 @@ L["LOOT_MASTER_NO_LIMIT"] = "Sans limite"
 L["LOOT_MASTER_STATUS_ROLLING"] = "En cours, %d jets"
 L["LOOT_MASTER_STATUS_TIE_BREAK"] = "Départage, %d jets"
 L["LOOT_MASTER_STATUS_ON_HOLD"] = "En attente, %d jets"
--- STATUS_TIED and STATUS_NOBODY also title a finished roll in the Loot Tracker.
+-- STATUS_TIED also titles a finished roll in the Loot Tracker.
 L["LOOT_MASTER_STATUS_TIED"] = "Égalité"
 L["LOOT_MASTER_STATUS_NOBODY"] = "Aucun jet"
 L["LOOT_MASTER_STATUS_SOULBOUND"] = "Désormais lié"
@@ -1094,7 +1138,7 @@ L["LOOT_MASTER_ROUND_TIE_BREAK"] = "Départage"
 L["LOOT_MASTER_HASNT_ROLLED"] = "Sans jet (%d) : %s"
 
 L["LOOT_MASTER_EMPTY"] =
-	"Rien à distribuer pour l'instant. Le butin échangeable que vous ramassez arrive ici tout seul ; Alt + Clic sur tout autre objet de vos sacs pour l'ajouter."
+	"Rien à distribuer pour l'instant. Le butin échangeable que vous ramassez arrive ici tout seul ; Alt + Clic gauche sur tout autre objet de vos sacs pour l'ajouter."
 -- The line beside the Roll List's buttons.
 L["LOOT_MASTER_STATE_PAUSED"] = "En pause."
 L["LOOT_MASTER_STATE_ROLL_ALL"] = "Jets en chaîne : %d restants."
@@ -1103,7 +1147,7 @@ L["LOOT_MASTER_STATE_WAITING"] = "%d en attente d'un jet."
 -- The foot of the Roll List. Arguments: how many items, then the time left on the soonest trade clock.
 L["LOOT_MASTER_FOOTER"] = "%d à distribuer."
 L["LOOT_MASTER_FOOTER_CLOCK"] = "%d à distribuer, le prochain délai d'échange expire dans %s."
-L["LOOT_MASTER_ALT_CLICK_HINT"] = "Alt + Clic sur un objet de vos sacs pour l'ajouter."
+L["LOOT_MASTER_ALT_CLICK_HINT"] = "Alt + Clic gauche sur un objet de vos sacs pour l'ajouter."
 
 -- The Disqualify window.
 L["LOOT_MASTER_DISQUALIFY_TITLE"] = "Disqualifier un jet"
@@ -1192,8 +1236,10 @@ L["LOOT_TRACKER_UNSYNCED_NOTE"] =
 	"%s n'utilise pas GogoLoot, voici donc les jets vus dans la discussion, vérifiés selon les règles habituelles : 1-100, premier jet seulement. Celui qui a lancé l'appel a le dernier mot."
 L["LOOT_TRACKER_ON_HOLD"] = "En attente. Attendez l'appel pour relancer."
 L["LOOT_TRACKER_TIE_BREAK_ROLLS"] = "Jets de départage"
--- Arguments: the winner, then the winning roll.
+-- A finished roll's heading. Arguments: the winner, then the winning roll.
 L["LOOT_TRACKER_WON_WITH"] = "%s a gagné avec %d"
+-- The same heading when nobody rolled.
+L["LOOT_TRACKER_NOBODY_ROLLED"] = "Aucun jet"
 L["LOOT_TRACKER_CLOSED"] = "Clos"
 -- The sort buttons.
 L["LOOT_TRACKER_SORT_HIGH"] = "Plus haut"

@@ -44,7 +44,6 @@ function ns.OnRollWon(winnerName, itemLink, rollText)
 	if not PrintingWinnerSummary() then
 		return
 	end
-	-- In their class color while the roster holds them; plain once it doesn't.
 	local classColor = winnerName and ns:GetGroupMemberClassColor(winnerName)
 	if classColor then
 		winnerName = classColor .. winnerName .. "|r"

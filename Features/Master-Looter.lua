@@ -337,8 +337,8 @@ end
 
 --[[
     Nil when any member who is there can't be named: a name that reads secret
-    (WoW Forever, in combat) or hasn't loaded would otherwise look like a
-    player who left.
+    (WoW Forever, in combat) or hasn't loaded (UnitName reads UNKNOWNOBJECT
+    until it has, as at login) would otherwise look like a player who left.
 ]]
 ---@return table<string, boolean>|nil
 local function GetCurrentGroupMemberLookup()
@@ -348,10 +348,13 @@ local function GetCurrentGroupMemberLookup()
 		return nil
 	end
 	groupMembers[myName] = true
+	local unknownName = ns:NormalizePlayerName(UNKNOWNOBJECT)
 	for memberIndex = 1, GetNumGroupMembers() do
 		local unitIdentifier = IsInRaid() and ("raid" .. memberIndex) or ("party" .. memberIndex)
 		local memberName = ns:GetLowercaseUnitName(unitIdentifier)
-		if memberName then
+		if memberName and memberName == unknownName then
+			return nil
+		elseif memberName then
 			groupMembers[memberName] = true
 		elseif UnitExists(unitIdentifier) then
 			return nil

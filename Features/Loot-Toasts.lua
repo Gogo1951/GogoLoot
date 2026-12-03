@@ -2,11 +2,6 @@
 -- GogoLoot Loot Toasts
 --------------------------------------------------------------------------------
 
---[[
-    The stack reads like a chat log: a new row appears at the anchor and the
-    rest shift one row away, so the newest is always in the same place and the
-    oldest fades out of the far end.
-]]
 local _, ns = ...
 local L = ns.L
 local GetColor = ns.GetColor

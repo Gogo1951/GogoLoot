@@ -136,6 +136,15 @@ ns.FEATURES = {
 			ns.ApplyRollMacro()
 		end,
 	},
+	{
+		store = "profile",
+		setting = "tooltipRollPreview",
+		name = "TAB_TOOLTIP_ROLL_PREVIEW",
+		caption = "TOOLTIP_ROLL_PREVIEW_ENABLE",
+		desc = "TOOLTIP_ROLL_PREVIEW_SWITCH_DESCRIPTION",
+		-- Not a core feature: no switch in the General panel's Features section.
+		notCore = true,
+	},
 }
 
 ---@param setting string
@@ -157,7 +166,6 @@ function ns.FeatureDescription(feature)
 	return L[feature.desc]
 end
 
--- Kit.FeatureSwitch, with the description's slots filled.
 ---@param setting string
 ---@param order? number
 ---@param width? number|string
@@ -168,19 +176,23 @@ function ns.FeatureSwitch(setting, order, width)
 	return toggle
 end
 
--- The kit lays the records out pair by pair, so the Nth record is the Nth switch.
+--[[
+    The General panel's Features switches, two to a line, in ns.FEATURES order;
+    core features only, each captioned with the feature's name alone (no
+    "Enable"), to save room.
+]]
 ---@param order number
 ---@return table
 function ns.FeatureSwitches(order)
-	local group = Kit.FeatureSwitches(order)
-	for index, feature in ipairs(ns.FEATURES) do
-		local pair = group.args["pair" .. math.ceil(index / 2)]
-		local toggle = pair and pair.args["cell" .. ((index - 1) % 2 + 1)]
-		if toggle then
-			toggle.desc = ns.FeatureDescription(feature)
+	local toggles = {}
+	for _, feature in ipairs(ns.FEATURES) do
+		if not feature.notCore then
+			local toggle = ns.FeatureSwitch(feature.setting)
+			toggle.name = L[feature.name]
+			toggles[#toggles + 1] = toggle
 		end
 	end
-	return group
+	return Kit.Pairs(order, nil, toggles)
 end
 
 --------------------------------------------------------------------------------
@@ -216,7 +228,7 @@ end
 -- Quality Choices
 --------------------------------------------------------------------------------
 
--- Quality values from `lowest` up to Epic in quality colors. `suffix` ("+") marks a threshold where no caption says so.
+-- `suffix` ("+") marks a threshold where no caption says so.
 ---@param lowest number
 ---@param suffix? string
 ---@return table values

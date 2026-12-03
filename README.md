@@ -38,7 +38,7 @@ Speedy auto loot empties corpses without the loot window, auto rolls Need, Greed
 
 * **Drops Go Where You Say** // Pick who gets each quality, and every drop is handed out the moment you open the loot window.
 * **The Raid Stays in the Loop** // Your group hears who holds each quality and who got what, even items you hand out yourself.
-* **Set Up in Seconds** // Quick Settings pops up the moment you become Master Looter.
+* **Set Up in Seconds** // Quick Settings pops up the moment you become Master Looter, with your group's loot rules and who gets what in one window.
 * **Safety First** // Recipes, books, mounts, pets, legendaries, and anything on your Ignore List wait for you to hand out.
 * **Off Until You Want It** // Starts off. Turn it on when you're leading the raid.
 
@@ -71,7 +71,7 @@ Speedy auto loot empties corpses without the loot window, auto rolls Need, Greed
 | --- | --- |
 | Hover or Left-Click | Opens the mini-map menu |
 
-The menu switches each feature on or off, shows what Automated Rolls rolls in a party and in a raid, keeps a Roll Audit of who rolled what in this instance, and lists any lockboxes still waiting on a Rogue.
+The menu switches each feature on or off, shows what Automated Rolls rolls in a party and in a raid, sets how roll messages show in chat, shows Recent Rolls: who rolled what in this instance, and lists any lockboxes still waiting on a Rogue.
 
 ### Game Settings
 
@@ -83,7 +83,7 @@ Speedy Loot and Automated Opening need the game's Auto Loot setting, so GogoLoot
 * **Tradable Gear Tint** // BoP gear you can still trade is tinted in your bags, so you see what's yours to hand out before it binds.
 * **Roll Macro** // One button rolls 1-100, 1-99 for off-spec, or a raid roll, and GogoLoot names whoever a raid roll lands on.
 * **Quiet Roll Chat** // The game's roll spam gives way to one line per win.
-* **Check Before It Rolls** // Hover any item to see what Automated Rolls would roll on it in a party or raid, or run the Loot Roll Sanity Check on random drops.
+* **Check Before It Rolls** // Turn on the tooltip preview to see what Automated Rolls would roll on any item in a party or raid, or run the Loot Roll Sanity Check on random drops.
 
 ## Testing & Localization Status
 

@@ -145,6 +145,8 @@ L["TAB_IGNORE_LIST"] = "Список исключений"
 -- The panel after Automated Master Looting, named for its switch, Enable Roll Macro.
 L["TAB_ROLL_MACRO"] = "Макрос бросков"
 L["TAB_SANITY_CHECK"] = "Проверка бросков на добычу"
+-- A child panel of Automated Rolls, holding the switch for the Automated Roll Preview on item tooltips.
+L["TAB_TOOLTIP_ROLL_PREVIEW"] = "Предпросмотр автобросков в подсказках"
 -- The panel after Roll Macro, for the Loot Master and Loot Tracker windows; also the Loot Master window's title.
 L["TAB_LOOT_MASTER"] = "Распорядитель добычи"
 
@@ -165,6 +167,12 @@ L["MENU_OPENING_WAITING"] = "Ожидание свободных ячеек в �
 L["MENU_OPENING_FISHING_POLE"] = "Приостановлено, пока экипирована удочка."
 L["MENU_OPENING_INSTANCE"] = "Приостановлено в подземельях."
 L["MENU_OPENING_GROUP"] = "Приостановлено, пока вы в группе."
+-- Open Now, a blue row under the hold's note while Automated Opening holds off by the player's choice (fishing pole, instance or group), with how many containers wait on its right; then its tooltip.
+L["MENU_OPEN_NOW"] = "Открыть сейчас"
+L["MENU_OPEN_NOW_COUNT_ONE"] = "Контейнеры: %d"
+L["MENU_OPEN_NOW_COUNT"] = "Контейнеры: %d"
+L["MENU_OPEN_NOW_DESCRIPTION"] =
+	"Открывает контейнеры, ждущие в сумках, прямо сейчас, по одному. Потом Автооткрытие снова ждёт."
 L["MINIMAP_ANNOUNCEMENTS_DESCRIPTION"] =
 	"Публикует в чате итоги обменов, получателей добычи, раздачу и рейдовые броски."
 --[[
@@ -176,9 +184,23 @@ L["MENU_ROLLS_SETTING"] = "%s, %s"
 -- The Party and Raid flyouts' first heading, over the roll; the second is ROLLS_UP_TO_QUALITY, the page's own.
 L["MENU_ROLLS_AUTOMATION"] = "Бросок"
 
--- Roll Audit, after Raid in Automated Rolls: it opens Recent Rolls, the rolls since you entered this instance.
-L["MENU_ROLL_AUDIT"] = "Журнал бросков"
+-- Roll Messages, after Raid in Automated Rolls, and the two picks in its submenu; its row and heading are ROLLS_MESSAGES_HEADER.
+L["MENU_ROLL_MESSAGES_SUMMARY"] = "Сводка"
+-- Summary's tooltip. Arguments: the game's own words for Need, Greed and Pass. The winner summary's sample line follows it.
+L["MENU_ROLL_MESSAGES_SUMMARY_DESCRIPTION"] =
+	"Скрывает строки чата игры о каждом броске: кто выбрал %s, %s или %s, и каждое выпавшее число. Вместо них для каждого предмета выводится одна строка с победителем и его броском, например:"
+L["MENU_ROLL_MESSAGES_STANDARD"] = "Стандарт"
+-- Arguments: the game's own words for Need, Greed and Pass.
+L["MENU_ROLL_MESSAGES_STANDARD_DESCRIPTION"] =
+	"Показывает собственные строки чата игры о каждом броске: кто выбрал %s, %s или %s, каждое выпавшее число и кто победил."
+
+-- Recent Rolls, after Roll Messages in Automated Rolls, and the heading of what it opens: the rolls since you entered this instance.
 L["MENU_RECENT_ROLLS"] = "Недавние броски"
+-- How many rolls Recent Rolls holds, on its row's right. Argument: the count.
+L["MENU_RECENT_ROLLS_COUNT_ONE"] = "Броски: %d"
+L["MENU_RECENT_ROLLS_COUNT"] = "Броски: %d"
+-- The row after Recent Rolls in Automated Rolls, which opens Options at the Loot Roll Sanity Check.
+L["MENU_SANITY_CHECK"] = "Проверка"
 -- The player, in Recent Rolls, in place of their own name.
 L["MENU_ROLL_AUDIT_YOU"] = "Вы"
 -- An item's winner and their roll. Arguments: the winner's name, the game's word for the roll (Need, Greed).
@@ -355,7 +377,7 @@ L["ROLL_MACRO_DESCRIPTION"] =
 	'Добавляет в ваши общие макросы макрос "%s" со значком золотых монет, чтобы любой персонаж вашей учетной записи мог перетащить его на панель команд.'
 --[[
     The three rows under it, each beside its mouse button's caption
-    (MENU_CLICK_LEFT and its neighbors). Right-click is the off-spec roll;
+    (MENU_CLICK_LEFT and its neighbors). Right-Click is the off-spec roll;
     a raid roll picks a number from 1 to the group's size.
 ]]
 L["ROLL_MACRO_LEFT_CLICK"] = "Бросок 1-100"
@@ -456,6 +478,13 @@ L["MASTER_LOOTER_QUEST_ITEMS_DESCRIPTION"] =
 
 -- The pop-up's own title, which code joins with the add-on name: "Quick Settings // GogoLoot".
 L["QUICK_SETTINGS_TITLE"] = "Быстрые настройки"
+-- The Quick Settings window's two headings, its Destination Announcements and Quick Settings Pop-up switches, and its Send All Loot To tooltip.
+L["QUICK_SETTINGS_MASTER_LOOTING"] = "Ответственный за добычу"
+L["QUICK_SETTINGS_GROUP_LOOT"] = "Добыча группы"
+L["QUICK_SETTINGS_DESTINATION_ANNOUNCEMENTS"] = "Оповещения о получателях"
+L["QUICK_SETTINGS_POPUP"] = "Окно быстрых настроек"
+L["QUICK_SETTINGS_SEND_ALL_DESCRIPTION"] =
+	'Отправляет все качества одному игроку. Каждое качество по отдельности задаётся на странице "Автораздача".'
 -- Argument: the game's own word for Master Looter.
 L["MASTER_LOOTER_POPUP_TOOLTIP"] =
 	'Открывает быстрые настройки, когда вы получаете роль "%s".'
@@ -609,6 +638,19 @@ L["CHARACTER_RULES_LOW_LEVEL_BELOW"] = "Ваш уровень - %d"
 -- Printed once per account, at the first login where Automated Rolls is on by default.
 L["MESSAGE_AUTOMATED_ROLLS_ON"] =
 	'Автоброски теперь включены: снаряжение, нужное каждому персонажу, остается вам для броска, а на остальное выбирается "Не откажусь". Изменить можно в меню Настройки > Модификации > GogoLoot > Автоброски.'
+
+--------------------------------------------------------------------------------
+-- Options: Automated Roll Preview Tooltips
+--------------------------------------------------------------------------------
+
+L["TOOLTIP_ROLL_PREVIEW_DESCRIPTION"] =
+	"Добавляет в конец подсказки предмета, какой бросок сделали бы Автоброски на него в группе и в рейде."
+L["TOOLTIP_ROLL_PREVIEW_ENABLE"] =
+	"Включить предпросмотр автобросков в подсказках"
+L["TOOLTIP_ROLL_PREVIEW_SWITCH_DESCRIPTION"] =
+	"Наведите курсор на предмет в сумках или щёлкните по предмету в чате, чтобы увидеть, какой бросок сделали бы Автоброски в группе и в рейде."
+-- Heads the lines at the end of an item's tooltip, with GogoLoot on the right and a Party and a Raid row under it.
+L["ROLL_PREVIEW_TOOLTIP_HEADER"] = "Предпросмотр автобросков"
 
 --------------------------------------------------------------------------------
 -- Options: Loot Roll Sanity Check
@@ -851,8 +893,10 @@ L["LOOT_TOASTS_RESET_DESCRIPTION"] =
 	"Возвращает уведомления на исходное место над центром экрана."
 
 -- The drag handle, titled "Loot Toasts // GogoLoot" by code: the two gestures it answers to, its button, and the preview rows.
-L["LOOT_TOASTS_CLICK_DRAG"] = "Зажмите и перетащите, чтобы переместить"
-L["LOOT_TOASTS_RIGHT_CLICK_LOCK"] = "Правый клик, чтобы заблокировать"
+L["LOOT_TOASTS_CLICK_DRAG"] = "Перетащите, чтобы переместить"
+L["LOOT_TOASTS_RIGHT_CLICK_LOCK"] = "Правый клик или Esc, чтобы заблокировать"
+-- The drag handle's title, before " // GogoLoot".
+L["LOOT_TOASTS_HANDLE_TITLE"] = "Уведомления о добыче"
 L["LOOT_TOASTS_DISABLE_BUTTON"] = "Отключить уведомления о добыче"
 -- The stand-in item on the sample toasts the position preview shows; Example lines link real items.
 L["LOOT_TOASTS_EXAMPLE_ITEM"] = "Пример предмета"
@@ -900,6 +944,8 @@ L["AUTOMATED_OPENING_WITH_FISHING_POLE_DESCRIPTION"] =
 -- Arguments: the game's own name for the Rogue class, then for the Lockpicking skill.
 L["LOCKBOXES_SECTION_DESCRIPTION"] =
 	'Запертый ящик не откроется, пока его не взломает %s. Подсказки показывают уровень навыка "%s", нужный для каждого ящика, а оповещения сообщают, когда ящик ждет взлома.'
+L["LOCKBOXES_SECTION_DESCRIPTION_NO_TOOLTIPS"] =
+	"Запертый ящик не откроется, пока его не взломает %s."
 L["LOCKBOXES_TOOLTIPS_ENABLE"] = "Включить подсказки запертых ящиков"
 -- Argument: the game's own name for the Lockpicking skill.
 L["LOCKBOXES_TOOLTIPS_SKILL_DESCRIPTION"] =
@@ -1113,7 +1159,7 @@ L["LOOT_MASTER_NO_LIMIT"] = "Без ограничений"
 L["LOOT_MASTER_STATUS_ROLLING"] = "Розыгрыш, бросков: %d"
 L["LOOT_MASTER_STATUS_TIE_BREAK"] = "Переброс, бросков: %d"
 L["LOOT_MASTER_STATUS_ON_HOLD"] = "Пауза, бросков: %d"
--- STATUS_TIED and STATUS_NOBODY also title a finished roll in the Loot Tracker.
+-- STATUS_TIED also titles a finished roll in the Loot Tracker.
 L["LOOT_MASTER_STATUS_TIED"] = "Ничья"
 L["LOOT_MASTER_STATUS_NOBODY"] = "Никто не бросил"
 L["LOOT_MASTER_STATUS_SOULBOUND"] = "Стал персональным"
@@ -1144,7 +1190,7 @@ L["LOOT_MASTER_ROUND_TIE_BREAK"] = "Переброс"
 L["LOOT_MASTER_HASNT_ROLLED"] = "Не бросили (%d): %s"
 
 L["LOOT_MASTER_EMPTY"] =
-	"Раздавать пока нечего. Подобранная добыча, которую можно передать, попадает сюда сама; чтобы добавить любой другой предмет из сумок, щелкните по нему с Alt."
+	"Раздавать пока нечего. Подобранная добыча, которую можно передать, попадает сюда сама; Alt + левый клик по любому другому предмету в сумках добавит его."
 -- The line beside the Roll List's buttons.
 L["LOOT_MASTER_STATE_PAUSED"] = "Пауза."
 L["LOOT_MASTER_STATE_ROLL_ALL"] = "Разыгрываем все: осталось %d."
@@ -1155,7 +1201,7 @@ L["LOOT_MASTER_FOOTER"] = "Раздать: %d."
 L["LOOT_MASTER_FOOTER_CLOCK"] =
 	"Раздать: %d, ближайший срок обмена истекает через %s."
 L["LOOT_MASTER_ALT_CLICK_HINT"] =
-	"Alt + клик по предмету в сумке, чтобы добавить его."
+	"Alt + левый клик по предмету в сумке, чтобы добавить его."
 
 -- The Disqualify window.
 L["LOOT_MASTER_DISQUALIFY_TITLE"] = "Дисквалификация броска"
@@ -1252,8 +1298,10 @@ L["LOOT_TRACKER_UNSYNCED_NOTE"] =
 	"%s не использует GogoLoot, поэтому здесь броски, замеченные в чате и проверенные по обычным правилам: 1-100, только первый бросок. Последнее слово за объявившим розыгрыш."
 L["LOOT_TRACKER_ON_HOLD"] = "Пауза. Дождитесь объявления, чтобы бросить снова."
 L["LOOT_TRACKER_TIE_BREAK_ROLLS"] = "Броски переброса"
--- Arguments: the winner, then the winning roll.
+-- A finished roll's heading. Arguments: the winner, then the winning roll.
 L["LOOT_TRACKER_WON_WITH"] = "%s побеждает с броском %d"
+-- The same heading when nobody rolled.
+L["LOOT_TRACKER_NOBODY_ROLLED"] = "Никто не бросил"
 L["LOOT_TRACKER_CLOSED"] = "Закрыто"
 -- The sort buttons.
 L["LOOT_TRACKER_SORT_HIGH"] = "Наивысшие"

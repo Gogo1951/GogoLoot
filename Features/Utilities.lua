@@ -205,6 +205,19 @@ function ns:AddTooltipLine(tooltip, text, colorKey, wrap)
 	tooltip:AddLine(text, r, g, b, wrap)
 end
 
+-- A row under a tooltip block's header sits one step in.
+ns.TOOLTIP_INDENT = "  "
+
+-- Every GogoLoot block on a tooltip opens with this header.
+---@param tooltip table
+---@param title string
+---@return nil
+function ns:AddTooltipHeader(tooltip, title)
+	local titleR, titleG, titleB = GetColorRGB("TITLE")
+	local mutedR, mutedG, mutedB = GetColorRGB("MUTED")
+	tooltip:AddDoubleLine(title, ns.L["ADDON_SHORT_NAME"], titleR, titleG, titleB, mutedR, mutedG, mutedB)
+end
+
 --------------------------------------------------------------------------------
 -- Name / Text Helpers
 --------------------------------------------------------------------------------

@@ -4,8 +4,6 @@
 local _, ns = ...
 local L = ns.L
 
-local INDENT = "  "
-
 local CONTEXTS = {
 	{ name = PARTY, inRaid = false },
 	{ name = RAID, inRaid = true },
@@ -22,7 +20,7 @@ local function AddRollPreview(tooltip)
 	if tooltip ~= GameTooltip and tooltip ~= ItemRefTooltip then
 		return
 	end
-	if not ns.db or not ns.db.profile.autoGreed then
+	if not ns.db or not ns.db.profile.autoGreed or not ns.db.profile.tooltipRollPreview then
 		return
 	end
 	local _, itemLink = tooltip:GetItem()
@@ -39,23 +37,12 @@ local function AddRollPreview(tooltip)
 		rows[#rows + 1] = { name = context.name, word = RollWord(action) }
 	end
 
-	local titleR, titleG, titleB = ns.GetColorRGB("TITLE")
-	local mutedR, mutedG, mutedB = ns.GetColorRGB("MUTED")
 	local bodyR, bodyG, bodyB = ns.GetColorRGB("BODY")
 	local textR, textG, textB = ns.GetColorRGB("TEXT")
 	tooltip:AddLine(" ")
-	tooltip:AddDoubleLine(
-		L["TAB_AUTOMATED_ROLLS"],
-		L["ADDON_SHORT_NAME"],
-		titleR,
-		titleG,
-		titleB,
-		mutedR,
-		mutedG,
-		mutedB
-	)
+	ns:AddTooltipHeader(tooltip, L["ROLL_PREVIEW_TOOLTIP_HEADER"])
 	for _, row in ipairs(rows) do
-		tooltip:AddDoubleLine(INDENT .. row.name, row.word, bodyR, bodyG, bodyB, textR, textG, textB)
+		tooltip:AddDoubleLine(ns.TOOLTIP_INDENT .. row.name, row.word, bodyR, bodyG, bodyB, textR, textG, textB)
 	end
 	tooltip:Show()
 end

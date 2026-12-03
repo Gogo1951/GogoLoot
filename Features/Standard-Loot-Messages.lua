@@ -4,11 +4,9 @@
 local _, ns = ...
 
 --[[
-    Flipped the way Blizzard's ChatConfigFrame does, so the client saves them.
-    Only the groups GogoLoot took are returned, so a player who already kept
-    loot out of General keeps it out. Acts only when the wanted state changes,
-    never on an ordinary login, so a box ticked back in Blizzard's window
-    sticks. Chat settings are per character, hence ns.db.char.
+    Acts only when the wanted state changes, never on an ordinary login, so a
+    box ticked back in Blizzard's window sticks; restores only the groups
+    GogoLoot took. Per character (ns.db.char) because chat settings are.
 ]]
 local STANDARD_LOOT_MESSAGE_GROUPS = { "LOOT", "MONEY" }
 local STANDARD_LOOT_SYNC_TIMER = "GogoLoot.StandardLootSync"

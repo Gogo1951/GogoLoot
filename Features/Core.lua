@@ -54,10 +54,8 @@ end
 --------------------------------------------------------------------------------
 
 --[[
-    Loot policy lives in ns.db.profile. Decisions about the client, the items
-    and the screen live in ns.db.global, so a profile switch, reset or delete
-    never touches them; per-character state lives in ns.db.char. AceDB applies
-    ns.DATABASE_DEFAULTS: there is no manual defaults merge.
+    ns.db.global holds what a profile switch, reset or delete must never touch.
+    AceDB applies ns.DATABASE_DEFAULTS: there is no manual defaults merge.
 ]]
 
 -- Deliberate: an empty item list means "never configured" and is re-seeded.

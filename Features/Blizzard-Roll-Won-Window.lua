@@ -4,10 +4,9 @@
 local _, ns = ...
 
 --[[
-    Only that one event: SHOW_LOOT_TOAST also feeds the money, currency and
-    other loot alerts. AlertFrame isn't protected, so this taints nothing. The
-    Classic clients' AlertFrame never registers it; whether it listened is read
-    once, before GogoLoot first touches it, so it is never made to.
+    Only this event: SHOW_LOOT_TOAST also feeds the money and currency alerts.
+    Whether AlertFrame listened is read once, before the first touch, so a
+    Classic client, which never registers it, is never made to.
 ]]
 local ROLL_WON_EVENT = "LOOT_ITEM_ROLL_WON"
 local blizzardRollWonListens

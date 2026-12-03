@@ -193,11 +193,7 @@ end
 ns.CHARACTER_RULE_WANTED = "WANTED"
 ns.CHARACTER_RULE_UNWANTED = "UNWANTED"
 
---[[
-    Wanted: a ticked type (or typeless slot) carrying a ticked stat, or no stat
-    read at all. The stat read scans a tooltip, so it runs only once the type
-    passes. The row is returned for Diagnostics.
-]]
+-- The stat read scans a tooltip, so it runs only once the type passes. The row is returned for Diagnostics.
 ---@param itemInformation table
 ---@param itemLink string
 ---@param rules table|nil
