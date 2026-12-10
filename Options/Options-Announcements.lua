@@ -3,6 +3,26 @@
 --------------------------------------------------------------------------------
 
 --[[
+    One panel for everything GogoLoot tells other players: trade summaries and
+    master loot. What it shows and plays for the player alone lives on the Loot
+    Toasts and Loot Sounds panels.
+
+    Schema (ns.DATABASE_DEFAULTS.profile in Default-Settings.lua):
+      lootNotifications
+        - the master switch: ns:Announce (Announcements.lua) sends nothing
+          while it is off
+      announceTrade, announceTradeCondition, announceTradeOutput
+        - read by Announcements-Trade.lua; the checkbox on the trade window
+          writes announceTrade too, and repaints this panel when it does
+      announceDestinations
+        - gates MESSAGE_DESTINATION_SET / MESSAGE_DESTINATION_LEFT
+      announceMasterLootAuto + announceMasterLootAutoThreshold
+        - gates the announce inside Master-Looter-Distribution.lua's
+          TryDistributeSlot (items handed out by the auto path)
+      announceMasterLootManual
+        - gates the announce for items handed out by hand (the GiveMasterLoot
+          hook in Master-Looter-Distribution.lua)
+
     Automated hand-outs are threshold-gated so routine loot doesn't spam chat.
     Manual hand-outs are deliberate, so they take no threshold.
 ]]
@@ -157,6 +177,10 @@ function ns.BuildAnnouncementOptions()
 			},
 		})
 	)
+	--[[
+	    Writes the saved announceTradeOutput string ("whisper" | "group" |
+	    "self") the trade module and the trade window's tooltip read.
+	]]
 	Add(
 		"tradeOutputRow",
 		Kit.SubLabelRow(0, TradeAnnouncementsOff, L["TRADE_CHANNEL"], {

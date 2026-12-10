@@ -23,6 +23,25 @@ L["ADDON_TITLE"] = "GogoLoot"
 L["ADDON_SHORT_NAME"] = "GogoLoot"
 
 --------------------------------------------------------------------------------
+-- Open Sesame Handover
+--------------------------------------------------------------------------------
+
+--[[
+    Handover-Kit's popups. {old} is Open Sesame, {new} is GogoLoot and
+    {keys} is Ctrl+C or Cmd+C; keep each {word} as written, in any order.
+]]
+
+L["HANDOVER_TAKEN_OVER"] =
+	"{old} ist jetzt ein Teil von {new}. Alle deine Einstellungen wurden übernommen, und {old} wurde deaktiviert."
+L["HANDOVER_DISABLED_AGAIN"] = "{old} ist jetzt ein Teil von {new} und wurde deshalb erneut deaktiviert."
+L["HANDOVER_RELOAD"] = "Jetzt neu laden, um abzuschließen?"
+L["HANDOVER_RELOAD_NOW"] = "Jetzt neu laden"
+L["HANDOVER_LATER"] = "Später"
+L["HANDOVER_INSTALL"] = "{old} ist jetzt ein Teil von {new}. Installiere {new}, um weiterhin Updates zu erhalten."
+L["HANDOVER_COPY_HINT"] = "Drücke {keys}, um den Link zu kopieren."
+L["HANDOVER_OKAY"] = "Okay"
+
+--------------------------------------------------------------------------------
 -- Chat Messages
 --------------------------------------------------------------------------------
 
@@ -100,11 +119,11 @@ L["MESSAGE_TRADE_RECEIVED"] = "%s von %s erhalten"
 -- Master Loot Distribution Errors
 --------------------------------------------------------------------------------
 
-L["ERROR_BAG_FULL"] = "Die Taschen von %s sind voll: %s"
-L["ERROR_MAX_COUNT"] = "%s hat bereits zu viele von: %s"
-L["ERROR_OUT_OF_RANGE"] = "%s ist außer Reichweite: %s"
-L["ERROR_NOT_IN_GROUP"] = "%s ist nicht mehr in der Gruppe oder im Schlachtzug: %s"
-L["ERROR_DISTRIBUTION_FAILED"] = "Beute konnte nicht an %s vergeben werden: %s"
+L["ERROR_BAG_FULL"] = "%s hat %s nicht bekommen, da die Taschen voll sind"
+L["ERROR_MAX_COUNT"] = "%s kann nicht mehr von %s tragen"
+L["ERROR_OUT_OF_RANGE"] = "%s ist außer Reichweite und hat %s daher nicht bekommen"
+L["ERROR_NOT_IN_GROUP"] = "%s ist nicht mehr in der Gruppe oder im Schlachtzug und hat %s daher nicht bekommen"
+L["ERROR_DISTRIBUTION_FAILED"] = "%s konnte %s nicht erhalten"
 
 --------------------------------------------------------------------------------
 -- Options Tab Names
@@ -139,7 +158,7 @@ L["TAB_IGNORE_LIST"] = "Ignorierliste"
 L["TAB_ROLL_MACRO"] = "Würfelmakro"
 L["TAB_SANITY_CHECK"] = "Plausibilitätsprüfung für Würfe"
 -- A child panel of Automated Rolls, holding the switch for the Automated Roll Preview on item tooltips.
-L["TAB_TOOLTIP_ROLL_PREVIEW"] = "Vorschau: Automatisches Würfeln in Tooltips"
+L["TAB_TOOLTIP_ROLL_PREVIEW"] = "Tooltip-Vorschau für Automatisches Würfeln"
 -- The panel after Roll Macro, for the Loot Master and Loot Tracker windows; also the Loot Master window's title.
 L["TAB_LOOT_MASTER"] = "Beutemeister"
 
@@ -180,11 +199,13 @@ L["MENU_ROLLS_AUTOMATION"] = "Wurf"
 L["MENU_ROLL_MESSAGES_SUMMARY"] = "Zusammenfassung"
 -- Summary's tooltip. Arguments: the game's own words for Need, Greed and Pass. The winner summary's sample line follows it.
 L["MENU_ROLL_MESSAGES_SUMMARY_DESCRIPTION"] =
-	"Blendet die Chatzeilen des Spiels zu jedem Wurf aus: wer %s, %s oder %s gewählt hat und jede gewürfelte Zahl. Stattdessen erscheint pro Gegenstand eine Zeile mit dem Gewinner und seinem Wurf, etwa so:"
+	"Blendet bei jedem Wurf die Chatzeilen des Spiels aus, die nennen, wer %s, %s oder %s gewählt hat, und dazu jede gewürfelte Zahl. Stattdessen erscheint pro Gegenstand eine Zeile mit dem Gewinner und seinem Wurf, etwa so."
 L["MENU_ROLL_MESSAGES_STANDARD"] = "Standard"
 -- Arguments: the game's own words for Need, Greed and Pass.
 L["MENU_ROLL_MESSAGES_STANDARD_DESCRIPTION"] =
-	"Zeigt die eigenen Chatzeilen des Spiels zu jedem Wurf: wer %s, %s oder %s gewählt hat, jede gewürfelte Zahl und wer gewonnen hat."
+	"Zeigt bei jedem Wurf die eigenen Chatzeilen des Spiels, die nennen, wer %s, %s oder %s gewählt hat, jede gewürfelte Zahl und wer gewonnen hat."
+-- The row's word while the game's roll lines are hidden and no winner summary prints, a mix only the Automated Rolls page makes.
+L["MENU_ROLL_MESSAGES_HIDDEN"] = "Ausgeblendet"
 
 -- Recent Rolls, after Roll Messages in Automated Rolls, and the heading of what it opens: the rolls since you entered this instance.
 L["MENU_RECENT_ROLLS"] = "Letzte Würfe"
@@ -387,7 +408,7 @@ L["MESSAGE_RAID_ROLL_PRINT"] = "%s hat beim Schlachtzugswurf %d von %d gewürfel
 -- The same, posted to group chat with plain names.
 L["MESSAGE_RAID_ROLL"] = "%s hat beim Schlachtzugswurf %d von %d gewürfelt, das trifft %s"
 L["ROLL_MACRO_SWITCH_DESCRIPTION"] =
-	"Hält das Makro %s in deinen Allgemeinen Makros: Linksklick würfelt 1-100, Rechtsklick 1-99, Mittelklick einen Schlachtzugswurf. Schaltest du das ab, wird es gelöscht."
+	"Hält das Makro %s in deinen Allgemeinen Makros. Linksklick würfelt 1-100, Rechtsklick 1-99, Mittelklick einen Schlachtzugswurf. Schaltest du das ab, wird es gelöscht."
 --[[
     Printed to chat when Enable Roll Macro is switched on or off, or the macro
     can't be made. In ROLL_MACRO_ADDED the second %s is /m, the game's command
@@ -397,7 +418,7 @@ L["ROLL_MACRO_ADDED"] =
 	"Das Makro %s liegt in deinen Allgemeinen Makros. Gib %s ein und zieh es auf eine Aktionsleiste."
 L["ROLL_MACRO_REMOVED"] = "Das Makro %s wurde gelöscht."
 L["ROLL_MACRO_FULL_LOADING"] =
-	"Das Makro %s konnte nicht angelegt werden: Deine Allgemeinen Makros sind voll. Lösche eines, dann wird es nach dem nächsten Ladebildschirm angelegt."
+	"Das Makro %s konnte nicht angelegt werden. Deine Allgemeinen Makros sind voll. Lösche eines, dann wird es nach dem nächsten Ladebildschirm angelegt."
 
 --------------------------------------------------------------------------------
 -- Options: Feedback & Support Panel
@@ -522,8 +543,8 @@ L["ROLLS_IN_PARTY"] = "In der Gruppe"
 L["ROLLS_IN_RAID"] = "Im Schlachtzug"
 -- The caption of the quality row under In Party and under In Raid, shown while that roll isn't Manual.
 L["ROLLS_UP_TO_QUALITY"] = "Bis zur Qualität"
-L["ROLLS_THRESHOLD_CHOOSE"] = "%s: die höchste Qualität, auf die GogoLoot würfelt."
-L["ROLLS_ACTION_CHOOSE"] = "%s: der Wurf, den GogoLoot macht. Manuell überlässt dir den Wurf."
+L["ROLLS_THRESHOLD_CHOOSE"] = "Die höchste Qualität, auf die GogoLoot würfelt (%s)."
+L["ROLLS_ACTION_CHOOSE"] = "Der Wurf, den GogoLoot macht (%s). Manuell überlässt dir den Wurf."
 -- A sub-row under In Party's and In Raid's Up to Quality, one setting each, and a row in the mini-map menu's Party and Raid flyouts.
 L["ROLLS_INCLUDE_BIND_ON_PICKUP"] = "Beim Aufheben gebunden einschließen"
 L["ROLLS_INCLUDE_BIND_ON_PICKUP_DESCRIPTION"] =
@@ -537,7 +558,7 @@ L["ROLLS_PRINT_ITEM_DESCRIPTION"] =
 L["ROLLS_HIDE_MESSAGES"] = "Würfelnachrichten ausblenden"
 -- Arguments: the game's own words for Need, Greed and Pass.
 L["ROLLS_HIDE_MESSAGES_TOOLTIP"] =
-	"Blendet die Chatzeilen des Spiels zu jedem Wurf aus: wer %s, %s oder %s gewählt hat, und jede gewürfelte Zahl. Was jeder Gewinner erhalten hat, bleibt im Chat."
+	"Blendet bei jedem Wurf die Chatzeilen des Spiels aus, die nennen, wer %s, %s oder %s gewählt hat, und dazu jede gewürfelte Zahl. Was jeder Gewinner erhalten hat, bleibt im Chat."
 -- The dropdown beside Hide Roll Messages.
 L["ROLLS_WINNER_SUMMARY_PRINT"] = "Siegerübersicht ausgeben"
 L["ROLLS_WINNER_SUMMARY_NONE"] = "Keine Siegerübersicht ausgeben"
@@ -597,7 +618,7 @@ L["CHARACTER_RULES_OTHER_GEAR_NOTE"] =
 L["CHARACTER_RULES_EVERYTHING_ELSE"] = "Alles andere"
 L["CHARACTER_RULES_UNWANTED_ACTION"] = "Nicht passende Ausrüstung"
 L["CHARACTER_RULES_UNWANTED_ACTION_DESCRIPTION"] =
-	"Was GogoLoot mit Rüstungen und Waffen macht, auf die keines der Kästchen oben passt: Gier wählen, sie dir überlassen (Manuell) oder Passen."
+	"Was GogoLoot mit Rüstungen und Waffen macht, auf die keines der Kästchen oben passt. Es kann Gier wählen, sie dir überlassen (Manuell) oder Passen."
 L["CHARACTER_RULES_RESET"] = "Auf Klassenstandard zurücksetzen"
 L["CHARACTER_RULES_RESET_DESCRIPTION"] =
 	'Setzt die Kästchen und "Alles andere" dieses Charakters auf die Standardwerte seiner Klasse zurück.'
@@ -611,7 +632,7 @@ L["CHARACTER_RULES_LOW_LEVEL_OFF"] = "Aus"
 L["CHARACTER_RULES_LOW_LEVEL_BELOW"] = "Deine Stufe - %d"
 -- Printed once per account, at the first login where Automated Rolls is on by default.
 L["MESSAGE_AUTOMATED_ROLLS_ON"] =
-	"Automatisches Würfeln ist jetzt an: Ausrüstung, die ein Charakter will, bleibt dir zum Würfeln überlassen, und auf den Rest wird Gier gewürfelt. Ändern kannst du das unter Optionen > AddOns > GogoLoot > Automatisches Würfeln."
+	"Automatisches Würfeln ist jetzt an. Ausrüstung, die ein Charakter will, bleibt dir zum Würfeln überlassen, und auf den Rest wird Gier gewürfelt. Ändern kannst du das unter Optionen > AddOns > GogoLoot > Automatisches Würfeln."
 
 --------------------------------------------------------------------------------
 -- Options: Automated Roll Preview Tooltips
@@ -619,11 +640,11 @@ L["MESSAGE_AUTOMATED_ROLLS_ON"] =
 
 L["TOOLTIP_ROLL_PREVIEW_DESCRIPTION"] =
 	"Ergänzt am Ende des Tooltips eines Gegenstands, was Automatisches Würfeln in einer Gruppe und in einem Schlachtzug darauf würfeln würde."
-L["TOOLTIP_ROLL_PREVIEW_ENABLE"] = "Vorschau: Automatisches Würfeln in Tooltips aktivieren"
+L["TOOLTIP_ROLL_PREVIEW_ENABLE"] = "Tooltip-Vorschau für Automatisches Würfeln aktivieren"
 L["TOOLTIP_ROLL_PREVIEW_SWITCH_DESCRIPTION"] =
 	"Fahre über einen Gegenstand in deinen Taschen oder klicke einen im Chat an, um zu sehen, was Automatisches Würfeln in einer Gruppe und in einem Schlachtzug darauf würfeln würde."
 -- Heads the lines at the end of an item's tooltip, with GogoLoot on the right and a Party and a Raid row under it.
-L["ROLL_PREVIEW_TOOLTIP_HEADER"] = "Vorschau: Automatisches Würfeln"
+L["ROLL_PREVIEW_TOOLTIP_HEADER"] = "Vorschau für Automatisches Würfeln"
 
 --------------------------------------------------------------------------------
 -- Options: Loot Roll Sanity Check
@@ -649,7 +670,7 @@ L["SANITY_CHECK_CONTEXT"] = 'Gewürfelt mit deinen Einstellungen "%s".'
     its panel name (TAB_ITEM_OVERRIDES, TAB_CHARACTER_RULES).
 ]]
 L["SANITY_CHECK_MANUAL_ROLL"] = "Manueller Wurf"
-L["SANITY_CHECK_AUTOMATIC"] = "Automatisch: %s"
+L["SANITY_CHECK_AUTOMATIC"] = "Automatisch %s"
 L["SANITY_CHECK_LOW_LEVEL"] = "Niedrigstufige Ausrüstung"
 L["SANITY_CHECK_ROLLS_OFF"] = "Automatisches Würfeln aus"
 L["SANITY_CHECK_QUALITY"] = "Würfeln in Gruppe und Schlachtzug"
@@ -670,12 +691,12 @@ L["ANNOUNCEMENTS_ENABLE_DESCRIPTION"] =
 
 -- Trade Announcements
 L["TRADE_DESCRIPTION"] =
-	"Postet eine Zusammenfassung jedes abgeschlossenen Handels: Gegenstände, Verzauberungen und Gold."
+	"Postet eine Zusammenfassung jedes abgeschlossenen Handels mit seinen Gegenständen, Verzauberungen und Gold."
 L["TRADE_ENABLE"] = "Handelsankündigungen aktivieren"
 L["TRADE_ENABLE_DESCRIPTION"] =
 	"Postet eine Zusammenfassung, wenn ein Handel abgeschlossen ist. Das Kästchen Ankündigen im Handelsfenster ist derselbe Schalter."
 L["TRADE_CONDITION_DESCRIPTION"] =
-	"Legt fest, wann Handelszusammenfassungen gepostet werden: immer, in einer Gruppe oder einem Schlachtzug, oder nur im Schlachtzug."
+	"Legt fest, wann Handelszusammenfassungen gepostet werden, ob immer, in einer Gruppe oder einem Schlachtzug oder nur im Schlachtzug."
 L["TRADE_CONDITION_ALWAYS"] = "Immer"
 L["TRADE_CONDITION_PARTY_OR_RAID"] = "In Gruppe oder Schlachtzug"
 L["TRADE_CONDITION_RAID_ONLY"] = "Im Schlachtzug"
@@ -902,7 +923,7 @@ L["LOCKBOXES_SECTION_DESCRIPTION_NO_TOOLTIPS"] = "Eine Schließkassette öffnet 
 L["LOCKBOXES_TOOLTIPS_ENABLE"] = "Schließkassetten-Tooltips aktivieren"
 -- Argument: the game's own name for the Lockpicking skill.
 L["LOCKBOXES_TOOLTIPS_SKILL_DESCRIPTION"] =
-	"Fügt dem Tooltip jeder Schließkassette die nötige %s-Fertigkeit hinzu, wo immer du sie siehst: in deinen Taschen, im Beutefenster, im Handelsfenster und in Chatlinks."
+	"Fügt dem Tooltip jeder Schließkassette die nötige %s-Fertigkeit hinzu, wo immer du sie siehst. Dazu gehören deine Taschen, das Beutefenster, das Handelsfenster und Chatlinks."
 L["LOCKBOXES_TOOLTIPS_SCOPE_DESCRIPTION"] =
 	"Legt fest, ob Schließkassetten-Tooltips nur für Schurken oder für jeden Charakter erscheinen."
 L["LOCKBOXES_NOTIFICATIONS_ENABLE"] = "Schließkassetten-Meldungen aktivieren"
@@ -934,7 +955,7 @@ L["OPENABLE_ITEMS_DESCRIPTION"] =
 	"Jeder Behälter, den GogoLoot kennt, und was Automatisches Öffnen damit macht. Ignorieren lässt einen Behälter verschlossen. Deine Änderungen gelten für alle deine Charaktere."
 -- The Openables List's Restore Defaults: its tooltip and its confirmation.
 L["OPENABLE_ITEMS_RESTORE_DESCRIPTION"] =
-	"Setzt die Liste auf den Standard zurück: Jeder Gegenstand erhält wieder seine Standardeinstellung, entfernte Gegenstände kehren zurück und hinzugefügte verschwinden."
+	"Setzt die Liste auf den Standard zurück. Jeder Gegenstand erhält wieder seine Standardeinstellung, entfernte Gegenstände kehren zurück und hinzugefügte verschwinden."
 L["OPENABLE_ITEMS_RESTORE_CONFIRM"] =
 	"Liste auf den Standard zurücksetzen? Jede geänderte Einstellung und jeder hinzugefügte oder entfernte Gegenstand wird rückgängig gemacht."
 L["OPENABLE_ITEMS_ADD_DESCRIPTION"] =
@@ -942,7 +963,7 @@ L["OPENABLE_ITEMS_ADD_DESCRIPTION"] =
 L["OPENABLE_ITEMS_ADD_FROM_BAGS_DESCRIPTION"] =
 	"Fügt der Liste einen Gegenstand, den du bei dir trägst, mit der Einstellung Öffnen hinzu. Ausrüstung und Taschen werden nicht angeboten, da sie beim Benutzen angelegt werden."
 L["OPENABLE_ITEMS_REMOVE_DESCRIPTION"] =
-	"Entfernt diesen Gegenstand von der Liste. GogoLoot behandelt ihn dann wie einen normalen Gegenstand: Er wird nie geöffnet und wie jeder andere geplündert."
+	"Entfernt diesen Gegenstand von der Liste. GogoLoot behandelt ihn dann wie einen normalen Gegenstand, der nie geöffnet und wie jeder andere geplündert wird."
 L["OPENABLE_ITEMS_REMOVE_CONFIRM"] =
 	"Diesen Gegenstand von der Liste entfernen? Füge ihn erneut hinzu, um ihn zurückzuholen."
 L["OPENABLE_ITEMS_ACTION_DESCRIPTION"] = "Legt fest, was Automatisches Öffnen mit diesem Behälter macht."
@@ -995,8 +1016,8 @@ L["ROLL_CALL_NOT_COUNTED"] = "Nicht gezählt bei %s: %s"
 L["ROLL_CALL_NOT_COUNTED_EARLY"] = "Früher Wurf von %s (%d)"
 L["ROLL_CALL_NOT_COUNTED_REPEAT"] = "Zusatzwurf von %s (%d)"
 -- Arguments: the player, their roll, then the range they rolled in.
-L["ROLL_CALL_NOT_COUNTED_RANGE"] = "Wurf von %s: %d (%d-%d)"
-L["ROLL_CALL_NOT_COUNTED_NOT_TIED"] = "Wurf von %s: %d (nicht im Stechen)"
+L["ROLL_CALL_NOT_COUNTED_RANGE"] = "%s würfelte %d (%d-%d)"
+L["ROLL_CALL_NOT_COUNTED_NOT_TIED"] = "%s würfelte %d (nicht im Stechen)"
 -- Arguments: the tied players, the roll they tied at, the item, the tied players again, then the seconds.
 L["ROLL_CALL_TIE"] = "%s gleichauf mit %d bei %s. Nur %s, erneut /roll, %d Sekunden"
 -- With Re-roll Ties off. Arguments: the tied players, the roll they tied at, then the item.
@@ -1011,7 +1032,7 @@ L["ROLL_CALL_NOBODY_LEFT"] = "Kein Wurf auf %s zählt mehr. Es kommt zurück auf
 -- Arguments: the player, their roll, then the item.
 L["ROLL_CALL_DISQUALIFIED_NO_REASON"] = "Ich habe den Wurf von %s (%d) auf %s disqualifiziert"
 -- The same with a reason. Arguments: the player, their roll, the item, then one of the ROLL_DISQUALIFY_REASON_ lines.
-L["ROLL_CALL_DISQUALIFIED_BECAUSE"] = "Ich habe den Wurf von %s (%d) auf %s disqualifiziert: %s"
+L["ROLL_CALL_DISQUALIFIED_BECAUSE"] = "Ich habe den Wurf von %s (%d) auf %s disqualifiziert (%s)"
 -- Arguments: the player, their roll, then the item.
 L["ROLL_CALL_RESTORED"] = "Ich habe den Wurf von %s (%d) auf %s wiederhergestellt"
 -- Arguments: the item, then the seconds.
@@ -1033,7 +1054,7 @@ L["DROPS_POST_LINE"] = "%s: %s"
 --------------------------------------------------------------------------------
 
 -- Outside a group there's nobody to send to. Argument: the line a group would have seen.
-L["ROLL_CALL_SOLO_PREVIEW"] = "Du bist in keiner Gruppe, daher ging das an niemanden: %s"
+L["ROLL_CALL_SOLO_PREVIEW"] = "Du bist in keiner Gruppe, daher ging diese Zeile an niemanden. %s"
 -- Arguments: the winner, then the item.
 L["ROLL_CALL_WON_PRINT"] =
 	"%s hat %s gewonnen. Öffne einen Handel mit diesem Spieler, und GogoLoot legt es ins Fenster."
@@ -1056,7 +1077,7 @@ L["ROLL_TAG_WINNER"] = "Gewinner"
 L["ROLL_TAG_HIGHEST"] = "Bisher am höchsten"
 L["ROLL_TAG_TIED"] = "Gleichstand"
 
--- The reasons offered when the loot master disqualifies a roll, also sent after ROLL_CALL_DISQUALIFIED_BECAUSE's colon.
+-- The reasons offered when the loot master disqualifies a roll, also sent in ROLL_CALL_DISQUALIFIED_BECAUSE's parentheses.
 L["ROLL_DISQUALIFY_REASON_NOT_ELIGIBLE"] = "Nicht berechtigt für diesen Gegenstand"
 L["ROLL_DISQUALIFY_REASON_ALREADY_WON"] = "Hat heute schon einen Gegenstand gewonnen"
 L["ROLL_DISQUALIFY_REASON_FOR_SOMEONE_ELSE"] = "Für jemand anderen gewürfelt"
@@ -1142,10 +1163,10 @@ L["LOOT_MASTER_EMPTY"] =
 L["LOOT_MASTER_STATE_PAUSED"] = "Pausiert."
 L["LOOT_MASTER_STATE_ROLL_ALL"] = "Alle auswürfeln: noch %d."
 L["LOOT_MASTER_STATE_ONE_AT_A_TIME"] = "Ein Wurf nach dem anderen."
-L["LOOT_MASTER_STATE_WAITING"] = "Warten auf einen Wurf: %d."
+L["LOOT_MASTER_STATE_WAITING"] = "%d noch nicht ausgewürfelt."
 -- The foot of the Roll List. Arguments: how many items, then the time left on the soonest trade clock.
-L["LOOT_MASTER_FOOTER"] = "Zu vergeben: %d."
-L["LOOT_MASTER_FOOTER_CLOCK"] = "Zu vergeben: %d, die nächste Handelsfrist endet in %s."
+L["LOOT_MASTER_FOOTER"] = "%d zu vergeben."
+L["LOOT_MASTER_FOOTER_CLOCK"] = "%d zu vergeben, die nächste Handelsfrist endet in %s."
 L["LOOT_MASTER_ALT_CLICK_HINT"] = "Alt + Linksklick auf einen Taschengegenstand fügt ihn hinzu."
 
 -- The Disqualify window.
@@ -1176,7 +1197,7 @@ L["LOOT_MASTER_NOT_A_CANDIDATE"] = "%s kann %s nicht von dieser Leiche erhalten.
 L["LOOT_MASTER_ADDED"] = "%s steht jetzt auf der Würfelliste."
 L["LOOT_MASTER_NOT_TRADABLE"] = "%s ist nicht handelbar und kann daher nicht auf die Würfelliste."
 -- Argument: how many joined.
-L["LOOT_MASTER_FLOOR_ADDED"] = "Bodenbeute auf die Würfelliste übernommen: %d."
+L["LOOT_MASTER_FLOOR_ADDED"] = "%d aus der Bodenbeute auf die Würfelliste übernommen."
 L["LOOT_MASTER_OFF"] = "Der Beutemeister ist aus. Schalte ihn unter Optionen > AddOns > GogoLoot > Beutemeister ein."
 
 -- A bag item's tooltip, under the game's own trade line, while it is on the Roll List.
@@ -1186,11 +1207,11 @@ L["LOOT_MASTER_TOOLTIP_WON_BY"] = "Gewonnen von %s mit %d."
 
 -- Floor Loot. The add box, filter and Add from Bags use the item lists' own words (ITEM_LIST_*).
 L["LOOT_MASTER_FLOOR_DESCRIPTION"] =
-	"Beute ohne Handelsfrist, die du auswürfeln willst: Materialien, Rezepte, beim Anlegen gebundene Ausrüstung. Die Liste startet leer, also wird nur ausgewürfelt, was du hinzufügst. Ein Wurf pro Stapel."
+	"Beute ohne Handelsfrist, die du auswürfeln willst, etwa Materialien, Rezepte und beim Anlegen gebundene Ausrüstung. Die Liste startet leer, also wird nur ausgewürfelt, was du hinzufügst. Ein Wurf pro Stapel."
 L["LOOT_MASTER_FLOOR_EMPTY"] =
 	"Noch nichts hier. Wähle etwas unter Aus Taschen hinzufügen oder zieh einen Gegenstand auf das Feld oben."
 -- Argument: how many the bags hold.
-L["LOOT_MASTER_FLOOR_IN_BAGS"] = "In Taschen: %d"
+L["LOOT_MASTER_FLOOR_IN_BAGS"] = "%d in Taschen"
 L["LOOT_MASTER_FLOOR_ON_ROLL_LIST"] = "Auf der Würfelliste"
 L["LOOT_MASTER_FLOOR_REMOVE"] = "Nimmt diesen Gegenstand aus der Bodenbeute."
 -- The heading for an item whose kind the game hasn't said yet.
@@ -1208,12 +1229,12 @@ L["LOOT_MASTER_AWARDED_EMPTY"] =
 -- Arguments: the winning roll, then the time it was handed out.
 L["LOOT_MASTER_AWARDED_ROLLED"] = "Wurf %d, %s"
 -- Argument: the time it was handed out.
-L["LOOT_MASTER_AWARDED_GIVEN"] = "Vergeben: %s"
+L["LOOT_MASTER_AWARDED_GIVEN"] = "Vergeben um %s"
 L["LOOT_MASTER_AWARDED_CLEAR"] = "Leeren"
 
 -- Soft Reserves, a placeholder for now.
 L["LOOT_MASTER_SOFT_RESERVES_DESCRIPTION"] =
-	"Füge hier einen Text mit Soft-Reservierungen ein, um zu sehen, wer was reserviert hat. Kommt bald: Dieser Reiter ist vorerst nur ein Platzhalter."
+	"Füge hier einen Text mit Soft-Reservierungen ein, um zu sehen, wer was reserviert hat. Kommt bald. Dieser Reiter ist vorerst nur ein Platzhalter."
 L["LOOT_MASTER_SOFT_RESERVES_PLACEHOLDER"] = "Der Import von Soft-Reservierungen ist noch nicht fertig."
 L["LOOT_MASTER_SOFT_RESERVES_IMPORT"] = "Importieren"
 
@@ -1232,7 +1253,7 @@ L["LOOT_TRACKER_SPOTTED"] = "Im Chat entdeckt, von %s"
 L["LOOT_TRACKER_SECONDS_LEFT"] = "noch %d s"
 -- A roll called without GogoLoot. Argument: who called it.
 L["LOOT_TRACKER_UNSYNCED_NOTE"] =
-	"%s nutzt GogoLoot nicht, daher sind das die im Chat gesehenen Würfe, geprüft nach den üblichen Regeln: 1-100, nur der erste Wurf. Das letzte Wort hat, wer zum Würfeln aufgerufen hat."
+	"%s nutzt GogoLoot nicht, daher sind das die im Chat gesehenen Würfe, geprüft nach den üblichen Regeln (1-100, nur der erste Wurf). Das letzte Wort hat, wer zum Würfeln aufgerufen hat."
 L["LOOT_TRACKER_ON_HOLD"] = "Angehalten. Warte auf den Aufruf, um erneut zu würfeln."
 L["LOOT_TRACKER_TIE_BREAK_ROLLS"] = "Würfe im Stechen"
 -- A finished roll's heading. Arguments: the winner, then the winning roll.
@@ -1345,7 +1366,7 @@ L["LOOT_MASTER_FLOOR_PANEL_DESCRIPTION"] =
 	"Die Bodenbeute startet leer und enthält nur, was du hinzufügst. Aus Taschen hinzufügen listet zuerst auf, was du in dieser Instanz aufgehoben hast."
 L["LOOT_MASTER_FLOOR_DROP_WHEN_GONE"] = "Gegenstände entfernen, sobald sie meine Taschen verlassen"
 L["LOOT_MASTER_FLOOR_DROP_WHEN_GONE_DESCRIPTION"] =
-	"Entfernt einen Gegenstand aus der Bodenbeute, sobald du keinen mehr davon hast: gehandelt, verkauft oder benutzt."
+	"Entfernt einen Gegenstand aus der Bodenbeute, sobald du keinen mehr davon hast, ob gehandelt, verkauft oder benutzt."
 L["LOOT_MASTER_FLOOR_CLEAR_ON_LEAVE"] = "Bodenbeute leeren, wenn ich den Schlachtzug verlasse"
 L["LOOT_MASTER_FLOOR_CLEAR_ON_LEAVE_DESCRIPTION"] = "Startet jeden Schlachtzug mit einer leeren Bodenbeute."
 

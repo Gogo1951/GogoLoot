@@ -12,18 +12,26 @@ local L = ns.L
 local rollsInitiatedByAddon = {}
 
 --[[
-    CANCEL_LOOT_ROLL is the teardown. The cap only backstops a cancel that never
-    arrives, so keep it past the 60-second roll window: a cold token can stay
-    unresolved past a short cap, and giving up there means no roll and no error.
+    Rolls whose item info wasn't cached when START_LOOT_ROLL fired are polled by
+    a named timer until the info resolves or the roll ends — CANCEL_LOOT_ROLL
+    canceling the timer is the real teardown. The timer identifier carries the
+    roll id, so ns:IsTimerPending is the duplicate-ticker guard.
+
+    The attempt cap only backstops a cancel that never arrives, so it is sized
+    past the 60-second roll window and must never become the give-up point: a
+    war-effort token's first drop of the night can keep its item query in
+    flight past any short cap while the roll still has most of its minute left,
+    and giving up there means no roll and no error.
 ]]
 local ROLL_RETRY_TIMER_PREFIX = "GogoLoot.RollRetry."
 local ROLL_RETRY_INTERVAL = 0.5
 local ROLL_RETRY_MAX_ATTEMPTS = 150
 
 --[[
-    Print Item in Chat: the roll window closes the moment GogoLoot rolls. The
-    line names the roll actually made, so a Need that fell back to Greed reads
-    as Greed.
+    Print Item in Chat: the roll window closes the moment GogoLoot rolls, so
+    without this line the player never sees what came up or what was picked.
+    It names the roll actually made, so a Need that fell back to Greed reads
+    as Greed. The game's own word for each roll, as the dropdowns use.
 ]]
 local ROLL_ACTION_WORDS = {
 	[ns.ROLL_ACTION_NEED] = NEED,
@@ -93,7 +101,17 @@ end
 -- Roll Evaluation
 --------------------------------------------------------------------------------
 
--- A nil roll leaves the window to the player. The gates run in a fixed order, and the order is the design.
+--[[
+    What Automated Rolls does with one item, for a character's rules and
+    class: the roll to make (ns.NEED, ns.GREED or ns.PASS), or nil to leave
+    the roll window to the player, then why ("OFF", "NEVER", "OVERRIDE",
+    "QUEST", "LOW_LEVEL", "WANTED", "EVERYTHING_ELSE", "BIND_ON_PICKUP",
+    "MANUAL", "QUALITY" or "ABOVE_QUALITY"). EvaluateRoll makes the roll it
+    returns; the Loot Roll Sanity Check shows it, passing inRaid to read the In
+    Party or In Raid settings whatever group the player is in. The gates run
+    in a fixed order, and the order is the design (README-Technical.md, Roll
+    Decision).
+]]
 ---@param itemIdentifier number
 ---@param itemInformation table
 ---@param itemLink string
@@ -128,6 +146,7 @@ function ns.DecideRoll(itemIdentifier, itemInformation, itemLink, quality, rules
 		end
 	end
 
+	-- Unlisted quest items are never picked up by the threshold path on their own
 	if ns:IsQuestClassItem(itemInformation) then
 		return nil, "QUEST"
 	end
@@ -148,6 +167,11 @@ function ns.DecideRoll(itemIdentifier, itemInformation, itemLink, quality, rules
 		return ns.GREED, "LOW_LEVEL"
 	end
 
+	--[[
+        Wanted gear keeps its roll window at any quality. Unwanted gear rolls its
+        Everything Else action up to the context's quality unless the context is
+        Manual; past that quality it falls through to the threshold path.
+    ]]
 	if verdict == ns.CHARACTER_RULE_WANTED then
 		return nil, "WANTED"
 	end
@@ -210,6 +234,10 @@ local function EvaluateRoll(rollIdentifier)
 		return true
 	end
 
+	--[[
+        Master switch: when Automated Rolls is off, nothing rolls
+        automatically, Item Overrides included.
+    ]]
 	if not ns.db.profile.autoGreed then
 		return true
 	end
@@ -312,8 +340,18 @@ ns:RegisterModuleEvent("CANCEL_LOOT_ROLL", OnCancelLootRoll)
 --------------------------------------------------------------------------------
 
 --[[
-    Need and Pass both give loot away unasked. Delayed so the line lands below the
-    zone-in chatter; a repeat within the window stays quiet for a corpse run.
+    Need and Pass both give loot away without asking: Need takes it from the
+    group, Pass leaves it to them. So entering a dungeon or raid while the roll
+    GogoLoot will make there is one of those prints a reminder in chat, and,
+    with Play Sound on, plays an alert. The roll is the one the rolls
+    themselves read (GetContextRollSettings): the raid's in a raid group, the
+    party's otherwise. Greed and Manual say nothing.
+
+    It waits a moment after the loading screen so the line lands below the
+    zone-in chatter, and checks again then in case the player has already
+    left. A /reload inside the instance stays quiet. Coming back into the same
+    instance with the same roll inside SAFETY_WARNING_REPEAT_SECONDS stays
+    quiet too, so a corpse run doesn't repeat it; a later run warns again.
 ]]
 local SAFETY_WARNING_TIMER = "GogoLoot.RollSafetyWarning"
 local SAFETY_WARNING_DELAY = 3

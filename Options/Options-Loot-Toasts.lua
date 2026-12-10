@@ -131,6 +131,7 @@ function ns.BuildLootToastOptions()
 		end
 	end
 
+	-- Off by default, so the stack never blocks the world.
 	AddSpacer("spacerBeforeTooltips")
 	Add("tooltipsToggle", {
 		type = "toggle",
@@ -166,6 +167,12 @@ function ns.BuildLootToastOptions()
 		end,
 	})
 
+	--[[
+        The position controls come next, after the switch's tooltips and the
+        Blizzard Roll Won toggle, since where the toasts sit is the first thing
+        a player sets. They hide with the rest rather than graying out: dead
+        buttons under a switched-off toggle read as the feature being unfinished.
+    ]]
 	AddSpacer("spacerBeforePosition")
 	Add(
 		"positionRow",

@@ -91,6 +91,7 @@ local FILES = {
 	"Features/Utilities-Bags.lua",
 	"Features/Utilities-Scan-Tooltip.lua",
 	"Features/Utilities-Chat-Lines.lua",
+	"Features/Handover-Kit.lua",
 	"Features/Announcements.lua",
 	"Features/Announcements-Trade.lua",
 	"Features/Announcements-Trade-Checkbox.lua",
@@ -2842,7 +2843,8 @@ end)
 
 --[[
     A loading screen re-syncs the party's loot state: the method reads as the
-    default for a moment, then master loot again, both on GROUP_ROSTER_UPDATE.
+    default for a moment, then master loot again, both on GROUP_ROSTER_UPDATE,
+    which fires freely throughout.
 ]]
 test("changing zones never opens the pop-up", function()
 	local ns, env = loadAddon()
@@ -3865,7 +3867,11 @@ test("every locale carries the same keys as enUS", function()
 	end
 end)
 
--- Style Guide → Slash Commands. Every locale carries its own copy, so a stale one would show a command that no longer exists.
+--[[
+    The /Commands line names every literal the options command answers to, in
+    registration order (Style Guide → Slash Commands). Every locale carries its
+    own copy, so a stale one would show a command that no longer exists.
+]]
 test("every locale's /Commands line shows the registered command", function()
 	local _, env = loadAddon()
 	-- rawget: the fake environment answers every other global with a stub.
@@ -3895,7 +3901,9 @@ end)
     Starts one live roll on `itemId` and returns the rolls the add-on issued.
     classId 12 (Quest) and bindType 1 (BoP) default because the AQ and ZG tokens
     report them: the trap where a blanket type skip ahead of the list leaves the
-    right ids and action with no roll ever going out.
+    right ids and action with no roll ever going out. Every test below leans on
+    it, so it is the default rather than something each one has to remember to
+    spell.
 ]]
 local function startRoll(ns, env, itemId, description)
 	local state = env.__state
@@ -5276,28 +5284,6 @@ test("every folder's Sanity Check lists hold tagged item ids, each once, with ro
 			end
 		end
 	end
-end)
-
--- MIGRATION (remove after 2026-12-07)
-test("a load drops what the dropdown version of Character Rules saved", function()
-	local ns = loadAddon(nil, function(loadingEnv)
-		loadingEnv.__state.savedCharacters = {
-			["Hippo - Realm"] = {
-				classFile = "ROGUE",
-				characterRules = {
-					STRENGTH = "manual",
-					ARMOR_4 = "greed",
-					wanted = { ARMOR_4 = true },
-				},
-			},
-			["Togo - Realm"] = { classFile = "SHAMAN", characterRules = { INTELLECT = "manual" } },
-		}
-	end)
-	local rules = ns.db.sv.char["Hippo - Realm"].characterRules
-	checkEqual(nil, rules.STRENGTH, "a stat's Manual goes")
-	checkEqual(nil, rules.ARMOR_4, "and a type's choice")
-	checkEqual(true, rules.wanted.ARMOR_4, "a box stays")
-	checkEqual(nil, ns.db.sv.char["Togo - Realm"].characterRules, "and a table left empty goes")
 end)
 
 -- MIGRATION (remove after 2026-12-16)
@@ -8267,7 +8253,7 @@ test("with the loot windows unloaded, the mini-map and /gogo leave them out", fu
 	end
 	local button = env.__state.brokerObjects.GogoLoot
 	local frame = env.CreateFrame("Button")
-	check(pcall(button.OnEnter, frame), "the menu opens")
+	check(pcall(button.OnClick, frame, "LeftButton"), "the menu opens")
 	check(ns.IsMenuShown(), "and shows")
 	check(pcall(button.OnClick, frame, "MiddleButton"), "a plain middle-click does nothing")
 	check(pcall(env.SlashCmdList.GOGOLOOT, "master"), "/gogo master doesn't throw")
@@ -8319,11 +8305,18 @@ test("the mini-map menu lists its blocks, then More Features and Options", funct
 	end
 end)
 
--- In the options' main-page order, each tooltip the switch's own.
+-- In the options' main-page order, counted the kit's way: Off, a bar, then On.
 test("More Features counts and lists only its own switches", function()
 	local ns, env = loadAddon()
 	local L = ns.L
-	local rows = ns.BuildMenuFlyout("features")
+	local function moreFeatures()
+		for _, entry in ipairs(ns.BuildMenuEntries()) do
+			if entry.kind == "submenu" and entry.left == L["MENU_MORE_FEATURES"] then
+				return entry
+			end
+		end
+	end
+	local rows = moreFeatures().flyout()
 	local expected =
 		{ "speedyLoot", "lootToasts", "lootSoundsEnabled", "autoMasterLoot", "rollMacro", "tooltipRollPreview" }
 	checkEqual(#expected, #rows, "one row per set-and-forget feature")
@@ -8334,11 +8327,12 @@ test("More Features counts and lists only its own switches", function()
 	end
 
 	local function countText()
-		for _, entry in ipairs(ns.BuildMenuEntries()) do
-			if entry.kind == "submenu" then
-				return entry.right
-			end
-		end
+		return moreFeatures().right
+	end
+	local function countOrder(first, second)
+		local text = countText()
+		local a, b = text:find(first, 1, true), text:find(second, 1, true)
+		return a ~= nil and b ~= nil and a < b
 	end
 	ns.db.global.speedyLoot = true
 	ns.db.profile.lootToasts = false
@@ -8347,8 +8341,26 @@ test("More Features counts and lists only its own switches", function()
 	ns.db.global.rollMacro = false
 	ns.db.profile.tooltipRollPreview = false
 	checkEqual(1, (ns.CountMoreFeatures()), "one of them on")
-	check(countText():find(L["MENU_FEATURE_COUNT_ON"]:format(1), 1, true) ~= nil, "the title says 1 On")
-	check(countText():find(L["MENU_FEATURE_COUNT_OFF"]:format(5), 1, true) ~= nil, "and 5 Off")
+	check(
+		countOrder(L["MENU_FEATURE_COUNT_OFF"]:format(5), L["MENU_FEATURE_COUNT_ON"]:format(1)),
+		"the row says 5 Off, then 1 On"
+	)
+	check(countOrder(L["MENU_FEATURE_COUNT_OFF"]:format(5), "||"), "with the bar between them")
+
+	ns.db.profile.autoMasterLoot = true
+	ns.db.profile.lootToasts = true
+	ns.db.profile.lootSoundsEnabled = true
+	ns.db.global.rollMacro = true
+	ns.db.profile.tooltipRollPreview = true
+	check(countText():find(L["MENU_FEATURE_COUNT_ON"]:format(6), 1, true) ~= nil, "all on shows 6 On")
+	check(countText():find(L["MENU_FEATURE_COUNT_OFF"]:format(0), 1, true) == nil, "and no Off count")
+	for _, setting in ipairs(expected) do
+		local feature = ns.GetFeature(setting)
+		ns.db[feature.store][setting] = false
+	end
+	check(countText():find(L["MENU_FEATURE_COUNT_ON"]:format(0), 1, true) == nil, "all off shows no On count")
+	check(countText():find(L["MENU_FEATURE_COUNT_OFF"]:format(6), 1, true) ~= nil, "only 6 Off")
+	ns.db.global.speedyLoot = true
 
 	ns.db.profile.autoGreed = false
 	ns.db.profile.autoOpen = false
@@ -8359,13 +8371,12 @@ test("More Features counts and lists only its own switches", function()
 
 	-- A row flips its switch the way the options do, side effects first.
 	local printed = #env.__state.prints
-	rows = ns.BuildMenuFlyout("features")
+	rows = moreFeatures().flyout()
 	rows[4].onClick()
 	checkEqual(true, ns.db.profile.autoMasterLoot, "the Automated Master Looting row switches it on")
 	checkEqual(printed + 1, #env.__state.prints, "and says so when you aren't the master looter, as the option does")
 	rows[1].onClick()
 	checkEqual(false, ns.db.global.speedyLoot, "an account-wide switch flips account-wide")
-	check(rows[1].tooltip ~= nil, "each row carries its switch's tooltip")
 end)
 
 -- Named with the game's own word for the context: the roll and its quality, or the roll alone on Manual.
@@ -8698,7 +8709,7 @@ test(
 
 		ns.db.profile.hideRollMessages = true
 		ns.db.profile.winnerSummary = ns.WINNER_SUMMARY_NONE
-		checkEqual(L["ROLLS_WINNER_SUMMARY_NONE"], (rows()).right, "hidden with no summary reads as the page's words")
+		checkEqual(L["MENU_ROLL_MESSAGES_HIDDEN"], (rows()).right, "hidden with no summary reads as one short word")
 		flyout = ns.BuildMenuFlyout("rollMessages")
 		checkEqual(false, flyout[2].selected or flyout[3].selected, "and checks neither pick")
 		flyout[2].onClick()
@@ -10063,7 +10074,7 @@ test("disqualifying the winner hands the win on and says so, and restoring hands
 	local aero = rollFor(session, "Aero")
 	ns:DisqualifyRoll(session, aero, "NOT_ELIGIBLE")
 	check(
-		chatContaining(env, "I disqualified Aero's roll of 90 on " .. STRIKERS_MARK .. ": Not eligible for this item")
+		chatContaining(env, "I disqualified Aero's roll of 90 on " .. STRIKERS_MARK .. " (Not eligible for this item)")
 			~= nil,
 		"the disqualification is announced with its reason"
 	)
@@ -10475,6 +10486,30 @@ test("Group Chat claims at once and posts once, unless an earlier roster place c
 	fire(ns, "CHAT_MSG_ADDON", ns.ADDON_MESSAGE_PREFIX, "RAIDROLL:aero:4:10", "RAID", "Bob")
 	Fake.advance(env, ns.RAID_ROLL_CLAIM_WAIT)
 	checkEqual(0, #state.chat, "an older GogoLoot's claim, with no place, holds it back too")
+end)
+
+-- In a party every client counts itself first, so every claim says place 1 and the name decides.
+test("in a party, an equal claim from a name sorting first holds the post back", function()
+	local ns, env = loadAddon()
+	local state = env.__state
+	joinParty(env, { "Aero", "Zed" })
+	ns.db.profile.raidRollOutput = ns.RAID_ROLL_OUTPUT_GROUP
+	roll(ns, env, "Aero", 2, 1, 3)
+	fire(ns, "CHAT_MSG_ADDON", ns.ADDON_MESSAGE_PREFIX, "RAIDROLL:1:aero:2:3", "PARTY", "Aero")
+	Fake.advance(env, ns.RAID_ROLL_CLAIM_WAIT)
+	checkEqual(0, #state.chat, "Aero sorts before Tester, so Tester stays quiet")
+end)
+
+test("in a party, an equal claim from a name sorting later doesn't", function()
+	local ns, env = loadAddon()
+	local state = env.__state
+	joinParty(env, { "Aero", "Zed" })
+	ns.db.profile.raidRollOutput = ns.RAID_ROLL_OUTPUT_GROUP
+	roll(ns, env, "Aero", 3, 1, 3)
+	fire(ns, "CHAT_MSG_ADDON", ns.ADDON_MESSAGE_PREFIX, "RAIDROLL:1:aero:3:3", "PARTY", "Zed")
+	Fake.advance(env, ns.RAID_ROLL_CLAIM_WAIT)
+	checkEqual(1, #state.chat, "Zed sorts after Tester, so Tester posts")
+	checkEqual("PARTY", state.chat[1] and state.chat[1].channel, "to the party")
 end)
 
 -- A secret value (WoW Forever) can't be compared, so a secret claim is dropped before anything reads it.

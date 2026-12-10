@@ -30,11 +30,6 @@ Kit.SetText({
 -- Helpers
 --------------------------------------------------------------------------------
 
-local function FeatureTooltip(setting)
-	local feature = ns.GetFeature(setting)
-	return Kit.OptionTooltip(L[feature.caption], ns.FeatureDescription(feature))
-end
-
 local function IsFeatureOn(feature)
 	local store = ns.db[feature.store]
 	return store and store[feature.setting] and true or false
@@ -84,7 +79,10 @@ end
 
 --[[
     Locked Items leads: it is the one part that changes with the bags rather
-    than a setting. A count shows only above one, so no locale needs a plural.
+    than a setting, so it is what the player opened the menu to check. Each
+    row's name comes from the item's own link (already localized and
+    quality-colored) without the brackets. A count shows only above one, so no
+    locale needs a plural.
 ]]
 local function LockedItemRow(box)
 	local icon = box.icon and ("|T" .. box.icon .. ":0|t ") or ""
@@ -224,7 +222,7 @@ end
 --[[
     Roll Messages: the Automated Rolls page's Hide Roll Messages and the winner
     summary beside it, as two picks. Hidden with no summary, a mix only that
-    page makes, reads as the page's own words and checks neither pick.
+    page makes, reads as one short word and checks neither pick.
 ]]
 local function ShowingWinnerSummary()
 	local profile = ns.db.profile
@@ -239,7 +237,7 @@ function ns.MenuRollMessagesSetting()
 	if ShowingWinnerSummary() then
 		return L["MENU_ROLL_MESSAGES_SUMMARY"]
 	end
-	return L["ROLLS_WINNER_SUMMARY_NONE"]
+	return L["MENU_ROLL_MESSAGES_HIDDEN"]
 end
 
 local function RecentRollsCount()
@@ -571,7 +569,7 @@ end
 FLYOUTS.rollMessages = RollMessagesFlyout
 FLYOUTS.rollAudit = RollAuditFlyout
 
--- Drawn here rather than with Kit.MoreFeatures, whose tooltips can't fill a description's %s slots.
+-- The flyout's switches, for the count Diagnostics and the tests read; the kit draws the row itself.
 local function MoreFeatures()
 	local features = {}
 	for _, feature in ipairs(ns.FEATURES or {}) do
@@ -580,22 +578,6 @@ local function MoreFeatures()
 		end
 	end
 	return features
-end
-
-function FLYOUTS.features()
-	local rows = {}
-	for _, feature in ipairs(MoreFeatures()) do
-		rows[#rows + 1] = {
-			kind = "toggle",
-			left = L[feature.name],
-			on = IsFeatureOn(feature),
-			tooltip = FeatureTooltip(feature.setting),
-			onClick = function()
-				ns.FlipFeature(feature.setting)
-			end,
-		}
-	end
-	return rows
 end
 
 -- Only the flyout's switches count; a block's switch doesn't.
@@ -611,18 +593,6 @@ function ns.CountMoreFeatures()
 		end
 	end
 	return on, off
-end
-
-local function AddMoreFeatures(entries)
-	local on, off = ns.CountMoreFeatures()
-	local onText = ns.GetColor("ON") .. L["MENU_FEATURE_COUNT_ON"]:format(on) .. "|r"
-	local offText = L["MENU_FEATURE_COUNT_OFF"]:format(off)
-	entries[#entries + 1] = {
-		kind = "submenu",
-		left = L["MENU_MORE_FEATURES"],
-		right = onText .. ns.GetColor("TEXT") .. ",|r " .. offText,
-		submenu = "features",
-	}
 end
 
 --------------------------------------------------------------------------------
@@ -669,7 +639,7 @@ function ns.BuildMenuEntries()
 		setting = "lootNotifications",
 	})
 
-	AddMoreFeatures(entries)
+	Kit.MoreFeatures(entries)
 
 	Kit.OptionsRow(entries, L["MENU_OPTIONS"])
 	return entries

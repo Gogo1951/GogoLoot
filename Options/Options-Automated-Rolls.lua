@@ -124,6 +124,10 @@ function ns.BuildAutomatedRollOptions()
 	order = order + 1
 
 	--[[
+        Include Bind on Pickup is off by default, since Bind on Pickup gear is
+        usually worth rolling on yourself; on, that context's roll and
+        Character Rules' Everything Else roll on it too.
+
         Manual turns automation off for one context alone, without the master
         switch; its sub-rows leave with it, having nothing left to limit.
     ]]

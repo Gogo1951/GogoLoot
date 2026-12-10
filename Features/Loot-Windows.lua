@@ -2,7 +2,17 @@
 -- GogoLoot Loot Windows — Shared Parts
 --------------------------------------------------------------------------------
 
--- Nothing here is protected, so the loot windows work in combat.
+--[[
+    What the Loot Master and Loot Tracker windows share: the window itself (the
+    game's own BasicFrameTemplateWithInset, on all three clients), its tabs,
+    buttons, a scrolling list, and pooled widgets laid out top to bottom on
+    every repaint, so a list of any length costs no more frames than its
+    longest showing. Nothing here is protected, so the windows open and work
+    in combat.
+
+    Repaints are coalesced: everything that changes loot state calls
+    ns.RefreshLootWindows, which repaints on the next frame, once.
+]]
 local _, ns = ...
 local L = ns.L
 local GetColor = ns.GetColor

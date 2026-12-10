@@ -2,7 +2,22 @@
 -- GogoLoot Automated Opening
 --------------------------------------------------------------------------------
 
--- Auto Loot is enforced while this is on: a loot window nobody empties would stall the queue.
+--[[
+    Opens clams, containers and unlocked lockboxes in the bags, one every
+    ns.OPEN_TICK_INTERVAL, whenever it is safe to. Which items it opens, and
+    whether one waits for its lock, is Features/Openable-Items.lua's answer;
+    what the player is told about a container they loot is
+    Features/Opening-Notices.lua's.
+
+    The pipeline is scan, queue, open. A burst of bag events becomes one scan
+    (ScheduleOpeningScan); the scan checks free space, pauses or resumes, and
+    rebuilds the queue of bag slots worth opening; the open tick then works
+    through the queue while every safety gate holds.
+
+    Gated by ns.db.profile.autoOpen. Auto Loot is enforced while it is on
+    (Features/Auto-Loot.lua), since a container opened into a loot window nobody
+    empties would stall the queue.
+]]
 local _, ns = ...
 local L = ns.L
 
@@ -25,8 +40,11 @@ local openingNow = false
 local rechecksInFlight = 0
 
 --[[
-    Only a shrinking stack proves an open used the container: a refused loot (a
-    unique item already carried) leaves it in its slot and still closes the window.
+    Refused opens. Only a shrinking stack proves an open used the container: a
+    loot session doesn't, since a refused loot (a unique item already carried)
+    leaves the container in its slot and closes the window. After
+    ns.OPEN_REFUSAL_LIMIT refusals in a row the item is left alone until the
+    next level-up or login, rather than tried every tick into the same error.
 ]]
 local pendingOpenItem, pendingOpenAt = nil, 0
 -- { bagIndex, slotIndex, stackBefore }
@@ -119,8 +137,14 @@ local function IsWaitingOnPlayer()
 end
 
 --[[
-    GROUP_ROSTER_UPDATE and a zone change rescan, so leaving either state resumes
-    opening without a bag event. The mini-map menu reads this.
+    What is holding Automated Opening back, if anything: "BAGS" while it waits
+    for free bag slots, then the player's own hold-offs. Where and Group keep bag
+    space free for drops while in an instance or a group, and the containers open
+    once the player is back on their own time; GROUP_ROSTER_UPDATE and a zone
+    change both rescan, so leaving either state resumes opening without waiting
+    on a bag event. Opening a clam mid-cast would break the fishing rhythm, and
+    swapping the pole off rescans. The mini-map menu reads this to say Paused and
+    why (Features/Minimap-Menu.lua).
 ]]
 ---@return string|nil # "BAGS", "FISHING", "INSTANCE", "GROUP", or nil
 function ns:GetAutomatedOpeningHold()

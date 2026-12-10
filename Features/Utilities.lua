@@ -9,9 +9,13 @@ local _, ns = ...
 --------------------------------------------------------------------------------
 
 --[[
-    Each accessor picks by AVAILABILITY, never by truthy result: a
-    `(modern call) or (legacy call)` chain falls through to the legacy read
-    whenever the modern one legitimately returns false.
+    Every API the engines genuinely differ on gets its one accessor here, so a
+    client change is a one-line edit in one file rather than a hunt through the
+    feature modules. Each picks by AVAILABILITY, never by truthy result: a
+    `(modern call) or (legacy call)` chain silently falls through to the legacy
+    read whenever the modern one legitimately returns false. Namespaced APIs
+    every target client ships (C_Item, C_Container, C_AddOns) are called
+    directly instead, with no legacy fallback.
 ]]
 
 --[[
@@ -22,8 +26,17 @@ local _, ns = ...
 ns.GetGameMessageInfo = GetGameMessageInfo
 
 --[[
-    The count tells "this client resolved nothing" from "this client has no
-    message table", which the Diagnostics report has to draw.
+    One walk of the message table, shared by the master-loot error correlation
+    (Master-Looter-Distribution.lua), the trade-result watcher
+    (Announcements-Trade.lua), and the Diagnostics Loot Method report, which
+    passes both of those constant tables at once so the report costs one scan
+    rather than one per table. `names` is any table keyed by constant name; the
+    result maps this client's numeric id back to the name that resolved, and a
+    constant this client doesn't carry simply never appears in it.
+
+    The second return is how many messages the walk saw, which is the only thing
+    that separates "this client resolved nothing" from "this client has no
+    message table to resolve against" — a distinction the report has to draw.
 ]]
 ---@param names table
 ---@return table resolved
@@ -50,9 +63,12 @@ function ns:ResolveGameMessageIds(names)
 end
 
 --[[
-    Per function, not per client: 1.15.9 dropped the legacy GetLootMethod /
-    SetLootMethod but kept GetLootThreshold / SetLootThreshold. The C_PartyInfo
-    setter takes Enum.LootMethod where the legacy one takes a string.
+    Loot method and threshold: the engines differ per function, not per client.
+    1.15.9 dropped the legacy GetLootMethod / SetLootMethod pair but kept
+    GetLootThreshold / SetLootThreshold, so each resolves on its own, C_PartyInfo
+    first, once at load; a client with neither leaves that accessor nil. The
+    C_PartyInfo setter takes the numeric Enum.LootMethod value where the legacy
+    one takes a string, and ns.SET_LOOT_METHOD_TAKES_ENUM records which won.
 ]]
 ns.GetLootMethod = (C_PartyInfo and C_PartyInfo.GetLootMethod) or GetLootMethod
 ns.GetLootThreshold = (C_PartyInfo and C_PartyInfo.GetLootThreshold) or GetLootThreshold
@@ -86,8 +102,11 @@ ns.IsSecretValue = issecretvalue or function()
 end
 
 --[[
-    WoW Forever has no skill-line API, but other add-ons put look-alike globals
-    back (Questie restores GetSkillLineInfo), so there it is always nil.
+    A skill line's current rank, found by its name in the player's language, or
+    nil when it can't be read. Resolved once, here. WoW Forever has no
+    skill-line API, and other add-ons put look-alike globals back there
+    (Questie restores GetSkillLineInfo), so on Forever it is always nil, and a
+    skill count that isn't a number reads as unknown on every client.
 ]]
 local SkillLineRankByName = function()
 	return nil
@@ -288,10 +307,15 @@ function ns:GetGroupMemberClassColor(playerName)
 end
 
 --[[
-    WoW Forever's UnitName returns the last name where other flavors return the
-    realm, while loot candidates and chat authors read "First Last": rejoining
-    them lets a destination picked from the roster match the loot window. A
-    secret name reads as unknown (nil).
+    A unit's name as GogoLoot knows the player: the bare character name, or on
+    WoW Forever the whole "First Last" name. Forever's UnitName returns the last
+    name where other flavors return the realm ("Aero", "Bramblefoot", the
+    player included), while the loot window's candidates and chat authors read
+    "Aero Bramblefoot". Rejoining the two is what lets a destination picked
+    from the group roster match the loot window.
+
+    A name that reads secret is unknown (nil), as every caller already treats a
+    unit with no name: the roster's names all pass through here.
 ]]
 ---@param unitIdentifier string
 ---@return string|nil
@@ -322,10 +346,19 @@ function ns:CapitalizeFirstLetter(text)
 end
 
 --[[
-    Stored names are lowercased, so each word's capital is restored (a WoW
-    Forever name has two). The realm is dropped as noise in nearly every group;
-    two cross-realm namesakes then read alike in chat, though matching still
-    tells them apart.
+    How a player name is written in anything sent to chat: the bare character
+    name, realm stripped. Names are stored and compared realm-stripped and
+    lowercased, which is right for matching but loses the original casing, so
+    this restores the leading capital of each word (a WoW Forever name has two)
+    without touching the rest.
+
+    Names go out without the realm: "Name-Realm" is noise in a same-realm
+    group, which is nearly all of them. The cost is that two cross-realm
+    players sharing a first name read identically in chat; the candidate
+    matching still tells them apart, only the message does not.
+
+    Nothing here decorates the name. Chat escapes color codes into literal
+    text, so how it renders is the receiving client's business.
 ]]
 ---@param playerName string
 ---@return string
@@ -422,9 +455,16 @@ function ns:IsNeverAutomatedItem(itemInformation)
 end
 
 --[[
-    Kept apart from ns:IsNeverAutomatedItem because Item Overrides must run
-    before it: the AQ and ZG war-effort tokens on the default list report the
-    quest class, and testing this first would make those entries unreachable.
+    Quest-class items are skipped by every path that picks items on its own,
+    the roll threshold and master-loot distribution, but NOT by Item
+    Overrides, which is an explicit per-item instruction from the player.
+
+    That distinction is load-bearing rather than theoretical. The AQ and ZG
+    war-effort tokens all report classId 12 with an ordinary bind type: scarabs
+    (20858-20865), AQ20 idols (20866-20873), AQ40 idols (20874-20882), ZG coins
+    (19698-19706), ZG bijous (19707-19715) and Wartorn scraps (22373-22376).
+    Run this test ahead of the list and every one of those default entries
+    becomes unreachable: correct ids, correct saved action, and no roll.
 ]]
 ---@param itemInformation table
 ---@return boolean
@@ -440,9 +480,14 @@ end
 --------------------------------------------------------------------------------
 
 --[[
-    ElvUI and Tukui create their loot window only while their loot module is
-    on, so whichever exists IS the loot window. They build it at login, after
-    GogoLoot loads, so this is asked at loot time, never cached.
+    ElvUI and Tukui each replace the game's loot window with their own
+    (ns.LOOT_WINDOW_REPLACEMENTS), and unregister LootFrame's events so the
+    game's never opens. Each is created only while that UI's loot module is
+    on, so whichever exists IS the loot window: the one Speedy Loot hides and
+    shows, and the one Automated Opening waits on. Both are made after
+    GogoLoot loads (ElvUI and Tukui build their modules at login), so this is
+    asked at loot time, never cached at load. With Tukui's loot module off it
+    only reskins LootFrame, which then stays the window.
 ]]
 ---@return table|nil
 function ns.GetLootWindow()

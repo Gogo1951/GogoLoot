@@ -3,10 +3,26 @@
 --------------------------------------------------------------------------------
 
 --[[
-    Open or Ignore per item: the data's default, which may carry a reason, plus
-    the player's changes. Only changes are saved, so a new release's data and
-    defaults reach everyone who hasn't set that item. The reason belongs to the
-    item, not the setting, so its tag stays whatever the player picks.
+    What Automated Opening does with each item it knows how to open: Open, or
+    Ignore, which leaves it alone. Every row of ns.OPENABLE_ITEMS carries its
+    item's default (see Data/Data.lua, Automated Opening), and the player can set
+    any item otherwise, add an item the data lacks, or remove one, on the
+    Openables List.
+
+    A default can also carry a reason: a lockbox waits for a Rogue, and a
+    container ignored by default drops from a raid boss, may hold a unique item,
+    or may hold Bind on Pickup loot. The reason belongs to the item, not to the
+    setting, so it stays on the item's row as a tag whatever the player picks,
+    and a looted container's notice gives it.
+
+    Only the player's changes are saved, in ns.db.global.openingActions: an
+    action for a listed item set away from its default, an action for an item
+    the player added, and ns.OPENING_REMOVED for a listed item the player took
+    off the list. A choice set back to its default is removed rather than
+    stored, and Restore Defaults wipes the table. Keeping the defaults out of it
+    is what lets a new release's data reach every player: an item added to the
+    data, or given a new default, takes effect for everyone who hasn't set that
+    item themselves.
 
     Ignore only keeps the item sealed: Speedy Loot still takes it, since loot
     left in the window can be lost for good, a fishing catch above all
@@ -124,7 +140,8 @@ end
 --[[
     Using gear or a bag equips it, binding a Bind on Equip item for good, so
     nothing with a slot joins. Retail-engine clients report an unequippable
-    item's slot as INVTYPE_NON_EQUIP_IGNORE rather than "".
+    item's slot as INVTYPE_NON_EQUIP_IGNORE rather than "". The Openables
+    List's Add from Bags offers only what passes.
 ]]
 ---@param itemIdentifier number
 ---@return boolean

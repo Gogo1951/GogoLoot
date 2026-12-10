@@ -26,9 +26,16 @@ local function PlaceholdersToCaptures(escapedFormat)
 end
 
 --[[
-    Reads the game's words in any locale from its own format strings. A
-    translation may number its arguments ("%2$s ... %1$s") to reorder them,
-    hence the argument order beside the pattern.
+    Turns one of the client's own format strings into a Lua pattern that
+    captures what the client filled in. This is how the add-on reads the game's
+    words in any locale without shipping a translation of them: LOOT_ITEM_SELF
+    becomes the player's own loot line, GOLD_AMOUNT the coin count in a money
+    message, ITEM_MIN_SKILL a lockbox's requirement line.
+
+    The magic characters are escaped first, leaving % alone so the format's own
+    %s and %d survive to become captures. A translation may number its
+    arguments ("%2$s ... %1$s") to put them in another order, so the second
+    return lists, capture by capture, which argument each one is.
 ]]
 ---@param format any
 ---@return string|nil pattern
@@ -293,6 +300,7 @@ local lastRollMessages, lastRollAnswers = {}, {}
 local function FindRollLine(matchers, message)
 	local text = (string.gsub(message, LEADING_HISTORY_LINK, ""))
 	for _, matcher in ipairs(matchers) do
+		-- The find allocates nothing, so only a line that matches pays for the captures table.
 		local captures = string.find(text, matcher.pattern) and { string.match(text, matcher.pattern) }
 		if captures and captures[1] then
 			local found = { matcher = matcher, historyLink = string.match(message, HISTORY_LINK_CAPTURE) }
@@ -541,8 +549,9 @@ end
 
 --[[
     The link's color answers without an item lookup: a hex code on Classic, a
-    named quality ("|cnIQ4:") on a Retail-engine client. nil means unknown, and
-    each caller decides what that means.
+    named quality ("|cnIQ4:") on a Retail-engine client. Anything else falls
+    back to C_Item.GetItemInfo, which has the item cached the moment it is
+    looted; nil means unknown, and each caller decides what that means.
 ]]
 ---@param itemLink any
 ---@return number|nil

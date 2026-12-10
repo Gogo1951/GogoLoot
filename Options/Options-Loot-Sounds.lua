@@ -3,6 +3,17 @@
 --------------------------------------------------------------------------------
 
 --[[
+    Nothing on this panel hides behind the toasts' toggle: the sounds play with
+    no toast on screen.
+
+    Schema (ns.DATABASE_DEFAULTS.profile in Default-Settings.lua):
+      lootSoundsEnabled
+        - the master switch: Loot-Sounds.lua plays neither sound while it is off
+      lootSounds + lootSoundThreshold
+        - the chime and its minimum quality
+      pickPocketSound
+        - the Pick Pocket sound
+
     Pick Pocket is its own toggle, not a sub-option of the chime: the chime
     reports corpse loot by quality, this that a Pick Pocket landed at all
     (mostly coin).

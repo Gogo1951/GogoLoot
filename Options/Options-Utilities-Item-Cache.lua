@@ -12,8 +12,14 @@ local GetColor = ns.GetColor
 --------------------------------------------------------------------------------
 
 --[[
-    GET_ITEM_INFO_RECEIVED is registered only while a watched item is cold, and
-    unregisters once every one has loaded or proved missing from this client.
+    GetItemInfo returns nil for items the client hasn't cached; querying it
+    triggers a server request and GET_ITEM_INFO_RECEIVED fires when the data
+    arrives. A debounced ns.RefreshSettings() repaints the item lists as
+    answers stream in. The watcher is registered on demand — at login when a saved
+    list contains uncached items, when a list panel is built with an uncached
+    row, or when the user adds an uncached item ID — and unregisters itself
+    once every list item has loaded or proved missing from this client, so it
+    does not keep running for the rest of the session.
 ]]
 local ITEM_CACHE_REFRESH_TIMER = "GogoLoot.ItemCacheRefresh"
 local itemRefreshWatcherRegistered = false
@@ -43,7 +49,10 @@ ns.IsItemOutstanding = IsItemOutstanding
 
 --[[
     Registry name -> function returning the list's source table.
-    watchedItemLists warms at login and lasts the session. panelItemLists holds
+    watchedItemLists warms at login and lasts the session: the two saved
+    lists, Item Overrides and the Master Looter Ignore List, join there
+    (ns:WarmItemCache) with the Example lines' items, so they warm before
+    anyone opens a panel. panelItemLists holds
     list panels only while Options is open, so the Openables List's hundreds of
     IDs are requested only when someone looks.
 ]]

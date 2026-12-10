@@ -23,6 +23,24 @@ L["ADDON_TITLE"] = "GogoLoot"
 L["ADDON_SHORT_NAME"] = "GogoLoot"
 
 --------------------------------------------------------------------------------
+-- Open Sesame Handover
+--------------------------------------------------------------------------------
+
+--[[
+    Handover-Kit's popups. {old} is Open Sesame, {new} is GogoLoot and
+    {keys} is Ctrl+C or Cmd+C; keep each {word} as written, in any order.
+]]
+
+L["HANDOVER_TAKEN_OVER"] = "{old} is now a part of {new}. All your settings migrated over, and {old} has been disabled."
+L["HANDOVER_DISABLED_AGAIN"] = "{old} is now a part of {new}, so it has been disabled again."
+L["HANDOVER_RELOAD"] = "Reload now to finish?"
+L["HANDOVER_RELOAD_NOW"] = "Reload Now"
+L["HANDOVER_LATER"] = "Later"
+L["HANDOVER_INSTALL"] = "{old} is now a part of {new}. Install {new} to keep getting updates."
+L["HANDOVER_COPY_HINT"] = "Press {keys} to copy the link."
+L["HANDOVER_OKAY"] = "Okay"
+
+--------------------------------------------------------------------------------
 -- Chat Messages
 --------------------------------------------------------------------------------
 
@@ -98,11 +116,11 @@ L["MESSAGE_TRADE_RECEIVED"] = "Received %s from %s"
 -- Master Loot Distribution Errors
 --------------------------------------------------------------------------------
 
-L["ERROR_BAG_FULL"] = "%s's bags are full: %s"
-L["ERROR_MAX_COUNT"] = "%s already has too many of: %s"
-L["ERROR_OUT_OF_RANGE"] = "%s is out of range: %s"
-L["ERROR_NOT_IN_GROUP"] = "%s is no longer in the party or raid: %s"
-L["ERROR_DISTRIBUTION_FAILED"] = "Couldn't give loot to %s: %s"
+L["ERROR_BAG_FULL"] = "%s's bags are full, so they didn't get %s"
+L["ERROR_MAX_COUNT"] = "%s can't carry any more of %s"
+L["ERROR_OUT_OF_RANGE"] = "%s is out of range, so they didn't get %s"
+L["ERROR_NOT_IN_GROUP"] = "%s is no longer in the party or raid, so they didn't get %s"
+L["ERROR_DISTRIBUTION_FAILED"] = "%s couldn't be given %s"
 
 --------------------------------------------------------------------------------
 -- Options Tab Names
@@ -176,11 +194,13 @@ L["MENU_ROLLS_AUTOMATION"] = "Roll"
 L["MENU_ROLL_MESSAGES_SUMMARY"] = "Summary"
 -- Summary's tooltip. Arguments: the game's own words for Need, Greed and Pass. The winner summary's sample line follows it.
 L["MENU_ROLL_MESSAGES_SUMMARY_DESCRIPTION"] =
-	"Hides the game's chat lines for each roll: who picked %s, %s, or %s, and every number rolled. Prints one line per item instead, naming the winner and their roll, like this:"
+	"Hides the game's chat lines saying who picked %s, %s, or %s on each roll, and every number rolled. Prints one line per item instead, naming the winner and their roll, like this."
 L["MENU_ROLL_MESSAGES_STANDARD"] = "Standard"
 -- Arguments: the game's own words for Need, Greed and Pass.
 L["MENU_ROLL_MESSAGES_STANDARD_DESCRIPTION"] =
-	"Shows the game's own chat lines for each roll: who picked %s, %s, or %s, every number rolled, and who won."
+	"Shows the game's own chat lines saying who picked %s, %s, or %s on each roll, every number rolled, and who won."
+-- The row's word while the game's roll lines are hidden and no winner summary prints, a mix only the Automated Rolls page makes.
+L["MENU_ROLL_MESSAGES_HIDDEN"] = "Hidden"
 
 -- Recent Rolls, after Roll Messages in Automated Rolls, and the heading of what it opens: the rolls since you entered this instance.
 L["MENU_RECENT_ROLLS"] = "Recent Rolls"
@@ -379,7 +399,7 @@ L["MESSAGE_RAID_ROLL_PRINT"] = "%s raid rolled %d of %d, which lands on %s."
 -- The same, posted to group chat with plain names.
 L["MESSAGE_RAID_ROLL"] = "%s raid rolled %d of %d, which lands on %s"
 L["ROLL_MACRO_SWITCH_DESCRIPTION"] =
-	"Keeps the %s macro in your General Macros: Left-Click rolls 1-100, Right-Click 1-99, Middle-Click a raid roll. Switching this off deletes it."
+	"Keeps the %s macro in your General Macros. Left-Click rolls 1-100, Right-Click 1-99, Middle-Click a raid roll. Switching this off deletes it."
 --[[
     Printed to chat when Enable Roll Macro is switched on or off, or the macro
     can't be made. In ROLL_MACRO_ADDED the second %s is /m, the game's command
@@ -388,7 +408,7 @@ L["ROLL_MACRO_SWITCH_DESCRIPTION"] =
 L["ROLL_MACRO_ADDED"] = "The %s macro is in your General Macros. Type %s and drag it to an action bar."
 L["ROLL_MACRO_REMOVED"] = "The %s macro has been deleted."
 L["ROLL_MACRO_FULL_LOADING"] =
-	"Couldn't add the %s macro: your General Macros are full. Delete one, and it's added after your next loading screen."
+	"Couldn't add the %s macro. Your General Macros are full. Delete one, and it's added after your next loading screen."
 
 --------------------------------------------------------------------------------
 -- Options: Feedback & Support Panel
@@ -509,8 +529,8 @@ L["ROLLS_IN_PARTY"] = "In Party"
 L["ROLLS_IN_RAID"] = "In Raid"
 -- The caption of the quality row under In Party and under In Raid, shown while that roll isn't Manual.
 L["ROLLS_UP_TO_QUALITY"] = "Up to Quality"
-L["ROLLS_THRESHOLD_CHOOSE"] = "%s: the highest quality GogoLoot rolls on."
-L["ROLLS_ACTION_CHOOSE"] = "%s: the roll GogoLoot makes. Manual leaves the roll to you."
+L["ROLLS_THRESHOLD_CHOOSE"] = "The highest quality GogoLoot rolls on (%s)."
+L["ROLLS_ACTION_CHOOSE"] = "The roll GogoLoot makes (%s). Manual leaves the roll to you."
 -- A sub-row under In Party's and In Raid's Up to Quality, one setting each, and a row in the mini-map menu's Party and Raid flyouts.
 L["ROLLS_INCLUDE_BIND_ON_PICKUP"] = "Include Bind on Pickup"
 L["ROLLS_INCLUDE_BIND_ON_PICKUP_DESCRIPTION"] =
@@ -524,7 +544,7 @@ L["ROLLS_PRINT_ITEM_DESCRIPTION"] =
 L["ROLLS_HIDE_MESSAGES"] = "Hide Roll Messages"
 -- Arguments: the game's own words for Need, Greed and Pass.
 L["ROLLS_HIDE_MESSAGES_TOOLTIP"] =
-	"Hides the game's chat lines for each roll: who picked %s, %s, or %s, and every number rolled. What each winner received stays in chat."
+	"Hides the game's chat lines saying who picked %s, %s, or %s on each roll, and every number rolled. What each winner received stays in chat."
 -- The dropdown beside Hide Roll Messages.
 L["ROLLS_WINNER_SUMMARY_PRINT"] = "Print Winner Summary"
 L["ROLLS_WINNER_SUMMARY_NONE"] = "Don't Print Winner Summary"
@@ -580,7 +600,7 @@ L["CHARACTER_RULES_OTHER_GEAR_NOTE"] =
 L["CHARACTER_RULES_EVERYTHING_ELSE"] = "Everything Else"
 L["CHARACTER_RULES_UNWANTED_ACTION"] = "Gear That Doesn't Match"
 L["CHARACTER_RULES_UNWANTED_ACTION_DESCRIPTION"] =
-	"What GogoLoot does with armor and weapons none of the boxes above match: Greed them, leave them to you (Manual), or Pass."
+	"What GogoLoot does with armor and weapons none of the boxes above match. It can Greed them, leave them to you (Manual), or Pass."
 L["CHARACTER_RULES_RESET"] = "Reset to Class Defaults"
 L["CHARACTER_RULES_RESET_DESCRIPTION"] = "Puts this character's boxes and Everything Else back to its class's defaults."
 -- Argument: the game's own name for the character's class.
@@ -593,7 +613,7 @@ L["CHARACTER_RULES_LOW_LEVEL_OFF"] = "Off"
 L["CHARACTER_RULES_LOW_LEVEL_BELOW"] = "Your Level - %d"
 -- Printed once per account, at the first login where Automated Rolls is on by default.
 L["MESSAGE_AUTOMATED_ROLLS_ON"] =
-	"Automated Rolls is now on: gear each character wants is left for you to roll, and the rest is greeded. Change it under Options > AddOns > GogoLoot > Automated Rolls."
+	"Automated Rolls is now on. Gear each character wants is left for you to roll, and the rest is greeded. Change it under Options > AddOns > GogoLoot > Automated Rolls."
 
 --------------------------------------------------------------------------------
 -- Options: Automated Roll Preview Tooltips
@@ -651,12 +671,12 @@ L["ANNOUNCEMENTS_ENABLE_DESCRIPTION"] =
 	"Turns every announcement on or off. While it's off, GogoLoot sends nothing to your group or trade partners, not even items you hand out yourself."
 
 -- Trade Announcements
-L["TRADE_DESCRIPTION"] = "Posts a summary of each completed trade: items, enchants, and gold."
+L["TRADE_DESCRIPTION"] = "Posts a summary of each completed trade, with its items, enchants, and gold."
 L["TRADE_ENABLE"] = "Enable Trade Announcements"
 L["TRADE_ENABLE_DESCRIPTION"] =
 	"Posts a summary when a trade completes. The Announce box on the trade window is this same switch."
 L["TRADE_CONDITION_DESCRIPTION"] =
-	"Chooses when trade summaries are posted: always, when in a party or raid, or when in a raid."
+	"Chooses when trade summaries are posted, whether always, when in a party or raid, or when in a raid."
 L["TRADE_CONDITION_ALWAYS"] = "Always"
 L["TRADE_CONDITION_PARTY_OR_RAID"] = "When in Party or Raid"
 L["TRADE_CONDITION_RAID_ONLY"] = "When in Raid"
@@ -877,7 +897,7 @@ L["LOCKBOXES_SECTION_DESCRIPTION_NO_TOOLTIPS"] = "A lockbox won't open until a %
 L["LOCKBOXES_TOOLTIPS_ENABLE"] = "Enable Lockbox Tooltips"
 -- Argument: the game's own name for the Lockpicking skill.
 L["LOCKBOXES_TOOLTIPS_SKILL_DESCRIPTION"] =
-	"Adds the %s skill each lockbox needs to its tooltip, wherever you see it: your bags, the loot window, the trade window, and links in chat."
+	"Adds the %s skill each lockbox needs to its tooltip, wherever you see it. That includes your bags, the loot window, the trade window, and links in chat."
 L["LOCKBOXES_TOOLTIPS_SCOPE_DESCRIPTION"] =
 	"Sets whether lockbox tooltips appear only for Rogues or for every character."
 L["LOCKBOXES_NOTIFICATIONS_ENABLE"] = "Enable Lockbox Notifications"
@@ -909,7 +929,7 @@ L["OPENABLE_ITEMS_DESCRIPTION"] =
 	"Every container GogoLoot knows, and what Automated Opening does with it. Ignore keeps a container sealed. Your changes apply to all of your characters."
 -- The Openables List's Restore Defaults: its tooltip and its confirmation.
 L["OPENABLE_ITEMS_RESTORE_DESCRIPTION"] =
-	"Puts the list back to its defaults: every item returns to its default setting, removed items come back, and added items leave."
+	"Puts the list back to its defaults. Every item returns to its default setting, removed items come back, and added items leave."
 L["OPENABLE_ITEMS_RESTORE_CONFIRM"] =
 	"Put the list back to its defaults? Every setting you changed, and every item you added or removed, will be undone."
 L["OPENABLE_ITEMS_ADD_DESCRIPTION"] =
@@ -917,7 +937,7 @@ L["OPENABLE_ITEMS_ADD_DESCRIPTION"] =
 L["OPENABLE_ITEMS_ADD_FROM_BAGS_DESCRIPTION"] =
 	"Adds an item you carry to the list, set to Open. Gear and bags aren't offered, since using one equips it."
 L["OPENABLE_ITEMS_REMOVE_DESCRIPTION"] =
-	"Removes this item from the list. GogoLoot then treats it as an ordinary item: never opened, and looted like any other."
+	"Removes this item from the list. GogoLoot then treats it as an ordinary item, never opened and looted like any other."
 L["OPENABLE_ITEMS_REMOVE_CONFIRM"] = "Remove this item from the list? Add it again to bring it back."
 L["OPENABLE_ITEMS_ACTION_DESCRIPTION"] = "Sets what Automated Opening does with this container."
 
@@ -982,7 +1002,7 @@ L["ROLL_CALL_NOBODY_LEFT"] = "No roll on %s still counts. It goes back on my lis
 -- Arguments: the player, their roll, then the item.
 L["ROLL_CALL_DISQUALIFIED_NO_REASON"] = "I disqualified %s's roll of %d on %s"
 -- The same with a reason. Arguments: the player, their roll, the item, then one of the ROLL_DISQUALIFY_REASON_ lines.
-L["ROLL_CALL_DISQUALIFIED_BECAUSE"] = "I disqualified %s's roll of %d on %s: %s"
+L["ROLL_CALL_DISQUALIFIED_BECAUSE"] = "I disqualified %s's roll of %d on %s (%s)"
 -- Arguments: the player, their roll, then the item.
 L["ROLL_CALL_RESTORED"] = "I restored %s's roll of %d on %s"
 -- Arguments: the item, then the seconds.
@@ -1004,7 +1024,7 @@ L["DROPS_POST_LINE"] = "%s: %s"
 --------------------------------------------------------------------------------
 
 -- Outside a group there's nobody to send to. Argument: the line a group would have seen.
-L["ROLL_CALL_SOLO_PREVIEW"] = "You're not in a group, so this went to nobody: %s"
+L["ROLL_CALL_SOLO_PREVIEW"] = "You're not in a group, so this line went to nobody. %s"
 -- Arguments: the winner, then the item.
 L["ROLL_CALL_WON_PRINT"] = "%s won %s. Open a trade with them and GogoLoot puts it in the window."
 
@@ -1026,7 +1046,7 @@ L["ROLL_TAG_WINNER"] = "Winner"
 L["ROLL_TAG_HIGHEST"] = "Highest so far"
 L["ROLL_TAG_TIED"] = "Tied"
 
--- The reasons offered when the loot master disqualifies a roll, also sent after ROLL_CALL_DISQUALIFIED_BECAUSE's colon.
+-- The reasons offered when the loot master disqualifies a roll, also sent in ROLL_CALL_DISQUALIFIED_BECAUSE's parentheses.
 L["ROLL_DISQUALIFY_REASON_NOT_ELIGIBLE"] = "Not eligible for this item"
 L["ROLL_DISQUALIFY_REASON_ALREADY_WON"] = "Already won an item tonight"
 L["ROLL_DISQUALIFY_REASON_FOR_SOMEONE_ELSE"] = "Rolled for someone else"
@@ -1144,7 +1164,7 @@ L["LOOT_MASTER_NOT_A_CANDIDATE"] = "%s can't be given %s from this corpse."
 L["LOOT_MASTER_ADDED"] = "%s joined the Roll List."
 L["LOOT_MASTER_NOT_TRADABLE"] = "%s can't be traded, so it can't go on the Roll List."
 -- Argument: how many joined.
-L["LOOT_MASTER_FLOOR_ADDED"] = "Floor Loot items joined the Roll List: %d."
+L["LOOT_MASTER_FLOOR_ADDED"] = "Added %d from Floor Loot to the Roll List."
 L["LOOT_MASTER_OFF"] = "The Loot Master is off. Turn it on under Options > AddOns > GogoLoot > Loot Master."
 
 -- A bag item's tooltip, under the game's own trade line, while it is on the Roll List.
@@ -1154,7 +1174,7 @@ L["LOOT_MASTER_TOOLTIP_WON_BY"] = "Won by %s with %d."
 
 -- Floor Loot. The add box, filter and Add from Bags use the item lists' own words (ITEM_LIST_*).
 L["LOOT_MASTER_FLOOR_DESCRIPTION"] =
-	"Loot with no trade clock that you want to roll off: mats, recipes, Bind on Equip gear. It starts empty, so only what you add gets rolled. One roll per stack."
+	"Loot with no trade clock that you want to roll off, such as mats, recipes, and Bind on Equip gear. It starts empty, so only what you add gets rolled. One roll per stack."
 L["LOOT_MASTER_FLOOR_EMPTY"] = "Nothing here yet. Pick from Add from Bags, or drop an item on the box above."
 -- Argument: how many the bags hold.
 L["LOOT_MASTER_FLOOR_IN_BAGS"] = "%d in bags"
@@ -1179,7 +1199,7 @@ L["LOOT_MASTER_AWARDED_CLEAR"] = "Clear"
 
 -- Soft Reserves, a placeholder for now.
 L["LOOT_MASTER_SOFT_RESERVES_DESCRIPTION"] =
-	"Paste a soft-reserve string here to see who reserved what. Coming soon: this tab is a placeholder for now."
+	"Paste a soft-reserve string here to see who reserved what. Coming soon. This tab is a placeholder for now."
 L["LOOT_MASTER_SOFT_RESERVES_PLACEHOLDER"] = "Soft-reserve import isn't ready yet."
 L["LOOT_MASTER_SOFT_RESERVES_IMPORT"] = "Import"
 
@@ -1198,7 +1218,7 @@ L["LOOT_TRACKER_SPOTTED"] = "Spotted in chat from %s"
 L["LOOT_TRACKER_SECONDS_LEFT"] = "%ds left"
 -- A roll called without GogoLoot. Argument: who called it.
 L["LOOT_TRACKER_UNSYNCED_NOTE"] =
-	"%s isn't running GogoLoot, so these are the rolls seen in chat, checked by the usual rules: 1-100, first roll only. The caller has the final say."
+	"%s isn't running GogoLoot, so these are the rolls seen in chat, checked by the usual rules (1-100, first roll only). The caller has the final say."
 L["LOOT_TRACKER_ON_HOLD"] = "On hold. Wait for the call to roll again."
 L["LOOT_TRACKER_TIE_BREAK_ROLLS"] = "Tie-break Rolls"
 -- A finished roll's heading. Arguments: the winner, then the winning roll.
@@ -1308,7 +1328,7 @@ L["LOOT_MASTER_FLOOR_PANEL_DESCRIPTION"] =
 	"Floor Loot starts empty and holds only what you add. Add from Bags lists what you picked up in this instance first."
 L["LOOT_MASTER_FLOOR_DROP_WHEN_GONE"] = "Take Items off Once They Leave My Bags"
 L["LOOT_MASTER_FLOOR_DROP_WHEN_GONE_DESCRIPTION"] =
-	"Drops an item from Floor Loot once you have none of it left: traded, sold, or used."
+	"Drops an item from Floor Loot once you have none of it left, whether traded, sold, or used."
 L["LOOT_MASTER_FLOOR_CLEAR_ON_LEAVE"] = "Empty Floor Loot When I Leave the Raid"
 L["LOOT_MASTER_FLOOR_CLEAR_ON_LEAVE_DESCRIPTION"] = "Starts every raid with an empty Floor Loot list."
 

@@ -9,8 +9,11 @@ local _, ns = ...
 --------------------------------------------------------------------------------
 
 --[[
-    Only general-purpose bags count: specialty bags can't hold what a container
-    opens into. Speedy Loot keeps its own model, which counts them.
+    Only general-purpose bags (bagFamily 0 or nil) count: specialty bags (soul
+    bags, quivers, ammo pouches, profession bags) can't hold what a container
+    opens into, so their free slots are useless to Automated Opening, which
+    pauses on this count (Diagnostics reports it too). Speedy Loot keeps its own
+    bag-space model, which does count specialty bags for the loot they take.
 ]]
 ---@return number
 function ns.CountFreeBagSlots()
@@ -53,9 +56,14 @@ end
 --------------------------------------------------------------------------------
 
 --[[
-    The only inventory-full test: Automated Opening and the Diagnostics event
-    log both classify through it, so they can't disagree. Never add a
-    message-text match beside it.
+    Every client GogoLoot ships for carries the inventory-full message id as the
+    LE_GAME_ERR_INV_FULL global, which the API Endpoints report proves on each.
+    That global is a number, so comparing anything else against it is already
+    false. This is the only inventory-full test in the add-on: Automated
+    Opening's handler and Diagnostics' event-log filter both classify
+    UI_ERROR_MESSAGE through it, so a firing can never pause opening while the
+    log files it away as noise. Never add a message-text match beside it; the
+    two would disagree exactly when a bug report needs the log line.
 ]]
 ---@param errorIdentifier any
 ---@return boolean
@@ -84,8 +92,10 @@ function ns.PlayBagFullSound()
 end
 
 --[[
-    Automated Opening and Speedy Loot can both hear the same refusal, so one
-    warning per ns.BAG_FULL_COOLDOWN, whoever raises it.
+    One inventory-full warning per ns.BAG_FULL_COOLDOWN, whoever raises it.
+    Automated Opening and Speedy Loot can both hear the same refusal (a
+    container opened into a loot window Speedy Loot then empties), and the
+    player only needs telling once. True claims the warning and stamps it.
 ]]
 local lastBagFullWarningAt = nil
 

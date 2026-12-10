@@ -37,7 +37,8 @@ ns.ITEM_SUBCLASS_MOUNT = (Enum and Enum.ItemMiscellaneousSubclass and Enum.ItemM
 --[[
     Class 1 "Container" is a bag, not a lockbox: openables are matched by id
     (ns.OPENABLE_ITEMS), never by class. Quivers and ammo pouches are their
-    own class, not bags.
+    own class rather than bags, so each gets a Filters row of its own on the
+    Loot Toasts panel.
 ]]
 ns.ITEM_CLASS_BAG = (Enum and Enum.ItemClass and Enum.ItemClass.Container) or LE_ITEM_CLASS_CONTAINER or 1
 ns.ITEM_CLASS_QUIVER = (Enum and Enum.ItemClass and Enum.ItemClass.Quiver) or LE_ITEM_CLASS_QUIVER or 11
@@ -76,12 +77,13 @@ ns.PALETTE = {
 	VALUE = "FFFF99", -- Light Yellow: What a Setting Is Set To, in a Menu
 }
 
--- Class colors through Wrath, so every flavor draws a class in the same color.
+-- Class colors through Mists, so every flavor draws a class in the same color.
 ns.CLASS_COLORS = {
 	DEATHKNIGHT = "C41E3A",
 	DRUID = "FF7C0A",
 	HUNTER = "AAD372",
 	MAGE = "3FC7EB",
+	MONK = "00FF98",
 	PALADIN = "F48CBA",
 	PRIEST = "FFFFFF",
 	ROGUE = "FFF468",
@@ -158,7 +160,9 @@ ns.ROLL_ICONS = {
 
 --[[
     Character Rules: gear of a ticked type carrying a ticked stat is left to
-    the player; other armor and weapons roll as the Everything Else row says.
+    the player; other armor and weapons roll as the Everything Else row says
+    (Bind on Pickup only while the group context's Include Bind on Pickup,
+    rollBindOnPickupParty or rollBindOnPickupRaid, is on).
     Every character starts on its class's list and saves only the boxes the
     player changes (maintainer, 2026-11-07).
 ]]
@@ -323,7 +327,11 @@ ns.CHARACTER_RULE_SKIPPED_SLOTS = {
 -- The Everything Else row, for gear the character doesn't want; a field is saved only once changed from these.
 ns.CHARACTER_RULE_UNWANTED_DEFAULTS = {
 	action = ns.GREED,
-	-- Greeds gear this many levels below the character whatever it matches; 0 is off (maintainer, 2026-11-07).
+	--[[
+        Gear whose required level is at least this many levels below the
+        character's Greeds whatever it matches, so outgrown gear never waits
+        on a leveling player; 0 is off (maintainer, 2026-11-07).
+    ]]
 	lowLevelGear = 5,
 }
 
@@ -342,7 +350,7 @@ ns.CHARACTER_RULE_UNWANTED_LABELS = {
 
 ns.CHARACTER_RULE_UNWANTED_ORDER = { ns.GREED, ns.MANUAL, ns.PASS }
 
--- The highest quality a group context's automated roll reaches, as the Up to Quality rows and the mini-map tooltip name it.
+-- The highest quality a group context's automated roll reaches, as the Up to Quality rows and the mini-map menu name it.
 ns.ROLL_THRESHOLD_LABELS = {
 	[0] = ns.L["THRESHOLD_ONLY"]:format(ITEM_QUALITY0_DESC),
 	[1] = ns.L["THRESHOLD_AND_LOWER"]:format(ITEM_QUALITY1_DESC),
@@ -493,8 +501,8 @@ ns.OPENING_REMOVED = "REMOVED"
     IGNORE_RAID, a raid boss drop; IGNORE_UNIQUE, may hold a unique item;
     and OPENING_IGNORE, may hold Bind on Pickup loot. The Ignores go only to
     a container that can itself be traded, but for Gnarlpine Necklace (8049),
-    set to Ignore by hand in every folder. A reason shows as the row's tag
-    whatever the player sets.
+    a quest item set to Ignore by hand in every folder. A reason shows as the
+    row's tag whatever the player sets, and a looted container's notice gives it.
 ]]
 ns.OPENING_UNLOCKED = "UNLOCKED"
 ns.OPENING_IGNORE_RAID = "IGNORE_RAID"
@@ -542,7 +550,8 @@ ns.LOOT_TOAST_ENTRY_INTERVAL = 0.15
 ns.LOOT_TOAST_DURATIONS = { 1, 2, 3, 5, 8, 13, 21 }
 
 --[[
-    Most rows on screen at once. Unlimited is stored as 0, a sentinel the cap
+    Most rows on screen at once, in the same widening steps so the two
+    dropdowns read as a pair. Unlimited is stored as 0, a sentinel the cap
     code must special-case: a literal cap of zero would retire every row.
 ]]
 ns.LOOT_TOAST_COUNTS = { 1, 2, 3, 5, 8, 13, 21 }
@@ -582,8 +591,9 @@ ns.QUESTION_MARK_ICON = "Interface\\Icons\\INV_Misc_QuestionMark"
 
 --[[
     The Roll Macro: left-click 1-100, right-click 1-99 (off-spec),
-    middle-click 1 to the group's size (raid roll). Coins, since no dice icon
-    exists on every client; a file ID, since GetMacroInfo answers with one.
+    middle-click 1 to the group's size (raid roll). The name is the same in
+    every locale. Coins, since no dice icon exists on every client; a file ID,
+    since GetMacroInfo answers with one.
 ]]
 ns.ROLL_MACRO_NAME = "- Roll"
 ns.ROLL_MACRO_ICON = 133784 -- Interface\Icons\INV_Misc_Coin_01

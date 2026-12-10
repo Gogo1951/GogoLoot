@@ -23,6 +23,27 @@ L["ADDON_TITLE"] = "GogoLoot"
 L["ADDON_SHORT_NAME"] = "GogoLoot"
 
 --------------------------------------------------------------------------------
+-- Open Sesame Handover
+--------------------------------------------------------------------------------
+
+--[[
+    Handover-Kit's popups. {old} is Open Sesame, {new} is GogoLoot and
+    {keys} is Ctrl+C or Cmd+C; keep each {word} as written, in any order.
+]]
+
+L["HANDOVER_TAKEN_OVER"] =
+	"{old} 애드온은 이제 {new}에 포함되었습니다. 모든 설정을 옮겨 왔으며, {old} 애드온은 비활성화되었습니다."
+L["HANDOVER_DISABLED_AGAIN"] =
+	"{old} 애드온은 이제 {new}에 포함되어 있으므로 다시 비활성화되었습니다."
+L["HANDOVER_RELOAD"] = "지금 다시 불러와서 마무리할까요?"
+L["HANDOVER_RELOAD_NOW"] = "지금 다시 불러오기"
+L["HANDOVER_LATER"] = "나중에"
+L["HANDOVER_INSTALL"] =
+	"{old} 애드온은 이제 {new}에 포함되었습니다. 계속 업데이트를 받으려면 {new} 애드온을 설치하세요."
+L["HANDOVER_COPY_HINT"] = "{keys} 키를 눌러 링크를 복사하세요."
+L["HANDOVER_OKAY"] = "확인"
+
+--------------------------------------------------------------------------------
 -- Chat Messages
 --------------------------------------------------------------------------------
 
@@ -40,23 +61,23 @@ L["MESSAGE_OPENING_FISHING_POLE"] =
 	"낚싯대를 장착한 동안 자동 열기를 일시 중지합니다. 낚시 중에도 열려면 설정 > 애드온 > GogoLoot > 자동 열기에서 낚싯대 장착 시를 켜세요."
 
 -- Argument: the item's link.
-L["MESSAGE_ITEM_WILL_AUTO_OPEN"] = "%s: 잠금이 풀리면 자동으로 열립니다."
-L["MESSAGE_ITEM_IGNORED"] = "%s: 무시로 설정되어 있어 자동 열기가 건드리지 않습니다."
+L["MESSAGE_ITEM_WILL_AUTO_OPEN"] = "%s은(는) 잠금이 풀리면 자동으로 열립니다."
+L["MESSAGE_ITEM_IGNORED"] = "%s은(는) 무시로 설정되어 있어 자동 열기가 건드리지 않습니다."
 L["MESSAGE_ITEM_IGNORED_RAID"] =
-	"%s: 공격대 또는 필드 우두머리에게서 얻은 아이템이므로, 거래하거나 판매할 수 있도록 자동 열기가 열지 않고 남겨 둡니다."
+	"%s은(는) 공격대 또는 필드 우두머리에게서 얻은 아이템이므로, 거래하거나 판매할 수 있도록 자동 열기가 열지 않고 남겨 둡니다."
 L["MESSAGE_ITEM_IGNORED_UNIQUE"] =
-	"%s: 고유 아이템이 들어 있을 수 있어, 직접 열 수 있도록 자동 열기가 열지 않고 남겨 둡니다."
+	"%s에는 고유 아이템이 들어 있을 수 있어, 직접 열 수 있도록 자동 열기가 열지 않고 남겨 둡니다."
 -- A pickup the server refused after Speedy Loot had already closed the loot. %s is the client's own reason, such as "Inventory is full.", and leads, since it brings its own closing punctuation.
 L["MESSAGE_LOOT_LEFT_ON_CORPSE"] = "%s 일부 전리품이 시체에 남았습니다."
 
 -- The Openables List's Add Item refusing gear or a bag. Argument: the item's link, or its ID while uncached.
 L["MESSAGE_ITEM_NOT_OPENABLE"] =
-	"%s: 열지 않고 착용하는 아이템이므로 열기 목록에 추가할 수 없습니다."
+	"%s은(는) 열지 않고 착용하는 아이템이므로 열기 목록에 추가할 수 없습니다."
 
 -- Automated Rolls' Print Item in Chat. Arguments: the game's word for the roll (Need or Greed), then the item's link.
-L["MESSAGE_ROLL_PRINT"] = "%s 주사위를 굴렸습니다: %s."
+L["MESSAGE_ROLL_PRINT"] = "%s을(를) 선택해 %s에 주사위를 굴렸습니다."
 -- The same after a Pass. Argument: the item's link.
-L["MESSAGE_ROLL_PASS_PRINT"] = "주사위 굴리기를 포기했습니다: %s."
+L["MESSAGE_ROLL_PASS_PRINT"] = "%s에 대한 주사위를 포기했습니다."
 -- Automated Rolls' Safety Warning, on entering a dungeon or raid. Arguments: the game's word for the roll (Need or Pass), then the highest quality it rolls on, in that quality's color.
 L["MESSAGE_ROLL_SAFETY_WARNING"] =
 	"주의! 이곳에서는 자동 주사위가 %s을(를) 선택합니다(최대 %s 등급 아이템)."
@@ -66,10 +87,10 @@ L["MESSAGE_ROLL_SAFETY_WARNING"] =
     NO_ROLL forms are for a win whose roll wasn't seen; the YOU forms for the
     player's own win, without the winner.
 ]]
-L["MESSAGE_ROLL_WON_PRINT"] = "%s님이 아이템을 차지했습니다: %s, %s."
-L["MESSAGE_ROLL_WON_NO_ROLL_PRINT"] = "%s님이 아이템을 차지했습니다: %s."
-L["MESSAGE_ROLL_YOU_WON_PRINT"] = "아이템을 차지했습니다: %s, %s."
-L["MESSAGE_ROLL_YOU_WON_NO_ROLL_PRINT"] = "아이템을 차지했습니다: %s."
+L["MESSAGE_ROLL_WON_PRINT"] = "%s님이 %s을(를) 차지했습니다(%s)."
+L["MESSAGE_ROLL_WON_NO_ROLL_PRINT"] = "%s님이 %s을(를) 차지했습니다."
+L["MESSAGE_ROLL_YOU_WON_PRINT"] = "%s을(를) 차지했습니다(%s)."
+L["MESSAGE_ROLL_YOU_WON_NO_ROLL_PRINT"] = "%s을(를) 차지했습니다."
 
 --[[
     A trade summary printed to the player alone (the trade Channel's Me Only):
@@ -77,16 +98,16 @@ L["MESSAGE_ROLL_YOU_WON_NO_ROLL_PRINT"] = "아이템을 차지했습니다: %s."
     punctuation. Arguments as theirs: items, then the partner, then what came
     back.
 ]]
-L["MESSAGE_GAVE_PRINT"] = "%s 전달: %s."
-L["MESSAGE_TRADE_GAVE_RECEIVED_PRINT"] = "%s 전달: %s, 받음: %s."
-L["MESSAGE_TRADE_RECEIVED_PRINT"] = "%s 받음: %s에게서."
+L["MESSAGE_GAVE_PRINT"] = "%s을(를) %s님에게 전달했습니다."
+L["MESSAGE_TRADE_GAVE_RECEIVED_PRINT"] = "%s을(를) %s님에게 전달하고 %s을(를) 받았습니다."
+L["MESSAGE_TRADE_RECEIVED_PRINT"] = "%s을(를) %s님에게서 받았습니다."
 
 --------------------------------------------------------------------------------
 -- Chat Announcement Templates
 --------------------------------------------------------------------------------
 
 -- Shared by master loot hand-outs and trade summaries. Arguments: items, then recipient.
-L["MESSAGE_GAVE"] = "%s 전달: %s"
+L["MESSAGE_GAVE"] = "%s을(를) %s님에게 전달했습니다"
 L["MESSAGE_DESTINATION_SET"] = "%s님이 파티의 %s 아이템을 보관합니다"
 L["MESSAGE_DESTINATION_SET_ALL"] = "%s님이 파티의 모든 전리품을 보관합니다"
 -- Arguments: the player who left, the master looter, then the qualities they held, joined by commas.
@@ -96,18 +117,18 @@ L["MESSAGE_DESTINATION_LEFT"] =
 L["MESSAGE_DESTINATION_LEFT_ALL"] =
 	"%s님이 파티를 떠났습니다. 이제 %s님이 파티의 모든 전리품을 보관합니다"
 
-L["MESSAGE_TRADE_GAVE_RECEIVED"] = "%s 전달: %s, 받음: %s"
-L["MESSAGE_TRADE_RECEIVED"] = "%s 받음: %s에게서"
+L["MESSAGE_TRADE_GAVE_RECEIVED"] = "%s을(를) %s님에게 전달하고 %s을(를) 받았습니다"
+L["MESSAGE_TRADE_RECEIVED"] = "%s을(를) %s님에게서 받았습니다"
 
 --------------------------------------------------------------------------------
 -- Master Loot Distribution Errors
 --------------------------------------------------------------------------------
 
-L["ERROR_BAG_FULL"] = "%s님의 가방이 가득 찼습니다: %s"
-L["ERROR_MAX_COUNT"] = "%s님은 이미 너무 많이 가지고 있습니다: %s"
-L["ERROR_OUT_OF_RANGE"] = "%s님이 너무 멀리 있습니다: %s"
-L["ERROR_NOT_IN_GROUP"] = "%s님이 더 이상 파티나 공격대에 없습니다: %s"
-L["ERROR_DISTRIBUTION_FAILED"] = "%s님에게 전리품을 주지 못했습니다: %s"
+L["ERROR_BAG_FULL"] = "%s님의 가방이 가득 차서 %s 아이템을 받지 못했습니다"
+L["ERROR_MAX_COUNT"] = "%s님은 %s 아이템을 더 가질 수 없습니다"
+L["ERROR_OUT_OF_RANGE"] = "%s님이 너무 멀리 있어 %s 아이템을 받지 못했습니다"
+L["ERROR_NOT_IN_GROUP"] = "%s님이 더 이상 파티나 공격대에 없어 %s 아이템을 받지 못했습니다"
+L["ERROR_DISTRIBUTION_FAILED"] = "%s님에게 %s 아이템을 줄 수 없었습니다"
 
 --------------------------------------------------------------------------------
 -- Options Tab Names
@@ -184,11 +205,13 @@ L["MENU_ROLLS_AUTOMATION"] = "주사위"
 L["MENU_ROLL_MESSAGES_SUMMARY"] = "요약"
 -- Summary's tooltip. Arguments: the game's own words for Need, Greed and Pass. The winner summary's sample line follows it.
 L["MENU_ROLL_MESSAGES_SUMMARY_DESCRIPTION"] =
-	"각 주사위에 대한 게임의 채팅 줄을 숨깁니다: 누가 %s, %s, %s 중 무엇을 골랐는지와 굴린 모든 숫자. 대신 아이템마다 승자와 주사위 결과를 한 줄로 보여 줍니다. 예:"
+	"각 주사위에서 누가 %s, %s, %s 중 무엇을 선택했는지 알려 주는 게임의 대화창 메시지와 굴린 모든 숫자를 숨깁니다. 대신 아이템마다 승자와 그 주사위를 담은 한 줄을 다음과 같이 표시합니다."
 L["MENU_ROLL_MESSAGES_STANDARD"] = "기본"
 -- Arguments: the game's own words for Need, Greed and Pass.
 L["MENU_ROLL_MESSAGES_STANDARD_DESCRIPTION"] =
-	"각 주사위에 대한 게임 자체의 채팅 줄을 보여 줍니다: 누가 %s, %s, %s 중 무엇을 골랐는지, 굴린 모든 숫자, 그리고 승자."
+	"각 주사위에서 누가 %s, %s, %s 중 무엇을 선택했는지, 굴린 모든 숫자, 누가 이겼는지 알려 주는 게임 자체의 대화창 메시지를 보여 줍니다."
+-- The row's word while the game's roll lines are hidden and no winner summary prints, a mix only the Automated Rolls page makes.
+L["MENU_ROLL_MESSAGES_HIDDEN"] = "숨김"
 
 -- Recent Rolls, after Roll Messages in Automated Rolls, and the heading of what it opens: the rolls since you entered this instance.
 L["MENU_RECENT_ROLLS"] = "최근 주사위"
@@ -388,11 +411,11 @@ L["RAID_ROLL_WINNER_ENABLE_DESCRIPTION"] =
 L["RAID_ROLL_OUTPUT_DESCRIPTION"] =
 	"나만 보기는 승자를 내 대화창에만 표시합니다. 파티 대화는 파티나 공격대에 알립니다."
 -- Printed when someone raid rolls. Arguments: the roller, the roll, the group's size, the player it lands on.
-L["MESSAGE_RAID_ROLL_PRINT"] = "%s 님이 공격대 주사위에서 %d/%d을 굴렸고, %s 님에게 해당합니다."
+L["MESSAGE_RAID_ROLL_PRINT"] = "%s님이 공격대 주사위에서 %d/%d을 굴렸고, %s님에게 해당합니다."
 -- The same, posted to group chat with plain names.
-L["MESSAGE_RAID_ROLL"] = "%s 님이 공격대 주사위에서 %d/%d을 굴렸고, %s 님에게 해당합니다"
+L["MESSAGE_RAID_ROLL"] = "%s님이 공격대 주사위에서 %d/%d을 굴렸고, %s님에게 해당합니다"
 L["ROLL_MACRO_SWITCH_DESCRIPTION"] =
-	"%s 매크로를 일반 매크로에 유지합니다: 왼쪽 클릭은 1-100, 오른쪽 클릭은 1-99, 가운데 클릭은 공격대 주사위를 굴립니다. 끄면 매크로를 삭제합니다."
+	"%s 매크로를 일반 매크로에 유지합니다. 왼쪽 클릭은 1-100, 오른쪽 클릭은 1-99, 가운데 클릭은 공격대 주사위를 굴립니다. 끄면 매크로를 삭제합니다."
 --[[
     Printed to chat when Enable Roll Macro is switched on or off, or the macro
     can't be made. In ROLL_MACRO_ADDED the second %s is /m, the game's command
@@ -402,7 +425,7 @@ L["ROLL_MACRO_ADDED"] =
 	"%s 매크로가 일반 매크로에 있습니다. %s 입력 후 행동 단축바로 끌어다 놓으세요."
 L["ROLL_MACRO_REMOVED"] = "%s 매크로를 삭제했습니다."
 L["ROLL_MACRO_FULL_LOADING"] =
-	"%s 매크로를 추가하지 못했습니다: 일반 매크로가 가득 찼습니다. 하나를 삭제하면 다음 로딩 화면이 지난 뒤 추가됩니다."
+	"%s 매크로를 추가하지 못했습니다. 일반 매크로가 가득 찼습니다. 하나를 삭제하면 다음 로딩 화면이 지난 뒤 추가됩니다."
 
 --------------------------------------------------------------------------------
 -- Options: Feedback & Support Panel
@@ -527,9 +550,9 @@ L["ROLLS_IN_PARTY"] = "파티에서"
 L["ROLLS_IN_RAID"] = "공격대에서"
 -- The caption of the quality row under In Party and under In Raid, shown while that roll isn't Manual.
 L["ROLLS_UP_TO_QUALITY"] = "최대 품질"
-L["ROLLS_THRESHOLD_CHOOSE"] = "%s: GogoLoot가 주사위를 굴리는 가장 높은 품질입니다."
+L["ROLLS_THRESHOLD_CHOOSE"] = "GogoLoot가 주사위를 굴리는 가장 높은 품질입니다(%s)."
 L["ROLLS_ACTION_CHOOSE"] =
-	"%s: GogoLoot가 선택할 주사위입니다. 수동은 직접 선택하도록 남겨 둡니다."
+	"GogoLoot가 선택할 주사위입니다(%s). 수동은 직접 선택하도록 남겨 둡니다."
 -- A sub-row under In Party's and In Raid's Up to Quality, one setting each, and a row in the mini-map menu's Party and Raid flyouts.
 L["ROLLS_INCLUDE_BIND_ON_PICKUP"] = "획득 시 귀속 포함"
 L["ROLLS_INCLUDE_BIND_ON_PICKUP_DESCRIPTION"] =
@@ -543,7 +566,7 @@ L["ROLLS_PRINT_ITEM_DESCRIPTION"] =
 L["ROLLS_HIDE_MESSAGES"] = "주사위 메시지 숨기기"
 -- Arguments: the game's own words for Need, Greed and Pass.
 L["ROLLS_HIDE_MESSAGES_TOOLTIP"] =
-	"주사위마다 나오는 게임의 대화창 메시지를 숨깁니다. 누가 %s, %s, %s 중 무엇을 선택했는지와 굴린 모든 숫자가 해당됩니다. 각 승자가 무엇을 받았는지는 대화창에 그대로 남습니다."
+	"각 주사위에서 누가 %s, %s, %s 중 무엇을 선택했는지 알려 주는 게임의 대화창 메시지와 굴린 모든 숫자를 숨깁니다. 각 승자가 무엇을 받았는지는 대화창에 그대로 남습니다."
 -- The dropdown beside Hide Roll Messages.
 L["ROLLS_WINNER_SUMMARY_PRINT"] = "승자 요약 표시"
 L["ROLLS_WINNER_SUMMARY_NONE"] = "승자 요약 표시 안 함"
@@ -604,7 +627,7 @@ L["CHARACTER_RULES_OTHER_GEAR_NOTE"] =
 L["CHARACTER_RULES_EVERYTHING_ELSE"] = "그 밖의 장비"
 L["CHARACTER_RULES_UNWANTED_ACTION"] = "조건에 맞지 않는 장비"
 L["CHARACTER_RULES_UNWANTED_ACTION_DESCRIPTION"] =
-	"위 상자 중 어느 것에도 맞지 않는 방어구와 무기를 GogoLoot가 처리하는 방법입니다. 차비, 직접 선택(수동), 포기 중에서 고릅니다."
+	"위 상자 중 어느 것에도 맞지 않는 방어구와 무기를 GogoLoot가 처리하는 방법입니다. 차비를 선택하거나, 직접 굴리도록 남겨 두거나(수동), 포기할 수 있습니다."
 L["CHARACTER_RULES_RESET"] = "직업 기본값으로 초기화"
 L["CHARACTER_RULES_RESET_DESCRIPTION"] =
 	"이 캐릭터의 체크 상자와 그 밖의 장비 설정을 직업 기본값으로 되돌립니다."
@@ -681,7 +704,7 @@ L["TRADE_ENABLE"] = "거래 공지 사용"
 L["TRADE_ENABLE_DESCRIPTION"] =
 	"거래가 완료되면 요약을 게시합니다. 거래 창의 공지 확인란과 같은 설정입니다."
 L["TRADE_CONDITION_DESCRIPTION"] =
-	"거래 요약을 게시할 때를 선택합니다: 항상, 파티나 공격대에 있을 때, 공격대에 있을 때."
+	"거래 요약을 게시할 때를 항상, 파티나 공격대에 있을 때, 공격대에 있을 때 중에서 선택합니다."
 L["TRADE_CONDITION_ALWAYS"] = "항상"
 L["TRADE_CONDITION_PARTY_OR_RAID"] = "파티 또는 공격대일 때"
 L["TRADE_CONDITION_RAID_ONLY"] = "공격대일 때"
@@ -691,7 +714,7 @@ L["TRADE_WHEN"] = "조건"
 L["TRADE_CHANNEL"] = "채널"
 -- Argument: the game's own word for Whisper.
 L["TRADE_CHANNEL_TOOLTIP"] =
-	"%s: 각 요약을 거래 상대에게 보냅니다. 파티 대화: 파티나 공격대에 게시하며, 파티에 없을 때는 귓속말로 보냅니다. 나만 보기: 내 대화창에만 표시하고 아무에게도 보내지 않습니다."
+	"%s은(는) 각 요약을 거래 상대에게 보냅니다. 파티 대화는 파티나 공격대에 게시하며, 파티에 없을 때는 그래도 귓속말로 보냅니다. 나만 보기는 내 대화창에만 표시하고 아무에게도 보내지 않습니다."
 -- The trade window checkbox: its tooltip and its caption.
 L["TRADE_TOOLTIP_DESCRIPTION"] = "이 거래가 완료되면 대화창에 거래 요약을 게시합니다."
 L["TRADE_CHECKBOX_LABEL"] = "공지"
@@ -914,7 +937,7 @@ L["LOCKBOXES_SECTION_DESCRIPTION_NO_TOOLTIPS"] = "잠긴 상자는 %s에게 따 
 L["LOCKBOXES_TOOLTIPS_ENABLE"] = "잠긴 상자 툴팁 사용"
 -- Argument: the game's own name for the Lockpicking skill.
 L["LOCKBOXES_TOOLTIPS_SKILL_DESCRIPTION"] =
-	"각 잠긴 상자에 필요한 %s 숙련도를 툴팁에 추가합니다. 가방, 전리품 창, 거래 창, 대화창 링크 등 어디서 보든 표시됩니다."
+	"각 잠긴 상자에 필요한 %s 숙련도를 어디서 보든 툴팁에 추가합니다. 가방, 전리품 창, 거래 창, 대화창 링크가 모두 해당됩니다."
 L["LOCKBOXES_TOOLTIPS_SCOPE_DESCRIPTION"] =
 	"잠긴 상자 툴팁을 도적에게만 표시할지 모든 캐릭터에게 표시할지 정합니다."
 L["LOCKBOXES_NOTIFICATIONS_ENABLE"] = "잠긴 상자 알림 사용"
@@ -946,7 +969,7 @@ L["OPENABLE_ITEMS_DESCRIPTION"] =
 	"GogoLoot가 아는 모든 상자와 자동 열기가 각 상자를 어떻게 처리하는지 보여 줍니다. 무시로 설정한 상자는 열지 않습니다. 변경 사항은 모든 캐릭터에 적용됩니다."
 -- The Openables List's Restore Defaults: its tooltip and its confirmation.
 L["OPENABLE_ITEMS_RESTORE_DESCRIPTION"] =
-	"목록을 기본값으로 되돌립니다: 모든 아이템이 기본 설정으로 돌아가고, 제거한 아이템은 다시 나타나며, 추가한 아이템은 사라집니다."
+	"목록을 기본값으로 되돌립니다. 모든 아이템이 기본 설정으로 돌아가고, 제거한 아이템은 다시 나타나며, 추가한 아이템은 사라집니다."
 L["OPENABLE_ITEMS_RESTORE_CONFIRM"] =
 	"목록을 기본값으로 되돌리시겠습니까? 변경한 모든 설정과 추가하거나 제거한 모든 아이템이 원래대로 돌아갑니다."
 L["OPENABLE_ITEMS_ADD_DESCRIPTION"] =
@@ -996,11 +1019,11 @@ L["OPENING_REASON_UNIQUE"] =
     results go to group chat.
 ]]
 -- Arguments: the item, then the roll's length in seconds.
-L["ROLL_CALL_START"] = "%s: /roll로 주사위를 굴리세요, %d초"
+L["ROLL_CALL_START"] = "%s에 /roll로 주사위를 굴리세요, %d초"
 -- Arguments: the seconds left, then the item.
-L["ROLL_CALL_LAST_SECONDS"] = "%d초 남음: %s"
+L["ROLL_CALL_LAST_SECONDS"] = "%2$s 주사위 %1$d초 남음"
 -- +10 Seconds. Arguments: the seconds added, then the item.
-L["ROLL_CALL_EXTENDED"] = "%d초 연장: %s"
+L["ROLL_CALL_EXTENDED"] = "%2$s 주사위 %1$d초 연장"
 -- Arguments: the item, then the rolls that didn't count, each one of the four lines below, joined by commas.
 L["ROLL_CALL_NOT_COUNTED"] = "%s 집계 제외: %s"
 -- Arguments: the player, then their roll.
@@ -1010,24 +1033,25 @@ L["ROLL_CALL_NOT_COUNTED_REPEAT"] = "%s님 추가 주사위 (%d)"
 L["ROLL_CALL_NOT_COUNTED_RANGE"] = "%s님 %d (%d-%d)"
 L["ROLL_CALL_NOT_COUNTED_NOT_TIED"] = "%s님 %d (동점 재굴림 대상 아님)"
 -- Arguments: the tied players, the roll they tied at, the item, the tied players again, then the seconds.
-L["ROLL_CALL_TIE"] = "%s님 %d 동점: %s. %s님만 /roll 다시, %d초"
+L["ROLL_CALL_TIE"] = "%s님이 %d(으)로 동점입니다(%s). %s님만 다시 /roll, %d초"
 -- With Re-roll Ties off. Arguments: the tied players, the roll they tied at, then the item.
-L["ROLL_CALL_TIE_HELD"] = "%s님 %d 동점: %s. 동점 재굴림 예정"
+L["ROLL_CALL_TIE_HELD"] = "%s님이 %d(으)로 동점입니다(%s). 동점 재굴림 예정"
 -- Arguments: the winner, the item, then the winning roll.
-L["ROLL_CALL_WINS"] = "%s님 획득: %s (%d)"
+L["ROLL_CALL_WINS"] = "%s님이 %s을(를) 차지했습니다(%d)"
 -- After a disqualification or a restore changed who won. Arguments as above.
-L["ROLL_CALL_NOW_WINS"] = "변경, %s님 획득: %s (%d)"
+L["ROLL_CALL_NOW_WINS"] = "이제 %s님이 %s을(를) 차지했습니다(%d)"
 -- Argument: the item.
-L["ROLL_CALL_NOBODY"] = "%s: 아무도 굴리지 않음. 일단 내 목록에 남겨 둠"
-L["ROLL_CALL_NOBODY_LEFT"] = "%s: 유효한 주사위 없음. 다시 내 목록으로"
+L["ROLL_CALL_NOBODY"] = "아무도 %s에 주사위를 굴리지 않았습니다. 일단 내 목록에 남겨 둡니다"
+L["ROLL_CALL_NOBODY_LEFT"] =
+	"%s에 유효한 주사위가 남지 않았습니다. 다시 내 목록으로 돌아갑니다"
 -- Arguments: the player, their roll, then the item.
-L["ROLL_CALL_DISQUALIFIED_NO_REASON"] = "%s님의 주사위 %d 실격 처리: %s"
+L["ROLL_CALL_DISQUALIFIED_NO_REASON"] = "%s님이 %d을(를) 굴린 %s 주사위를 실격 처리했습니다"
 -- The same with a reason. Arguments: the player, their roll, the item, then one of the ROLL_DISQUALIFY_REASON_ lines.
-L["ROLL_CALL_DISQUALIFIED_BECAUSE"] = "%s님의 주사위 %d 실격 처리: %s, 사유: %s"
+L["ROLL_CALL_DISQUALIFIED_BECAUSE"] = "%s님이 %d을(를) 굴린 %s 주사위를 실격 처리했습니다(%s)"
 -- Arguments: the player, their roll, then the item.
-L["ROLL_CALL_RESTORED"] = "%s님의 주사위 %d 복원: %s"
+L["ROLL_CALL_RESTORED"] = "%s님이 %d을(를) 굴린 %s 주사위를 복원했습니다"
 -- Arguments: the item, then the seconds.
-L["ROLL_CALL_VOIDED"] = "%s: 모든 주사위 무효. /roll로 다시 굴리세요, %d초"
+L["ROLL_CALL_VOIDED"] = "%s의 모든 주사위를 무효로 했습니다. /roll로 다시 굴리세요, %d초"
 -- Argument: the item.
 L["ROLL_CALL_CANCELED"] = "%s 주사위 취소. 굴리지 말고 대기"
 L["ROLL_CALL_PAUSED"] = "굴리지 말고 대기. %s 일시 중지"
@@ -1045,10 +1069,11 @@ L["DROPS_POST_LINE"] = "%s: %s"
 --------------------------------------------------------------------------------
 
 -- Outside a group there's nobody to send to. Argument: the line a group would have seen.
-L["ROLL_CALL_SOLO_PREVIEW"] = "파티에 속해 있지 않아 아무에게도 보내지 않았습니다: %s"
+L["ROLL_CALL_SOLO_PREVIEW"] =
+	"파티에 속해 있지 않아 이 메시지는 아무에게도 보내지 않았습니다. %s"
 -- Arguments: the winner, then the item.
 L["ROLL_CALL_WON_PRINT"] =
-	"%s님이 차지했습니다: %s. 그 플레이어와 거래를 열면 GogoLoot가 아이템을 거래 창에 넣어 줍니다."
+	"%s님이 %s을(를) 차지했습니다. 그 플레이어와 거래를 열면 GogoLoot가 아이템을 거래 창에 넣어 줍니다."
 
 --------------------------------------------------------------------------------
 -- Roll Tags and Reasons
@@ -1068,7 +1093,7 @@ L["ROLL_TAG_WINNER"] = "승자"
 L["ROLL_TAG_HIGHEST"] = "현재 최고"
 L["ROLL_TAG_TIED"] = "동점"
 
--- The reasons offered when the loot master disqualifies a roll, also sent after ROLL_CALL_DISQUALIFIED_BECAUSE's colon.
+-- The reasons offered when the loot master disqualifies a roll, also sent in ROLL_CALL_DISQUALIFIED_BECAUSE's parentheses.
 L["ROLL_DISQUALIFY_REASON_NOT_ELIGIBLE"] = "이 아이템을 받을 자격 없음"
 L["ROLL_DISQUALIFY_REASON_ALREADY_WON"] = "오늘 밤 이미 아이템 획득"
 L["ROLL_DISQUALIFY_REASON_FOR_SOMEONE_ELSE"] = "다른 사람 대신 굴림"
@@ -1131,13 +1156,13 @@ L["LOOT_MASTER_HEADLINE_ON_HOLD"] = "%d초 남은 상태로 보류 중입니다.
 -- Arguments: the tied players, then the seconds left.
 L["LOOT_MASTER_HEADLINE_TIE_BREAK"] = "%s님 동점 재굴림 중, %d초 남았습니다."
 -- Arguments: the winner, then the winning roll.
-L["LOOT_MASTER_HEADLINE_WON"] = "%s님이 승리했습니다: %d."
+L["LOOT_MASTER_HEADLINE_WON"] = "%s님이 %d(으)로 승리했습니다."
 -- Arguments: the tied players, then the roll they tied at.
-L["LOOT_MASTER_HEADLINE_TIED"] = "%s님이 동점입니다: %d."
+L["LOOT_MASTER_HEADLINE_TIED"] = "%s님이 %d(으)로 동점입니다."
 L["LOOT_MASTER_HEADLINE_SOULBOUND"] = "이제 귀속되어 더 이상 거래할 수 없습니다."
 -- Argument: the boss. Also under the game's own trade line on a bag item's tooltip while it is on the Roll List.
-L["LOOT_MASTER_LOOTED_FROM"] = "획득처: %s."
-L["LOOT_MASTER_FROM_FLOOR_LOOT"] = "출처: 기타 전리품."
+L["LOOT_MASTER_LOOTED_FROM"] = "%s에게서 획득했습니다."
+L["LOOT_MASTER_FROM_FLOOR_LOOT"] = "기타 전리품에서 가져왔습니다."
 -- After the line above. Argument: how long, in the game's own words for time.
 L["LOOT_MASTER_TRADABLE_FOR"] = "앞으로 %s 동안 거래할 수 있습니다."
 -- Headings over a row's rolls; ROUND_SO_FAR also heads an open roll in the Loot Tracker.
@@ -1180,29 +1205,30 @@ L["LOOT_MASTER_ROLL_ALL_RESUMED"] = "전체 주사위를 재개했습니다."
 L["LOOT_MASTER_ROLL_ALL_STOPPED"] =
 	"전체 주사위를 중단했습니다. 진행 중인 주사위는 끝까지 진행됩니다."
 -- Arguments: the item, then the whole minutes left.
-L["LOOT_MASTER_TRADE_TIME_LOW"] = "%s: 앞으로 %d분 동안 거래할 수 있습니다."
+L["LOOT_MASTER_TRADE_TIME_LOW"] = "%s은(는) 앞으로 %d분 동안 거래할 수 있습니다."
 -- Argument: the item.
-L["LOOT_MASTER_TRADE_TIME_OVER"] = "%s: 더 이상 거래할 수 없습니다."
+L["LOOT_MASTER_TRADE_TIME_OVER"] = "%s은(는) 더 이상 거래할 수 없습니다."
 -- Arguments: the item, the winner, then their winning roll.
-L["LOOT_MASTER_TRADE_FILLED"] = "%s 아이템을 거래 창에 넣었습니다: %s님, 승리 주사위 %d."
+L["LOOT_MASTER_TRADE_FILLED"] =
+	"%s을(를) 거래 창에 넣었습니다. %s님이 %d(으)로 차지한 아이템입니다."
 -- Arguments: the winner, then the item.
 L["LOOT_MASTER_NOT_A_CANDIDATE"] = "%s님에게 이 시체의 %s 아이템을 줄 수 없습니다."
 -- Argument: the item.
-L["LOOT_MASTER_ADDED"] = "%s: 주사위 목록에 추가되었습니다."
-L["LOOT_MASTER_NOT_TRADABLE"] = "%s: 거래할 수 없어 주사위 목록에 추가할 수 없습니다."
+L["LOOT_MASTER_ADDED"] = "%s이(가) 주사위 목록에 추가되었습니다."
+L["LOOT_MASTER_NOT_TRADABLE"] = "%s은(는) 거래할 수 없어 주사위 목록에 추가할 수 없습니다."
 -- Argument: how many joined.
-L["LOOT_MASTER_FLOOR_ADDED"] = "기타 전리품 아이템이 주사위 목록에 추가되었습니다: %d개."
+L["LOOT_MASTER_FLOOR_ADDED"] = "기타 전리품에서 %d개를 주사위 목록에 추가했습니다."
 L["LOOT_MASTER_OFF"] =
 	"전리품 관리자가 꺼져 있습니다. 설정 > 애드온 > GogoLoot > 전리품 관리자에서 켜세요."
 
 -- A bag item's tooltip, under the game's own trade line, while it is on the Roll List.
 L["LOOT_MASTER_TOOLTIP_ON_ROLL_LIST"] = "주사위 목록에 있음."
 -- Arguments: the winner, then their winning roll.
-L["LOOT_MASTER_TOOLTIP_WON_BY"] = "획득자: %s, 주사위 %d."
+L["LOOT_MASTER_TOOLTIP_WON_BY"] = "%s님이 %d(으)로 차지했습니다."
 
 -- Floor Loot. The add box, filter and Add from Bags use the item lists' own words (ITEM_LIST_*).
 L["LOOT_MASTER_FLOOR_DESCRIPTION"] =
-	"거래 기한이 없지만 주사위로 나누고 싶은 전리품: 재료, 제조법, 착용 시 귀속 장비. 처음엔 비어 있어 추가한 것만 주사위를 굴립니다. 묶음당 주사위 한 번."
+	"재료, 제조법, 착용 시 귀속 장비처럼 거래 기한은 없지만 주사위로 나누고 싶은 전리품입니다. 처음에는 비어 있으므로 추가한 것만 주사위를 굴립니다. 묶음마다 주사위는 한 번입니다."
 L["LOOT_MASTER_FLOOR_EMPTY"] =
 	"아직 아무것도 없습니다. '가방에서 추가'에서 고르거나, 위 칸에 아이템을 끌어다 놓으세요."
 -- Argument: how many the bags hold.
@@ -1224,12 +1250,12 @@ L["LOOT_MASTER_AWARDED_EMPTY"] =
 -- Arguments: the winning roll, then the time it was handed out.
 L["LOOT_MASTER_AWARDED_ROLLED"] = "주사위 %d, %s"
 -- Argument: the time it was handed out.
-L["LOOT_MASTER_AWARDED_GIVEN"] = "분배: %s"
+L["LOOT_MASTER_AWARDED_GIVEN"] = "%s에 분배"
 L["LOOT_MASTER_AWARDED_CLEAR"] = "지우기"
 
 -- Soft Reserves, a placeholder for now.
 L["LOOT_MASTER_SOFT_RESERVES_DESCRIPTION"] =
-	"누가 무엇을 예약했는지 보려면 여기에 소프트 예약 문자열을 붙여 넣으세요. 준비 중: 이 탭은 아직 자리만 잡아 둔 상태입니다."
+	"누가 무엇을 예약했는지 보려면 여기에 소프트 예약 문자열을 붙여 넣으세요. 곧 제공됩니다. 이 탭은 아직 자리만 잡아 둔 상태입니다."
 L["LOOT_MASTER_SOFT_RESERVES_PLACEHOLDER"] = "소프트 예약 가져오기는 아직 준비되지 않았습니다."
 L["LOOT_MASTER_SOFT_RESERVES_IMPORT"] = "가져오기"
 
@@ -1242,7 +1268,7 @@ L["LOOT_TRACKER_TAB_ROLLS"] = "주사위"
 L["LOOT_TRACKER_TAB_DROPS"] = "드롭 목록"
 L["LOOT_TRACKER_NO_ROLL"] = "오늘 밤에는 아직 주사위가 없습니다."
 -- Argument: who called the roll.
-L["LOOT_TRACKER_CALLED_BY"] = "요청자: %s"
+L["LOOT_TRACKER_CALLED_BY"] = "%s님이 요청함"
 L["LOOT_TRACKER_SPOTTED"] = "%s님의 대화에서 발견"
 -- Argument: whole seconds left.
 L["LOOT_TRACKER_SECONDS_LEFT"] = "%d초 남음"
@@ -1252,7 +1278,7 @@ L["LOOT_TRACKER_UNSYNCED_NOTE"] =
 L["LOOT_TRACKER_ON_HOLD"] = "보류 중입니다. 다시 굴리라는 요청을 기다리세요."
 L["LOOT_TRACKER_TIE_BREAK_ROLLS"] = "동점 재굴림 주사위"
 -- A finished roll's heading. Arguments: the winner, then the winning roll.
-L["LOOT_TRACKER_WON_WITH"] = "%s님 승리: %d"
+L["LOOT_TRACKER_WON_WITH"] = "%s님이 %d(으)로 승리"
 -- The same heading when nobody rolled.
 L["LOOT_TRACKER_NOBODY_ROLLED"] = "아무도 굴리지 않음"
 L["LOOT_TRACKER_CLOSED"] = "마감"
@@ -1262,7 +1288,7 @@ L["LOOT_TRACKER_SORT_TIME"] = "굴린 순"
 L["LOOT_TRACKER_ROLL"] = "주사위 (1-100)"
 -- Beside the player's own roll, and the line beside the Roll and Pass buttons.
 L["LOOT_TRACKER_YOU"] = "나"
-L["LOOT_TRACKER_YOU_ROLLED"] = "주사위 결과: %d."
+L["LOOT_TRACKER_YOU_ROLLED"] = "주사위를 굴려 %d이(가) 나왔습니다."
 L["LOOT_TRACKER_YOU_PASSED"] = "포기했습니다."
 L["LOOT_TRACKER_NOT_ROLLED"] = "아직 굴리지 않았습니다."
 L["LOOT_TRACKER_NOT_IN_TIE_BREAK"] = "지금은 동점자만 굴립니다."

@@ -12,9 +12,13 @@ local ResolveSilentHandout
 --------------------------------------------------------------------------------
 
 --[[
-    The automated path passes `true` as GiveMasterLoot's third argument (the
-    client ignores it) so this hook can skip it. Never announce inline here:
-    register a pending entry.
+    Items distributed manually via the standard ML candidate dropdown are
+    announced whatever their quality, since a manual hand-out is a deliberate
+    act the group is owed a record of; announceMasterLootManual turns the
+    success line off, and a failure is still reported. The automated path
+    passes `true` as GiveMasterLoot's third argument (the client ignores it)
+    so this hook can skip it. Never announce inline here: register a pending
+    entry.
 ]]
 if type(GiveMasterLoot) == "function" then
 	hooksecurefunc("GiveMasterLoot", function(slotIndex, candidateIndex, isAutomated)
@@ -59,6 +63,12 @@ end
 --[[
     The retry ticker covers GetMasterLootCandidate returning nil for the first
     frames after LOOT_OPENED, and item info not yet cached.
+
+    Error correlation: a failed GiveMasterLoot surfaces only as a
+    UI_ERROR_MESSAGE on a later frame, and that event names no item. Errors are
+    matched on their numeric id and attributed to the oldest hand-out still
+    waiting; unmapped ids are ignored rather than announcing unrelated UI errors
+    to the group.
 ]]
 local DISTRIBUTION_RETRY_INTERVAL = 0.1
 local DISTRIBUTION_MAX_RETRIES = 20
@@ -79,10 +89,32 @@ local quietTickCount = 0
 --------------------------------------------------------------------------------
 
 --[[
-    GiveMasterLoot returns at once and its failure names no item, so every give
-    registers its OWN entry. Automated success stays confirm-only (a false
-    "Gave X to Y" is worse than a missed line); manual entries flush on
-    LOOT_CLOSED, since a deliberate hand-out is owed its line.
+    Why announcements are deferred: GiveMasterLoot returns immediately, and the
+    server confirms success only on a later frame (the slot clears) or surfaces
+    failure via UI_ERROR_MESSAGE. Announcing inline would post "Gave X to Y" for
+    deliveries that then fail, and twice after a retry.
+
+    Every call therefore registers its OWN entry under a unique id, carrying the
+    slot, item and recipient, plus an ordering counter. A single "most recent
+    attempt" value cannot work: UI_ERROR_MESSAGE names no item, so on a six-item
+    boss kill an error has to be attributed to the oldest hand-out still waiting
+    rather than whichever call happened to be last.
+
+    Four outcomes, all handled:
+      * success        LOOT_SLOT_CLEARED for that slot -> announce the hand-out
+      * known failure  a mapped UI_ERROR_MESSAGE      -> resolve oldest, report
+      * silent failure the fallback timer fires and the slot STILL holds the
+                       item -> report it; the server said nothing at all
+      * aborted        LOOT_CLOSED -> flush manual entries, drop the rest
+
+    Manual entries additionally survive the window closing. The confirmation is
+    a server round trip while LOOT_CLOSED is local and immediate, so anything
+    that shuts the window inside that gap (handing out the last item, pressing
+    Escape, being moved out of range mid-fight) would otherwise lose the
+    announcement silently. A hand-out the master looter clicked deliberately
+    must always reach the group, so those are flushed before the registry is
+    cleared. The automated path keeps confirm-only semantics: it fires without
+    the player asking, so a false positive there is worse than a missed line.
 ]]
 
 local pendingHandouts = {}
@@ -183,8 +215,10 @@ end
 --------------------------------------------------------------------------------
 
 --[[
-    One report per player per reason, not per item or retry pass. Items already
-    reported stay remembered for the loot session, so a later pass stays quiet.
+    One report per player per reason, not per item or retry pass. A raider with
+    full bags on a six-item kill would otherwise get six identical lines, and
+    the distribution ticker's retries would repeat them. Items already reported
+    stay remembered for the loot session, so a later pass stays quiet.
 ]]
 local lootErrors = {}
 
@@ -237,6 +271,7 @@ local function ReportLootError(displayName, localeKey, itemLink)
 		end
 	end
 
+	-- Arm one debounced flush as the batch goes from empty to non-empty.
 	if #batch.itemLinks == 0 then
 		ns:After(ERROR_TIMER_PREFIX .. batchKey, ERROR_BATCH_DELAY, function()
 			FlushLootError(batchKey)
@@ -278,6 +313,7 @@ local function ClearDistributionState()
 	for handoutId in pairs(pendingHandouts) do
 		ns:CancelTimer(HANDOUT_TIMER_PREFIX .. handoutId)
 	end
+	-- A failure still in its batch window is sent now; closing the window must not swallow it.
 	for batchKey in pairs(lootErrors) do
 		FlushLootError(batchKey)
 		ns:CancelTimer(ERROR_TIMER_PREFIX .. batchKey)
@@ -294,9 +330,20 @@ local function ClearDistributionState()
 end
 
 --[[
-    Destinations are stored realm-stripped, so a normalized alias is added only
-    when exactly one candidate normalizes to it: with "Bob" and
-    "Bob-OtherRealm", the cross-realm one is left for manual handling.
+    Candidate names come back as "Name" for same-realm members but
+    "Name-Realm" for cross-realm members, while destinations are stored
+    realm-stripped (ns:NormalizePlayerName). Each slot's map therefore
+    holds two kinds of keys: the exact lowercased full name, plus a
+    normalized alias — but the alias only when exactly one candidate
+    normalizes to it. When two members share a base name ("Bob" and
+    "Bob-OtherRealm"), no alias is created, but the same-realm member's exact
+    key is "bob", which is what the realm-stripped destination reads. So that
+    destination reaches the same-realm member, and the cross-realm one can't
+    be reached by a saved destination.
+
+    On WoW Forever a candidate reads "Aero Bramblefoot", which is also how
+    a destination is stored there (ns:GetCleanUnitName), so the exact key
+    matches.
 ]]
 local function BuildCandidateMap()
 	local map = {}
@@ -361,8 +408,13 @@ local function IsInBindOnPickupTradeInstance()
 end
 
 --[[
-    One combined question: distribution has no per-item instruction to weigh,
-    unlike the roll path, where Item Overrides sits between the two halves.
+    The master-loot distribution skip: never-automated types always, plus
+    quest-class items unless the player opted into handing those out
+    (autoMasterLootQuestItems, for boosting a character they also control).
+
+    Distribution asks this one question because it has no per-item instruction
+    to weigh — unlike the roll path, which calls the two halves separately so
+    Item Overrides can sit between them.
 ]]
 ---@param itemInformation table
 ---@return boolean
@@ -413,6 +465,7 @@ local function TryDistributeSlot(slotIndex, candidateMap)
 		return false
 	end
 
+	-- BoP items can only be redistributed inside trade-eligible instances
 	if itemInformation.bindType == ns.BIND_ON_PICKUP and not IsInBindOnPickupTradeInstance() then
 		return false
 	end
@@ -437,7 +490,13 @@ local function TryDistributeSlot(slotIndex, candidateMap)
 		return false
 	end
 	if not candidateIndex then
-		-- The candidate list can lag LOOT_OPENED. One that never arrives is left for manual handling, not re-routed.
+		--[[
+            Destination isn't a candidate for this slot yet: the candidate list
+            can lag LOOT_OPENED, so the ticker keeps waiting until its ceiling.
+            One that never becomes a candidate (out of range, different
+            sub-group, no longer in group, or an ambiguous duplicate base name
+            across realms) is left for manual handling rather than re-routed.
+        ]]
 		return false, true
 	end
 
@@ -513,6 +572,11 @@ end
 --------------------------------------------------------------------------------
 
 local function OnLootOpened()
+	--[[
+        A fresh loot window replaces the whole registry, so anything a manual
+        hand-out is still waiting on has to go out first — looting the next
+        corpse must not swallow the previous one's announcement.
+    ]]
 	FlushPendingManualAnnouncements()
 
 	ClearDistributionState()
@@ -537,9 +601,12 @@ end
 --------------------------------------------------------------------------------
 
 --[[
-    Every constant here describes the RECIPIENT. Deliberately absent:
-    ERR_INV_FULL, ERR_LOOT_BAG_FULL and ERR_ITEM_MAX_COUNT (the master looter's
-    own bags) and ERR_TOO_FAR_TO_INTERACT (the master looter's own clicks).
+    Every constant here describes the RECIPIENT of a hand-out, which is what the
+    ERROR_* announcements say. Deliberately absent: ERR_INV_FULL,
+    ERR_LOOT_BAG_FULL and ERR_ITEM_MAX_COUNT, which are about the local
+    player's own bags, so auto-looting into full bags mid-hand-out would blame
+    the recipient; and ERR_TOO_FAR_TO_INTERACT, which the master looter's own
+    out-of-reach clicks raise.
 ]]
 local ERROR_CONSTANT_TO_LOCALE_KEY = {
 	ERR_LOOT_MASTER_INV_FULL = "ERROR_BAG_FULL",
@@ -569,6 +636,7 @@ local function MapErrorIdToLocaleKey(errorId)
 	return errorIdToLocaleKey[errorId]
 end
 
+-- Diagnostics reads this to report which constants resolved on this client.
 ns.LOOT_ERROR_CONSTANTS = ERROR_CONSTANT_TO_LOCALE_KEY
 
 -- The first number, not argument one, for a build that reorders or omits arguments.

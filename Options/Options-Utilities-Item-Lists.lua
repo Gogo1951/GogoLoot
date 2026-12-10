@@ -96,29 +96,62 @@ function ns.ItemListsMatch(saved, defaults)
 end
 
 --[[
-    ns:BuildItemListOptions spec:
-      getSourceTable()   the table whose keys are the item IDs
-      onRestore()        puts the list back to its defaults
-      isDefault()        optional; Restore Defaults is gray while true
-      onAdd(id)          optional; without it there is no add line
-      canAdd(id)         optional; Add from Bags offers only these
-      onRemove(id)       optional; without it there is no remove column
-      notifyKey          registry name; keys the filter, New and the item watch
-      startOrder         optional first order, so a page can seat its own head
-      rowWidth           optional; Kit.TREE_ROW_WIDTH in a tree pane
-      labels             { restoreDesc, restoreConfirm, addDesc, addName,
-                           addFromBagsDesc, removeDesc, removeConfirm }
-      actionColumn       optional { desc, values, sorting, get, set, width };
-                         removing a row then confirms, as it has a setting
-      tagFor(id)         optional short reason or nil; the filter matches it
-      refillsWhenEmpty   optional; RebuildEmptyItemLists refills it at login
+    Used by every item list panel. Handles the lines holding the add box, Add
+    from Bags, the filter and the kind filter, sort, the item kind headers, per-item
+    rows with optional action dropdown, and Restore Defaults at the foot. Pass
+    in a spec table:
 
-    An ID not on the client gets no row and no request; the saved list keeps it.
+      getSourceTable: function returning the table whose keys are the item IDs
+      onRestore: function that puts the list back to its defaults
+      isDefault: optional function returning whether the list already matches
+        its defaults; Restore Defaults is gray while it does (ns.ItemListsMatch
+        compares a saved list against a freshly built default one)
+      onAdd: optional function(itemId) that adds an item to the source; without
+        it the panel has no add line (the add box and Add from Bags)
+      canAdd: optional function(itemId) returning whether the list would take
+        an item; Add from Bags offers only those
+      onRemove: optional function(itemId) that removes an item from the source;
+        without it the rows have no remove column
+      notifyKey: the list's AceConfigRegistry table name, which keys its
+        filter, its New section and its item watch; every edit ends in
+        ns.RefreshSettings()
+      startOrder: optional first order, so a page can seat its own head above
+      rowWidth: optional row width, Kit.TREE_ROW_WIDTH in a tree pane
+      labels: { restoreDesc, restoreConfirm, addDesc, addName, addFromBagsDesc,
+        removeDesc, removeConfirm }; addName and addDesc are the title and body
+        of the add box's tooltip, addFromBagsDesc Add from Bags' tooltip, which
+        defaults to the shared one. Every list's restore button reads Restore
+        Defaults.
+      actionColumn: optional { desc, values, sorting, get, set, width }; when
+        present each row gets an action dropdown, the item label is narrower,
+        and removing a row confirms with labels.removeConfirm, since the row
+        carries a setting of its own.
+        sorting is the AceConfig display order for values (optional)
+        width defaults to ns.ROLL_ACTION_DROPDOWN_WIDTH
+      tagFor: optional function(itemId) returning a short reason, or nil; every
+        row then gets a silver tag column before its dropdown, empty where the
+        item has none, and the filter finds rows by their tag too
+      refillsWhenEmpty: optional true for a list that RebuildEmptyItemLists
+        (Features/Core.lua) refills at login; with no rows and no filter text,
+        a silver line says so
+
+    The rows sit under the list's filter (Options-Utilities-Item-List-Filter.lua), which every list
+    gets. An ID this client doesn't have is never loaded: it gets no row and no
+    request goes out for it. That includes an item WoW Forever lists but its
+    server refuses (IsItemOnClient), which drops out on the repaint that follows
+    the refusal. The saved list itself is left as it is.
 ]]
 
 --[[
-    An icon, not a Button: Button insets its caption 15px a side, clipping it
-    in a column this narrow. `name` stays empty; the label rides in `desc`.
+    The remove column is an icon, not a labeled button. An execute carrying an
+    `image` renders as an AceGUI Icon rather than the stock Button, and Button
+    insets its font string 15px from each edge — in a column this narrow that
+    leaves a caption almost no room and clips it to a sliver. The Icon has no
+    such inset, and the group-loot pass texture is already the game's own
+    "no, get rid of this" mark.
+
+    `name` stays empty so the Icon draws no caption under the texture; the
+    label rides in `desc`, which AceConfigDialog shows on hover.
 ]]
 local REMOVE_ICON = "Interface/Buttons/UI-GroupLoot-Pass-Up"
 ns.ITEM_LIST_REMOVE_ICON = REMOVE_ICON
@@ -443,6 +476,14 @@ function ns:BuildItemListOptions(spec)
 	end)
 	local sections = ns.GroupItemListByKind(sortedIdentifiers)
 
+	--[[
+        Reading the names above queries each item, which requests any uncached
+        one from the server. Arm the refresh watcher whenever a row is still
+        cold so the panel repaints as the item info streams in (rather than
+        staying on "Loading..." until the window is reopened). The watcher
+        self-unregisters once every list entry has resolved (see
+        RefreshOptionsAfterDelay in Options-Utilities-Item-Cache.lua).
+    ]]
 	for _, itemIdentifier in ipairs(sortedIdentifiers) do
 		if ns.IsItemOutstanding(itemIdentifier) then
 			ns.EnsureItemRefreshWatcher()
@@ -497,7 +538,12 @@ function ns:BuildItemListOptions(spec)
 		order = order + 1
 	end
 
-	-- At the foot, caption-wide: a reset used once in a while shouldn't be the biggest button at the top.
+	--[[
+        Restore Defaults closes the list, right-aligned at the width of its
+        caption: the top of a list is for finding and adding, and a reset used
+        once in a while shouldn't be the biggest button there. It confirms, as
+        every list's own restore undoes real work.
+    ]]
 	args.spacerBeforeRestore = Kit.Spacer(order)
 	order = order + 1
 	args.restoreRow = Kit.Row(order, nil, {

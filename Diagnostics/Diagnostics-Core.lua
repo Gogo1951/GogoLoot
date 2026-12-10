@@ -140,7 +140,7 @@ ns.DiagnosticsStrings = {
 	LOOTING_TITLE = "Speedy Loot Context",
 	LOOTING_DESCRIPTION = "Shows whether Speedy Loot can take loot right now: its switch, the game's Auto Loot setting and modifier key, the master looter stand-down, free space in each bag and the keyring, which loot window it hides, and what it reads on each slot of an open one. Then what the Loot Sounds read: their switches, where the open loot came from, and the game's sound settings.",
 	OPENING_TITLE = "Automated Opening Context",
-	OPENING_DESCRIPTION = "Shows every check that can hold Automated Opening back right now: its switch and hold-offs, what Open Now would open, combat, stealth, open windows, casting, free bag space, the Openables List, the lockbox switches, and whether Open Sesame is running too.",
+	OPENING_DESCRIPTION = "Shows every check that can hold Automated Opening back right now: its switch and hold-offs, what Open Now would open, combat, stealth, open windows, casting, free bag space, the Openables List, the lockbox switches, whether Open Sesame is running too, and whether its settings carried over.",
 	LOCKED_TITLE = "Locked Boxes",
 	LOCKED_DESCRIPTION = "Lists every openable item and lockbox in your bags with its action, the level it needs, whether "
 		.. TITLE
@@ -164,7 +164,7 @@ ns.DiagnosticsStrings = {
 	MACRO_TITLE = "Roll Macro & Raid Roll Context",
 	MACRO_DESCRIPTION = "Shows the Enable Roll Macro switch, whether the macro is in your General Macros as "
 		.. TITLE
-		.. " writes it, how full that tab is, combat, and what each mouse button would roll right now. Then whether Raid Roll Winner would count a roll in this group, who it reads at each roster place, where it would say the winner, and whether it reads the game's roll line back.",
+		.. " writes it, how full that tab is, combat, and what each mouse button would roll right now. Then whether Raid Roll Winner would count a roll in this group, who it reads at each roster place, which name wins a tied claim, where it would say the winner, and whether it reads the game's roll line back.",
 	PLAYER_TITLE = "Player & Spells",
 	PLAYER_DESCRIPTION = "Shows your class, race, level and the Rogue spells " .. TITLE .. " watches.",
 	VALIDATE_TITLE = "Validate Data: %s",

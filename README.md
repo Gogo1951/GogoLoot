@@ -42,9 +42,9 @@ Speedy auto loot empties corpses without the loot window, auto rolls Need, Greed
 * **Safety First** // Recipes, books, mounts, pets, legendaries, and anything on your Ignore List wait for you to hand out.
 * **Off Until You Want It** // Starts off. Turn it on when you're leading the raid.
 
-> Sample Messages
+Sample Messages
 
-> **Pick Who Holds Loot, Raid:** Aero will be holding Uncommon items for the group // GogoLoot
+**Pick Who Holds Loot, Raid:** Aero will be holding Uncommon items for the group // GogoLoot
 
 ### Loot Toasts
 
@@ -87,7 +87,7 @@ Speedy Loot and Automated Opening need the game's Auto Loot setting, so GogoLoot
 
 ## Testing & Localization Status
 
-🔴 World of Warcraft // 12.1.0
+🔴 World of Warcraft // 12.1.7
 
 🟢 Mists of Pandaria Classic // 5.5.4
 

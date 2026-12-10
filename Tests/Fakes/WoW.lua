@@ -171,6 +171,14 @@ function Fake.newEnvironment()
 					char = { [db.keys.char] = db.char },
 					profileKeys = { [db.keys.char] = "Default" },
 				}
+				--[[
+				    Other characters a test seeds as already saved
+				    (state.savedCharacters, key to char section), each with a
+				    profile choice, as AceDB keeps them. A test can also seed
+				    other profiles (state.savedProfiles), a character's own
+				    profile choice (state.savedProfileKeys) and namespaces
+				    (state.savedNamespaces).
+				]]
 				for characterKey, section in pairs(state.savedCharacters or {}) do
 					db.sv.char[characterKey] = section
 					db.sv.profileKeys[characterKey] = "Default"
@@ -199,6 +207,9 @@ function Fake.newEnvironment()
 				end
 				db.ResetProfile = function() end
 				db.ResetDB = function() end
+				db.GetCurrentProfile = function(self)
+					return self.keys.profile
+				end
 				return db
 			end,
 		},
@@ -413,8 +424,9 @@ function Fake.newEnvironment()
 	end
 	--[[
 	    Timers are collected, not run: a test advances time and asserts on what
-	    fired. A ticker re-arms one interval past the clock the advance moved
-	    to, so it fires once per Fake.advance call rather than spinning.
+	    fired. Real elapsed time would make the suite flaky. A ticker re-arms
+	    one interval past the clock the advance moved to, so it fires once per
+	    Fake.advance call rather than spinning.
 	]]
 	local function scheduleTicker(seconds, callback)
 		local ticker = { cancelled = false }
@@ -718,8 +730,9 @@ function Fake.newEnvironment()
 		GetAddOnInfo = function()
 			return "GogoLoot", "GogoLoot", "", true
 		end,
-		IsAddOnLoaded = function()
-			return true
+		-- Every add-on loaded but Open Sesame, so Handover-Kit finds nothing to take over.
+		IsAddOnLoaded = function(folder)
+			return folder ~= "Open-Sesame"
 		end,
 	}
 	env.C_Seasons = {
@@ -939,10 +952,12 @@ function Fake.newEnvironment()
 
 	--[[
 	    A roll's quality and BoP flag are read from state.itemNames, not stored
-	    on the roll, so GetLootRollItemInfo and GetItemInfo can never disagree.
-	    A roll whose item has no itemNames entry is uncached, as on the client:
-	    nil link, nil name, nil GetItemInfo. Filling the entry mid-roll models
-	    the item query answering.
+	    on the roll, so GetLootRollItemInfo and GetItemInfo can never disagree:
+	    EvaluateRoll consults both in turn, and a fake that let them drift would
+	    be testing a client state that cannot occur. A roll whose item has no
+	    itemNames entry is uncached, as on the client: nil link, nil name, nil
+	    GetItemInfo. Filling the entry mid-roll models the item query answering,
+	    which is how the war-effort-token cache race is reproduced.
 	]]
 	env.GetLootRollItemLink = function(rollIdentifier)
 		local roll = state.lootRolls[rollIdentifier]
@@ -1513,6 +1528,8 @@ function Fake.newEnvironment()
 		TukuiLootFrame = true,
 		LE_GAME_ERR_ITEM_MAX_COUNT = true,
 		KEYRING_CONTAINER = true,
+		-- Open Sesame isn't installed, so it saved nothing for Handover-Kit to copy.
+		OpenSesameDB = true,
 		-- Secret values exist only on WoW Forever and Retail; a stub here would make every roll line read secret.
 		issecretvalue = true,
 		-- Classic has no item GUIDs through ItemLocation in this fake: bag items are keyed by where they sit.
