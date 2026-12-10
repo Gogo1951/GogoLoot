@@ -5,6 +5,11 @@
 --[[
     The two hold-offs are toggles over saved strings: autoOpenWhere "ALWAYS" or
     "OUTSIDE_INSTANCES", autoOpenGroup "ALWAYS" or "SOLO_ONLY".
+
+    Enable Ignore Notifications lives on the Openables List
+    (Options-Openable-Items.lua), beside the Ignore settings it reports on.
+    Lockboxes, whose tooltips work with nothing opening, is a child panel of
+    its own (Options-Lockboxes.lua).
 ]]
 local _, ns = ...
 local L = ns.L

@@ -31,9 +31,11 @@ ns.OPTIONS_FILTER_QUALITY_WIDTH = ns.OPTIONS_FILTER_COLUMN_WIDTH - ns.OPTIONS_FI
 --------------------------------------------------------------------------------
 
 --[[
-    Every feature's switch, in the mini-map menu's order. The root panel's
-    Features section, each panel's Enable switch and the menu all build from
-    these records, so they can't drift. descArgs (GogoLoot's own) fills a
+    Every feature's switch, in the mini-map menu's order: its blocks first
+    (Automated Rolls, Automated Opening, Loot Announcements), then More
+    Features. The root panel's Features section, each panel's Enable switch
+    and the menu all build from these records, so they can't drift. apply
+    writes the value and its side effects. descArgs (GogoLoot's own) fills a
     description's %s slots as the switch is drawn.
 ]]
 ns.FEATURES = {

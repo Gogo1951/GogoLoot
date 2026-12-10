@@ -87,8 +87,16 @@ function ns.ForgetNewListItems()
 end
 
 --[[
-    A redraw replaces every widget, the filter box included, so typing redraws
-    only once it pauses; the widget hands focus to the rebuilt box.
+    Every list the shared builder draws carries a filter above its rows: a
+    magnifying glass and a box that narrows the rows to the items whose name,
+    item ID, setting, or tag contains what the player types, case-insensitively.
+
+    Typing redraws the panel, and a redraw replaces every widget on it, the box
+    included, which would take the keyboard away mid-word. So the redraw waits
+    until typing pauses (FILTER_REFRESH_DELAY), and a box that loses the
+    keyboard to a redraw hands it, cursor and all, to the box the redraw builds
+    for the same list. The handover also covers a redraw somebody else asked
+    for, such as the item cache filling in names while the player types.
 ]]
 local FILTER_REFRESH_DELAY = 0.3
 local FILTER_TIMER_PREFIX = "GogoLoot.ItemListFilter."
@@ -114,8 +122,11 @@ end
 ns.SetItemListFilter = SetListFilter
 
 --[[
-    string.lower knows ASCII only. Also folds two-byte UTF-8 capitals: Latin-1
-    À to Þ (not ×, which has no lower case), Cyrillic А to Я, and Ё.
+    Case-folds text for a filter match. string.lower knows ASCII only, so a
+    Russian or German player typing in lower case would miss a name that starts
+    with a capital. The two-byte UTF-8 capitals of the client's Latin and
+    Cyrillic locales are folded here too: Latin-1 À to Þ (not ×, which has no
+    lower case), Cyrillic А to Я, and Ё. Korean and Chinese have no case.
 ]]
 ---@param text string
 ---@return string

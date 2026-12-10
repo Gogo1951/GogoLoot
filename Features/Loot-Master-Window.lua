@@ -2,7 +2,11 @@
 -- GogoLoot Loot Master Window
 --------------------------------------------------------------------------------
 
--- Keeps no state of its own beyond the open tab, the expanded rows and the filter.
+--[[
+    Built the first time it opens. Everything it shows comes from
+    Features/Loot-Master.lua and Features/Roll-Calls.lua; it keeps no state of
+    its own beyond which tab is open, which rows are expanded, and the filter.
+]]
 local _, ns = ...
 local L = ns.L
 local GetColor = ns.GetColor
@@ -1205,6 +1209,7 @@ local function BuildWindow()
 	panels.DONE = BuildAwardedPanel(content)
 	panels.SOFT = BuildSoftReservesPanel(content)
 
+	-- The clocks run while the window shows.
 	local elapsedSinceRefresh = 0
 	frame:SetScript("OnUpdate", function(_, elapsed)
 		elapsedSinceRefresh = elapsedSinceRefresh + elapsed

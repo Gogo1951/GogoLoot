@@ -2,7 +2,29 @@
 -- GogoLoot Roll Calls
 --------------------------------------------------------------------------------
 
--- Only CHAT_MSG_SYSTEM is trusted for a roll: anyone can type "Aero rolls 100 (1-100)" in normal chat.
+--[[
+    The roll engine behind the Loot Master and the Loot Tracker: one roll at a
+    time, called by the player or by someone else in the group, with every
+    /roll result checked against the same rules and kept, counted or not, with
+    the reason.
+
+    The rules: a plain /roll (1-100), each player's first roll of the round,
+    from a group member, while the roll is open plus ns.ROLL_GRACE_SECONDS for
+    lag. Rolls just before the call or just after the close show as not
+    counted, so the raid sees why. A tie-break round only counts the tied
+    players.
+
+    A roll the player calls (session.isMine) is announced to the group and sent
+    to the other GogoLoot users as add-on messages, so their Loot Trackers
+    follow the loot master's rulings: disqualifications, tie-breaks, pauses and
+    the winner. A roll called by someone without GogoLoot is spotted from the
+    raid warning or group line that carries the item, and checked here by the
+    same rules, with the caller keeping the final say.
+
+    Only CHAT_MSG_SYSTEM is trusted for a roll: anyone can type "Aero rolls
+    100 (1-100)" in normal chat. The line is read by ns.ParseRandomRollMessage
+    (Features/Utilities-Chat-Lines.lua), so every locale works.
+]]
 local _, ns = ...
 local L = ns.L
 local GetColor = ns.GetColor
@@ -78,7 +100,13 @@ end
 -- Sending
 --------------------------------------------------------------------------------
 
--- Ignores Enable Announcements, so a raid never waits on a call that never came. Solo, it prints a preview instead.
+--[[
+    Roll calls go out whatever Enable Announcements says: calling for rolls is
+    what the Loot Master is for, so a switch meant to quiet trade summaries
+    must not leave a raid waiting on a call that never came. Outside a group
+    there is nobody to tell, so the line is printed instead, as a preview, and
+    the whole flow can be tried alone.
+]]
 ---@param channel string|nil
 ---@param message string|nil
 ---@return nil

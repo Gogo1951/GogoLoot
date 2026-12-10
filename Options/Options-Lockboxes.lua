@@ -3,9 +3,14 @@
 --------------------------------------------------------------------------------
 
 --[[
-    The tooltips work whether or not anything opens, so nothing here hides
-    behind Automated Opening's switch. Both rows carry a scope, since a
-    non-Rogue can't pick a lock and has little use for either.
+    It sits under Automated Opening because a picked lockbox is one more thing
+    that opens, but it isn't part of opening: the tooltips work whether or not
+    anything opens, so nothing here hides behind Automated Opening's switch.
+    The notices speak for Automated Opening, so a silver status line under the
+    page's description says so while it is off, naming the feature and the
+    page its switch is on. Both rows carry a scope, since a non-Rogue can't
+    pick a lock and has little use for either. The scope rule both apply lives
+    in Features/Utilities.lua.
 ]]
 local _, ns = ...
 local L = ns.L

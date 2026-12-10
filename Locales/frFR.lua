@@ -23,6 +23,26 @@ L["ADDON_TITLE"] = "GogoLoot"
 L["ADDON_SHORT_NAME"] = "GogoLoot"
 
 --------------------------------------------------------------------------------
+-- Open Sesame Handover
+--------------------------------------------------------------------------------
+
+--[[
+    Handover-Kit's popups. {old} is Open Sesame, {new} is GogoLoot and
+    {keys} is Ctrl+C or Cmd+C; keep each {word} as written, in any order.
+]]
+
+L["HANDOVER_TAKEN_OVER"] =
+	"{old} fait désormais partie de {new}. Tous vos réglages ont été transférés, et {old} a été désactivé."
+L["HANDOVER_DISABLED_AGAIN"] = "{old} fait désormais partie de {new}, il a donc été désactivé à nouveau."
+L["HANDOVER_RELOAD"] = "Recharger maintenant pour terminer ?"
+L["HANDOVER_RELOAD_NOW"] = "Recharger maintenant"
+L["HANDOVER_LATER"] = "Plus tard"
+L["HANDOVER_INSTALL"] =
+	"{old} fait désormais partie de {new}. Installez {new} pour continuer à recevoir les mises à jour."
+L["HANDOVER_COPY_HINT"] = "Appuyez sur {keys} pour copier le lien."
+L["HANDOVER_OKAY"] = "D'accord"
+
+--------------------------------------------------------------------------------
 -- Chat Messages
 --------------------------------------------------------------------------------
 
@@ -101,11 +121,11 @@ L["MESSAGE_TRADE_RECEIVED"] = "%s reçu de %s"
 -- Master Loot Distribution Errors
 --------------------------------------------------------------------------------
 
-L["ERROR_BAG_FULL"] = "Les sacs de %s sont pleins : %s"
-L["ERROR_MAX_COUNT"] = "%s en possède déjà trop : %s"
-L["ERROR_OUT_OF_RANGE"] = "%s est hors de portée : %s"
-L["ERROR_NOT_IN_GROUP"] = "%s n'est plus dans le groupe ou le raid : %s"
-L["ERROR_DISTRIBUTION_FAILED"] = "Impossible de remettre le butin à %s : %s"
+L["ERROR_BAG_FULL"] = "Les sacs de %s sont pleins, %s ne lui a donc pas été remis"
+L["ERROR_MAX_COUNT"] = "%s ne peut pas porter plus de %s"
+L["ERROR_OUT_OF_RANGE"] = "%s est hors de portée, %s ne lui a donc pas été remis"
+L["ERROR_NOT_IN_GROUP"] = "%s n'est plus dans le groupe ou le raid, %s ne lui a donc pas été remis"
+L["ERROR_DISTRIBUTION_FAILED"] = "%s n'a pas pu recevoir %s"
 
 --------------------------------------------------------------------------------
 -- Options Tab Names
@@ -182,11 +202,13 @@ L["MENU_ROLLS_AUTOMATION"] = "Jet"
 L["MENU_ROLL_MESSAGES_SUMMARY"] = "Résumé"
 -- Summary's tooltip. Arguments: the game's own words for Need, Greed and Pass. The winner summary's sample line follows it.
 L["MENU_ROLL_MESSAGES_SUMMARY_DESCRIPTION"] =
-	"Masque les lignes de discussion du jeu pour chaque jet : qui a choisi %s, %s ou %s, et chaque nombre tiré. À la place, une ligne par objet indique le gagnant et son jet, comme ceci :"
+	"Masque les lignes de discussion du jeu indiquant qui a choisi %s, %s ou %s à chaque jet, ainsi que chaque nombre tiré. Affiche à la place une ligne par objet, avec le gagnant et son jet, comme ceci."
 L["MENU_ROLL_MESSAGES_STANDARD"] = "Standard"
 -- Arguments: the game's own words for Need, Greed and Pass.
 L["MENU_ROLL_MESSAGES_STANDARD_DESCRIPTION"] =
-	"Affiche les lignes de discussion du jeu pour chaque jet : qui a choisi %s, %s ou %s, chaque nombre tiré et qui a gagné."
+	"Affiche les lignes de discussion du jeu indiquant qui a choisi %s, %s ou %s à chaque jet, chaque nombre tiré et qui a gagné."
+-- The row's word while the game's roll lines are hidden and no winner summary prints, a mix only the Automated Rolls page makes.
+L["MENU_ROLL_MESSAGES_HIDDEN"] = "Masqués"
 
 -- Recent Rolls, after Roll Messages in Automated Rolls, and the heading of what it opens: the rolls since you entered this instance.
 L["MENU_RECENT_ROLLS"] = "Jets récents"
@@ -268,7 +290,7 @@ L["ITEM_LIST_FILTER_DESCRIPTION"] =
 L["ITEM_LIST_NO_MATCHES"] = "Aucun objet ne correspond à votre filtre."
 -- Shown in place of the rows when the Ignore List or Global Item Overrides is empty, since both refill at login.
 L["ITEM_LIST_EMPTY_REFILLS"] =
-	"Cette liste est vide : ses valeurs par défaut reviendront à votre prochaine connexion. Le bouton Valeurs par défaut les rétablit tout de suite."
+	"Cette liste est vide, ses valeurs par défaut reviendront donc à votre prochaine connexion. Le bouton Valeurs par défaut les rétablit tout de suite."
 
 -- The header over what the player just added to an item list, at its top until they filter it or close the window.
 L["ITEM_LIST_NEW"] = "Nouveaux"
@@ -388,7 +410,7 @@ L["MESSAGE_RAID_ROLL_PRINT"] = "%s a obtenu %d sur %d au jet de raid, ce qui tom
 -- The same, posted to group chat with plain names.
 L["MESSAGE_RAID_ROLL"] = "%s a obtenu %d sur %d au jet de raid, ce qui tombe sur %s"
 L["ROLL_MACRO_SWITCH_DESCRIPTION"] =
-	"Garde la macro %s dans vos macros générales : Clic gauche tire 1-100, Clic droit 1-99, Clic central un jet de raid. La désactiver la supprime."
+	"Garde la macro %s dans vos macros générales. Clic gauche tire 1-100, Clic droit 1-99, Clic central un jet de raid. La désactiver la supprime."
 --[[
     Printed to chat when Enable Roll Macro is switched on or off, or the macro
     can't be made. In ROLL_MACRO_ADDED the second %s is /m, the game's command
@@ -397,7 +419,7 @@ L["ROLL_MACRO_SWITCH_DESCRIPTION"] =
 L["ROLL_MACRO_ADDED"] = "La macro %s est dans vos macros générales. Tapez %s et glissez-la sur une barre d'action."
 L["ROLL_MACRO_REMOVED"] = "La macro %s a été supprimée."
 L["ROLL_MACRO_FULL_LOADING"] =
-	"Impossible d'ajouter la macro %s : vos macros générales sont pleines. Supprimez-en une, et elle sera ajoutée après votre prochain écran de chargement."
+	"Impossible d'ajouter la macro %s. Vos macros générales sont pleines. Supprimez-en une, et elle sera ajoutée après votre prochain écran de chargement."
 
 --------------------------------------------------------------------------------
 -- Options: Feedback & Support Panel
@@ -521,8 +543,8 @@ L["ROLLS_IN_PARTY"] = "En groupe"
 L["ROLLS_IN_RAID"] = "En raid"
 -- The caption of the quality row under In Party and under In Raid, shown while that roll isn't Manual.
 L["ROLLS_UP_TO_QUALITY"] = "Jusqu'à la qualité"
-L["ROLLS_THRESHOLD_CHOOSE"] = "%s : la qualité maximale sur laquelle GogoLoot lance les dés."
-L["ROLLS_ACTION_CHOOSE"] = "%s : le jet que fait GogoLoot. Manuel vous laisse le choix."
+L["ROLLS_THRESHOLD_CHOOSE"] = "La qualité maximale sur laquelle GogoLoot lance les dés (%s)."
+L["ROLLS_ACTION_CHOOSE"] = "Le jet que fait GogoLoot (%s). Manuel vous laisse le choix."
 -- A sub-row under In Party's and In Raid's Up to Quality, one setting each, and a row in the mini-map menu's Party and Raid flyouts.
 L["ROLLS_INCLUDE_BIND_ON_PICKUP"] = "Inclure Lié quand ramassé"
 L["ROLLS_INCLUDE_BIND_ON_PICKUP_DESCRIPTION"] =
@@ -536,7 +558,7 @@ L["ROLLS_PRINT_ITEM_DESCRIPTION"] =
 L["ROLLS_HIDE_MESSAGES"] = "Masquer les messages de jets"
 -- Arguments: the game's own words for Need, Greed and Pass.
 L["ROLLS_HIDE_MESSAGES_TOOLTIP"] =
-	"Masque les lignes de discussion du jeu pour chaque jet : qui a choisi %s, %s ou %s, et chaque nombre tiré. Ce que chaque gagnant a reçu reste dans la discussion."
+	"Masque les lignes de discussion du jeu indiquant qui a choisi %s, %s ou %s à chaque jet, ainsi que chaque nombre tiré. Ce que chaque gagnant a reçu reste dans la discussion."
 -- The dropdown beside Hide Roll Messages.
 L["ROLLS_WINNER_SUMMARY_PRINT"] = "Afficher le résumé des gagnants"
 L["ROLLS_WINNER_SUMMARY_NONE"] = "Ne pas afficher le résumé des gagnants"
@@ -596,7 +618,7 @@ L["CHARACTER_RULES_OTHER_GEAR_NOTE"] =
 L["CHARACTER_RULES_EVERYTHING_ELSE"] = "Tout le reste"
 L["CHARACTER_RULES_UNWANTED_ACTION"] = "Équipement non correspondant"
 L["CHARACTER_RULES_UNWANTED_ACTION_DESCRIPTION"] =
-	"Ce que GogoLoot fait des armures et armes qu'aucune case ci-dessus ne retient : Cupidité, vous les laisser (Manuel) ou Passer."
+	"Ce que GogoLoot fait des armures et armes qu'aucune case ci-dessus ne retient. Il peut faire Cupidité, vous les laisser (Manuel) ou Passer."
 L["CHARACTER_RULES_RESET"] = "Rétablir les valeurs de la classe"
 L["CHARACTER_RULES_RESET_DESCRIPTION"] = 'Remet les cases et "Tout le reste" de ce personnage aux valeurs de sa classe.'
 -- Argument: the game's own name for the character's class.
@@ -609,7 +631,7 @@ L["CHARACTER_RULES_LOW_LEVEL_OFF"] = "Désactivé"
 L["CHARACTER_RULES_LOW_LEVEL_BELOW"] = "Votre niveau - %d"
 -- Printed once per account, at the first login where Automated Rolls is on by default.
 L["MESSAGE_AUTOMATED_ROLLS_ON"] =
-	"Les Jets automatiques sont maintenant activés : l'équipement que veut chaque personnage vous est laissé pour lancer les dés, et le reste est joué en Cupidité. Modifiez-le dans Options > AddOns > GogoLoot > Jets automatiques."
+	"Les Jets automatiques sont maintenant activés. L'équipement que veut chaque personnage vous est laissé pour lancer les dés, et le reste est joué en Cupidité. Modifiez-le dans Options > AddOns > GogoLoot > Jets automatiques."
 
 --------------------------------------------------------------------------------
 -- Options: Automated Roll Preview Tooltips
@@ -619,7 +641,7 @@ L["TOOLTIP_ROLL_PREVIEW_DESCRIPTION"] =
 	"Ajoute à la fin de l'infobulle d'un objet ce que Jets automatiques lancerait dessus en groupe et en raid."
 L["TOOLTIP_ROLL_PREVIEW_ENABLE"] = "Activer l'aperçu des jets automatiques dans les infobulles"
 L["TOOLTIP_ROLL_PREVIEW_SWITCH_DESCRIPTION"] =
-	"Survolez un objet de vos sacs, ou cliquez sur un objet dans le chat, pour voir ce que Jets automatiques lancerait dessus en groupe et en raid."
+	"Survolez un objet de vos sacs, ou cliquez sur un objet dans la discussion, pour voir ce que Jets automatiques lancerait dessus en groupe et en raid."
 -- Heads the lines at the end of an item's tooltip, with GogoLoot on the right and a Party and a Raid row under it.
 L["ROLL_PREVIEW_TOOLTIP_HEADER"] = "Aperçu des jets automatiques"
 
@@ -647,7 +669,7 @@ L["SANITY_CHECK_CONTEXT"] = 'Jets selon vos réglages "%s".'
     its panel name (TAB_ITEM_OVERRIDES, TAB_CHARACTER_RULES).
 ]]
 L["SANITY_CHECK_MANUAL_ROLL"] = "Jet manuel"
-L["SANITY_CHECK_AUTOMATIC"] = "Automatique : %s"
+L["SANITY_CHECK_AUTOMATIC"] = "%s automatique"
 L["SANITY_CHECK_LOW_LEVEL"] = "Équipement de bas niveau"
 L["SANITY_CHECK_ROLLS_OFF"] = "Jets automatiques désactivés"
 L["SANITY_CHECK_QUALITY"] = "Jets en groupe et en raid"
@@ -667,12 +689,12 @@ L["ANNOUNCEMENTS_ENABLE_DESCRIPTION"] =
 	"Active ou désactive toutes les annonces. Désactivé, GogoLoot n'envoie rien à votre groupe ni à vos partenaires d'échange, pas même les objets que vous distribuez vous-même."
 
 -- Trade Announcements
-L["TRADE_DESCRIPTION"] = "Publie un résumé de chaque échange conclu : objets, enchantements et or."
+L["TRADE_DESCRIPTION"] = "Publie un résumé de chaque échange conclu, avec ses objets, enchantements et or."
 L["TRADE_ENABLE"] = "Activer les annonces d'échange"
 L["TRADE_ENABLE_DESCRIPTION"] =
 	"Publie un résumé à la fin d'un échange. La case Annoncer de la fenêtre d'échange est ce même réglage."
 L["TRADE_CONDITION_DESCRIPTION"] =
-	"Choisit quand les résumés d'échange sont publiés : toujours, en groupe ou en raid, ou seulement en raid."
+	"Choisit quand les résumés d'échange sont publiés, que ce soit toujours, en groupe ou en raid, ou seulement en raid."
 L["TRADE_CONDITION_ALWAYS"] = "Toujours"
 L["TRADE_CONDITION_PARTY_OR_RAID"] = "En groupe ou en raid"
 L["TRADE_CONDITION_RAID_ONLY"] = "En raid"
@@ -720,7 +742,7 @@ L["LOOT_TOASTS_SWITCH_DESCRIPTION"] =
 -- The checkbox under Enable Loot Toasts, and its tooltip.
 L["LOOT_TOASTS_TOOLTIPS_ENABLE"] = "Activer les infobulles des objets des notifications de butin"
 L["LOOT_TOASTS_TOOLTIPS_DESCRIPTION"] =
-	"Affiche l'infobulle d'un objet quand vous pointez sa notification. Désactivé, les notifications ignorent la souris : vous pouvez pointer et cliquer les monstres et les cadavres derrière elles."
+	"Affiche l'infobulle d'un objet quand vous pointez sa notification. Désactivé, les notifications ignorent la souris, pour que vous puissiez pointer et cliquer les monstres et les cadavres derrière elles."
 -- The checkbox under Enable Tooltips on Loot Toast Items: the game's own "You Won" window, shown only on clients that have one.
 L["LOOT_TOASTS_BLIZZARD_ROLL_WON_ENABLE"] = "Activer la fenêtre par défaut de Blizzard du gagnant du jet"
 L["LOOT_TOASTS_BLIZZARD_ROLL_WON_DESCRIPTION"] =
@@ -904,7 +926,7 @@ L["LOCKBOXES_SECTION_DESCRIPTION_NO_TOOLTIPS"] = "Un coffret ne s'ouvre pas tant
 L["LOCKBOXES_TOOLTIPS_ENABLE"] = "Activer les infobulles de coffrets"
 -- Argument: the game's own name for the Lockpicking skill.
 L["LOCKBOXES_TOOLTIPS_SKILL_DESCRIPTION"] =
-	"Ajoute à l'infobulle de chaque coffret la compétence %s qu'il requiert, où que vous le voyiez : vos sacs, la fenêtre de butin, la fenêtre d'échange et les liens dans la discussion."
+	"Ajoute à l'infobulle de chaque coffret la compétence %s qu'il requiert, où que vous le voyiez. Cela inclut vos sacs, la fenêtre de butin, la fenêtre d'échange et les liens dans la discussion."
 L["LOCKBOXES_TOOLTIPS_SCOPE_DESCRIPTION"] =
 	"Choisit si les infobulles de coffrets s'affichent seulement pour les Voleurs ou pour tous les personnages."
 L["LOCKBOXES_NOTIFICATIONS_ENABLE"] = "Activer les alertes de coffrets"
@@ -936,7 +958,7 @@ L["OPENABLE_ITEMS_DESCRIPTION"] =
 	"Tous les conteneurs que GogoLoot connaît, et ce que l'ouverture automatique en fait. Ignorer garde un conteneur fermé. Vos modifications s'appliquent à tous vos personnages."
 -- The Openables List's Restore Defaults: its tooltip and its confirmation.
 L["OPENABLE_ITEMS_RESTORE_DESCRIPTION"] =
-	"Rétablit la liste par défaut : chaque objet reprend son réglage par défaut, les objets retirés reviennent et les objets ajoutés disparaissent."
+	"Rétablit la liste par défaut. Chaque objet reprend son réglage par défaut, les objets retirés reviennent et les objets ajoutés disparaissent."
 L["OPENABLE_ITEMS_RESTORE_CONFIRM"] =
 	"Rétablir la liste par défaut ? Tous les réglages modifiés, et tous les objets ajoutés ou retirés, seront annulés."
 L["OPENABLE_ITEMS_ADD_DESCRIPTION"] =
@@ -944,7 +966,7 @@ L["OPENABLE_ITEMS_ADD_DESCRIPTION"] =
 L["OPENABLE_ITEMS_ADD_FROM_BAGS_DESCRIPTION"] =
 	"Ajoute à la liste un objet que vous portez, réglé sur Ouvrir. L'équipement et les sacs ne sont pas proposés, car les utiliser les équipe."
 L["OPENABLE_ITEMS_REMOVE_DESCRIPTION"] =
-	"Retire cet objet de la liste. GogoLoot le traite alors comme un objet ordinaire : jamais ouvert, et ramassé comme les autres."
+	"Retire cet objet de la liste. GogoLoot le traite alors comme un objet ordinaire, jamais ouvert et ramassé comme les autres."
 L["OPENABLE_ITEMS_REMOVE_CONFIRM"] = "Retirer cet objet de la liste ? Ajoutez-le de nouveau pour le récupérer."
 L["OPENABLE_ITEMS_ACTION_DESCRIPTION"] = "Définit ce que l'ouverture automatique fait de ce conteneur."
 
@@ -1012,7 +1034,7 @@ L["ROLL_CALL_NOBODY_LEFT"] = "Plus aucun jet ne compte pour %s. Il retourne sur 
 -- Arguments: the player, their roll, then the item.
 L["ROLL_CALL_DISQUALIFIED_NO_REASON"] = "J'ai disqualifié le jet de %s (%d) pour %s"
 -- The same with a reason. Arguments: the player, their roll, the item, then one of the ROLL_DISQUALIFY_REASON_ lines.
-L["ROLL_CALL_DISQUALIFIED_BECAUSE"] = "J'ai disqualifié le jet de %s (%d) pour %s : %s"
+L["ROLL_CALL_DISQUALIFIED_BECAUSE"] = "J'ai disqualifié le jet de %s (%d) pour %s (%s)"
 -- Arguments: the player, their roll, then the item.
 L["ROLL_CALL_RESTORED"] = "J'ai rétabli le jet de %s (%d) pour %s"
 -- Arguments: the item, then the seconds.
@@ -1034,7 +1056,7 @@ L["DROPS_POST_LINE"] = "%s: %s"
 --------------------------------------------------------------------------------
 
 -- Outside a group there's nobody to send to. Argument: the line a group would have seen.
-L["ROLL_CALL_SOLO_PREVIEW"] = "Vous n'êtes pas en groupe, ceci n'a donc été envoyé à personne : %s"
+L["ROLL_CALL_SOLO_PREVIEW"] = "Vous n'êtes pas en groupe, cette ligne n'a donc été envoyée à personne. %s"
 -- Arguments: the winner, then the item.
 L["ROLL_CALL_WON_PRINT"] =
 	"%s a gagné %s. Ouvrez un échange avec ce joueur et GogoLoot place l'objet dans la fenêtre."
@@ -1057,7 +1079,7 @@ L["ROLL_TAG_WINNER"] = "Gagnant"
 L["ROLL_TAG_HIGHEST"] = "Le plus haut pour l'instant"
 L["ROLL_TAG_TIED"] = "Égalité"
 
--- The reasons offered when the loot master disqualifies a roll, also sent after ROLL_CALL_DISQUALIFIED_BECAUSE's colon.
+-- The reasons offered when the loot master disqualifies a roll, also sent in ROLL_CALL_DISQUALIFIED_BECAUSE's parentheses.
 L["ROLL_DISQUALIFY_REASON_NOT_ELIGIBLE"] = "Pas éligible pour cet objet"
 L["ROLL_DISQUALIFY_REASON_ALREADY_WON"] = "A déjà gagné un objet ce soir"
 L["ROLL_DISQUALIFY_REASON_FOR_SOMEONE_ELSE"] = "Jet pour quelqu'un d'autre"
@@ -1176,7 +1198,7 @@ L["LOOT_MASTER_NOT_A_CANDIDATE"] = "%s ne peut pas recevoir %s depuis ce cadavre
 L["LOOT_MASTER_ADDED"] = "%s a rejoint la Liste des jets."
 L["LOOT_MASTER_NOT_TRADABLE"] = "%s ne peut pas être échangé, il ne peut donc pas aller dans la Liste des jets."
 -- Argument: how many joined.
-L["LOOT_MASTER_FLOOR_ADDED"] = "Objets du Butin au sol ajoutés à la Liste des jets : %d."
+L["LOOT_MASTER_FLOOR_ADDED"] = "Objets du Butin au sol ajoutés à la Liste des jets (%d)."
 L["LOOT_MASTER_OFF"] =
 	"Le Maître du butin est désactivé. Activez-le dans Options > AddOns > GogoLoot > Maître du butin."
 
@@ -1187,7 +1209,7 @@ L["LOOT_MASTER_TOOLTIP_WON_BY"] = "Gagné par %s avec %d."
 
 -- Floor Loot. The add box, filter and Add from Bags use the item lists' own words (ITEM_LIST_*).
 L["LOOT_MASTER_FLOOR_DESCRIPTION"] =
-	"Butin sans délai d'échange que vous voulez mettre en jeu : composants, recettes, équipement Lié quand équipé. La liste démarre vide, seul ce que vous ajoutez est donc mis en jeu. Un jet par pile."
+	"Butin sans délai d'échange que vous voulez mettre en jeu, comme des composants, des recettes et de l'équipement Lié quand équipé. La liste démarre vide, seul ce que vous ajoutez est donc mis en jeu. Un jet par pile."
 L["LOOT_MASTER_FLOOR_EMPTY"] =
 	"Rien ici pour l'instant. Choisissez dans Ajouter depuis les sacs, ou déposez un objet dans la case ci-dessus."
 -- Argument: how many the bags hold.
@@ -1214,7 +1236,7 @@ L["LOOT_MASTER_AWARDED_CLEAR"] = "Effacer"
 
 -- Soft Reserves, a placeholder for now.
 L["LOOT_MASTER_SOFT_RESERVES_DESCRIPTION"] =
-	"Collez ici une chaîne de réservations souples pour voir qui a réservé quoi. Bientôt disponible : cet onglet n'est qu'un espace réservé pour l'instant."
+	"Collez ici une chaîne de réservations souples pour voir qui a réservé quoi. Bientôt disponible. Cet onglet n'est qu'un espace réservé pour l'instant."
 L["LOOT_MASTER_SOFT_RESERVES_PLACEHOLDER"] = "L'import des réservations souples n'est pas encore prêt."
 L["LOOT_MASTER_SOFT_RESERVES_IMPORT"] = "Importer"
 
@@ -1233,7 +1255,7 @@ L["LOOT_TRACKER_SPOTTED"] = "Repéré dans la discussion (%s)"
 L["LOOT_TRACKER_SECONDS_LEFT"] = "%d s restantes"
 -- A roll called without GogoLoot. Argument: who called it.
 L["LOOT_TRACKER_UNSYNCED_NOTE"] =
-	"%s n'utilise pas GogoLoot, voici donc les jets vus dans la discussion, vérifiés selon les règles habituelles : 1-100, premier jet seulement. Celui qui a lancé l'appel a le dernier mot."
+	"%s n'utilise pas GogoLoot, voici donc les jets vus dans la discussion, vérifiés selon les règles habituelles (1-100, premier jet seulement). Celui qui a lancé l'appel a le dernier mot."
 L["LOOT_TRACKER_ON_HOLD"] = "En attente. Attendez l'appel pour relancer."
 L["LOOT_TRACKER_TIE_BREAK_ROLLS"] = "Jets de départage"
 -- A finished roll's heading. Arguments: the winner, then the winning roll.
@@ -1346,7 +1368,7 @@ L["LOOT_MASTER_FLOOR_PANEL_DESCRIPTION"] =
 	"Le Butin au sol démarre vide et ne contient que ce que vous ajoutez. Ajouter depuis les sacs liste d'abord ce que vous avez ramassé dans cette instance."
 L["LOOT_MASTER_FLOOR_DROP_WHEN_GONE"] = "Retirer les objets quand ils quittent mes sacs"
 L["LOOT_MASTER_FLOOR_DROP_WHEN_GONE_DESCRIPTION"] =
-	"Retire un objet du Butin au sol quand il ne vous en reste plus : échangé, vendu ou utilisé."
+	"Retire un objet du Butin au sol quand il ne vous en reste plus, qu'il soit échangé, vendu ou utilisé."
 L["LOOT_MASTER_FLOOR_CLEAR_ON_LEAVE"] = "Vider le Butin au sol quand je quitte le raid"
 L["LOOT_MASTER_FLOOR_CLEAR_ON_LEAVE_DESCRIPTION"] = "Commence chaque raid avec une liste Butin au sol vide."
 

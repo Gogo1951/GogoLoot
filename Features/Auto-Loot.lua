@@ -2,7 +2,15 @@
 -- GogoLoot Auto Loot
 --------------------------------------------------------------------------------
 
--- Enforced silently while Speedy Loot or Automated Opening is on: both switch descriptions disclose it.
+--[[
+    Speedy Loot and Automated Opening both depend on the game's Auto Loot
+    setting: Speedy Loot only speeds up what Auto Loot takes, and a container
+    Automated Opening opens would otherwise sit in an open loot window. So the
+    autoLootDefault CVar is enforced while either feature is on, and the two
+    feature toggles are the opt-out every enforced write has to carry. The
+    write only ever fires when the CVar is actually off, and prints nothing:
+    both features' descriptions and README.md disclose it.
+]]
 local _, ns = ...
 
 ---@return boolean

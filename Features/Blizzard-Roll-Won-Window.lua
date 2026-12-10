@@ -4,9 +4,21 @@
 local _, ns = ...
 
 --[[
-    Only this event: SHOW_LOOT_TOAST also feeds the money and currency alerts.
-    Whether AlertFrame listened is read once, before the first touch, so a
-    Classic client, which never registers it, is never made to.
+    WoW Forever's AlertFrame listens for LOOT_ITEM_ROLL_WON and answers with
+    its "You Won" window (LootAlertSystem, the roll type and winning roll on
+    it), a second, unmatched copy of what the toasts already say. The Classic
+    clients' AlertFrame never registers the event (Gethe/wow-ui-source,
+    Blizzard_FrameXML/Classic/AlertFrames.lua on the Era, Anniversary and
+    Mists branches), so there is no window there and no option either.
+
+    With Enable Loot Toasts on and Enable Blizzard Default Roll Winner Window
+    off, GogoLoot unregisters that one event from AlertFrame, and registers it
+    back with either changed. Only that event: SHOW_LOOT_TOAST also feeds the
+    money, currency and other loot alerts, which stay, and other add-ons' own
+    registrations (Memento's screenshots) are untouched. AlertFrame isn't
+    protected, so flipping its events taints nothing, in combat or out.
+    Whether it listened is read once, before GogoLoot first touches it, so a
+    client whose AlertFrame never did is never made to.
 ]]
 local ROLL_WON_EVENT = "LOOT_ITEM_ROLL_WON"
 local blizzardRollWonListens

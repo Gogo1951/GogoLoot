@@ -3,6 +3,17 @@
 --------------------------------------------------------------------------------
 
 --[[
+    Whenever anyone in the group raid rolls (a plain /roll from 1 to exactly
+    the number of players in the group), GogoLoot names the player the number
+    lands on, counted down the raid or party list: in a raid the roll's place
+    in the raid roster, in a party 1 for the player and 2 to 5 for party1 to
+    party4, as the party frames list them.
+
+    Me Only, the default, prints it to the player. Group Chat posts it instead,
+    since the sent line shows in the player's own chat too. With Loot
+    Announcements off, the master switch over everything GogoLoot posts, Group
+    Chat prints instead.
+
     Only CHAT_MSG_SYSTEM is read for a roll: anyone can type a roll's words in
     normal chat. So several GogoLoot users don't all post the same roll, each
     sends a claim with its roster place, waits ns.RAID_ROLL_CLAIM_WAIT, and
@@ -115,15 +126,24 @@ local function ForgetOldClaims(now)
 	end
 end
 
+--[[
+    In a party every client counts itself first, so every claim says place 1;
+    an equal place goes to the sender whose name sorts first, so one posts.
+]]
 ---@param key string
 ---@param place number
+---@param senderKey string|nil # the claimant's normalized name
 ---@return nil
-local function RecordClaim(key, place)
+local function RecordClaim(key, place, senderKey)
 	local now = GetTime()
 	ForgetOldClaims(now)
 	local claim = claims[key]
-	if not claim or place < claim.place then
-		claims[key] = { heardAt = now, place = place }
+	if
+		not claim
+		or place < claim.place
+		or (place == claim.place and senderKey and (not claim.sender or senderKey < claim.sender))
+	then
+		claims[key] = { heardAt = now, place = place, sender = senderKey }
 	end
 end
 
@@ -141,10 +161,17 @@ end
 -- The winner is read with the roll, so a roster change during the wait can't move it.
 local function PostWhenUnclaimed(key, roller, roll, groupSize, winner)
 	local ownPlace = RosterPlace(OwnName()) or 1
+	local ownKey = ns:NormalizePlayerName(OwnName())
 	SendClaim(key, ownPlace)
 	ns:After("raidRollWinner:" .. key, ns.RAID_ROLL_CLAIM_WAIT, function()
 		local claim = claims[key]
-		if claim and claim.place < ownPlace then
+		if
+			claim
+			and (
+				claim.place < ownPlace
+				or (claim.place == ownPlace and claim.sender and ownKey and claim.sender < ownKey)
+			)
+		then
 			return
 		end
 		ns:Announce(
@@ -198,10 +225,11 @@ local function OnChatMsgAddon(prefix, message, _, sender)
 	end
 	local body = message:sub(#kindPrefix + 1)
 	local place, key = body:match("^(%d+)" .. CLAIM_SEPARATOR .. "(.+)$")
+	local senderKey = sender and ns:NormalizePlayerName(sender)
 	if place then
-		RecordClaim(key, tonumber(place))
+		RecordClaim(key, tonumber(place), senderKey)
 	else
-		RecordClaim(body, 0)
+		RecordClaim(body, 0, senderKey)
 	end
 end
 

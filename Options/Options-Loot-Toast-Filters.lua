@@ -224,7 +224,11 @@ function ns.BuildLootToastFilterOptions()
 		end
 	end
 
-	-- Bag Count reads the player's own bags, so it has no Group box.
+	--[[
+        Two rows about what a toast says rather than which loot gets one, in the
+        grid's own columns, so their boxes line up under every other Mine and
+        Group box. Bag Count reads the player's own bags, so it has no Group box.
+    ]]
 	Add(
 		"filterRow_BAG_COUNT",
 		ToastTextRow("LOOT_TOASTS_FILTER_BAG_COUNT", {

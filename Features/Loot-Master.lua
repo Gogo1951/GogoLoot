@@ -754,7 +754,14 @@ ns:RegisterModuleEvent("GROUP_ROSTER_UPDATE", OnRosterUpdate)
 -- Master Looter: Items Still on the Corpse
 --------------------------------------------------------------------------------
 
--- Added a moment after the loot window opens, so Automated Master Looting's hand-outs have left first.
+--[[
+    While the Master Looter has a loot window open, the items at or above the
+    loot threshold that are still on the corpse join the Roll List tagged On
+    Corpse, a moment after the window opens so Automated Master Looting's
+    hand-outs have left first. The winner gets theirs straight from the corpse.
+    They leave when the window closes, apart from one already won or being
+    rolled for, which waits for the window to open again.
+]]
 local function CorpseKey(itemLink, slotIndex)
 	return "corpse:" .. itemLink .. "@" .. slotIndex
 end

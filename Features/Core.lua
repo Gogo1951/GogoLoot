@@ -54,8 +54,19 @@ end
 --------------------------------------------------------------------------------
 
 --[[
-    ns.db.global holds what a profile switch, reset or delete must never touch.
-    AceDB applies ns.DATABASE_DEFAULTS: there is no manual defaults merge.
+    GogoLootDB is an AceDB-3.0 database: every profile is stored account-wide in
+    GogoLootDB.profiles, each character's active profile choice in
+    GogoLootDB.profileKeys. Loot policy, the mini-map button and the loot
+    toasts' look live inside the active profile (ns.db.profile). The
+    account-wide records (the global table in Data/Default-Settings.lua: the
+    notices, Speedy Loot, the Roll Macro, the Openables List changes and where
+    the toasts and loot windows sit) live in ns.db.global instead, so
+    switching, resetting, or deleting a profile never touches them: they are
+    decisions about the client, the items and the screen rather than about a
+    loot setup. What belongs to one character lives in ns.db.char.
+
+    Defaults come from ns.DATABASE_DEFAULTS in Data/Default-Settings.lua. There
+    is no manual defaults merge anywhere in the add-on.
 ]]
 
 -- Deliberate: an empty item list means "never configured" and is re-seeded.
@@ -112,9 +123,15 @@ local eventFrame = CreateFrame("Frame", "GogoLootEventFrame", UIParent)
 ns.eventHandlers = {}
 
 --[[
-    Every event the add-on registers, sorted. Diagnostics reads this list rather
-    than the live handler table, so it also sees on-demand, self-unregistering
-    events. RegisterModuleEvent warns on an event missing from here.
+    The exported single source of truth for every event the add-on registers.
+    Core's dispatcher fans out from ns.eventHandlers, and the diagnostics Event
+    Registration probe (Diagnostics/Code-Reports.lua) reads THIS list, so the probe
+    can never drift from the events the add-on actually uses — including
+    on-demand, self-unregistering ones like the item lists'
+    GET_ITEM_INFO_RECEIVED watcher, which would be absent from the live handler
+    table at probe time. Update this list whenever a module starts registering a
+    new event: RegisterModuleEvent prints a developer warning if handed an event
+    missing from here. Kept sorted alphabetically.
 ]]
 ns.EVENT_NAMES = {
 	"ADDON_LOADED",
@@ -188,11 +205,16 @@ local function PrintDeveloperWarning(warning)
 end
 
 --[[
-    One frame carries one unit filter per event: every handler on a unit event
-    hears the first registration's unit, and a different one warns once.
+    `unit` registers through RegisterUnitEvent, so the frame wakes only for that
+    unit: UNIT_SPELLCAST_SUCCEEDED fires for every caster in range, and only the
+    player's own casts matter. One frame carries one filter per event, so every
+    handler on a unit event shares the first registration's unit; asking for a
+    different one warns once rather than silently hearing the wrong unit.
 
-    An event this client doesn't have is dropped with its handler: RegisterEvent
-    would error and stop the asking file mid-load. Diagnostics reports it.
+    An event this client doesn't have is never registered: RegisterEvent errors
+    on an unknown name, which would stop the file that asked partway through its
+    load. Its handler is dropped with it, and the Event Registration probe in
+    Diagnostics reports the name as invalid on this client.
 ]]
 ---@param eventName string
 ---@param handlerFunction function
@@ -251,6 +273,7 @@ function ns:UnregisterModuleEvent(eventName, handlerFunction)
 end
 
 eventFrame:SetScript("OnEvent", function(self, eventName, ...)
+	-- Diagnostics event-log tap: one boolean check gates all work, so this costs nothing when logging is off.
 	if ns.diagnostics.logging then
 		ns:LogEvent(eventName, ...)
 	end
@@ -276,9 +299,11 @@ local function RecordCharacterClass()
 end
 
 --[[
-    AceDB keys a character "Name - Realm" on realm clients and "First Last" on
-    WoW Forever, so a key shaped the other way came from a copied WTF folder and
-    is silently dropped, with its profile unless someone still uses it.
+    Characters from another game version, dropped without a word. AceDB keys
+    a character "Name - Realm" on realm clients and "First Last" on the
+    realm-free ones (WoW Forever), so a saved key shaped the other way from
+    the one being played came from a copied WTF folder: its char section,
+    its profile choice and, unless someone still uses it, its own profile go.
 ]]
 local REALM_KEY_SEPARATOR = " - "
 
@@ -398,6 +423,120 @@ local function SplitBindOnPickupByContext()
 	end
 end
 
+--------------------------------------------------------------------------------
+-- Open Sesame Handover
+--------------------------------------------------------------------------------
+
+--[[
+    Open Sesame is now part of GogoLoot. Handover-Kit keeps a copy of its saved
+    settings, fills each profile and the account in from it once, and turns it
+    off for every character. Its welcome-line switch and mini-map button are
+    not carried over.
+]]
+-- Open Sesame's own AceDB defaults (its Data/Default-Settings.lua), less showWelcome and minimap.
+local OPEN_SESAME_DEFAULTS = {
+	profile = {
+		autoOpen = true,
+		autoOpenWhere = "ALWAYS",
+		autoOpenGroup = "ALWAYS",
+		speedyLoot = true,
+		lockboxTooltips = true,
+		lockboxTooltipsScope = "ROGUES",
+		lootSounds = true,
+		lootSoundThreshold = 2,
+		pickPocketSound = true,
+		lockboxNotifications = true,
+		lockboxNotificationsScope = "ROGUES",
+		ignoreListNotifications = true,
+	},
+	global = {
+		ignoreList = {},
+	},
+}
+
+-- Open Sesame's profile key -> GogoLoot's: the same name, but for the Ignore List notice.
+local OPEN_SESAME_PROFILE_KEYS = {
+	autoOpen = "autoOpen",
+	autoOpenWhere = "autoOpenWhere",
+	autoOpenGroup = "autoOpenGroup",
+	lockboxTooltips = "lockboxTooltips",
+	lockboxTooltipsScope = "lockboxTooltipsScope",
+	lockboxNotifications = "lockboxNotifications",
+	lockboxNotificationsScope = "lockboxNotificationsScope",
+	lootSounds = "lootSounds",
+	lootSoundThreshold = "lootSoundThreshold",
+	pickPocketSound = "pickPocketSound",
+	ignoreListNotifications = "openingIgnoreNotifications",
+}
+
+-- The values GogoLoot's choice settings accept; any other key takes a value of its own type.
+local OPEN_SESAME_CHOICES = {
+	autoOpenWhere = { ALWAYS = true, OUTSIDE_INSTANCES = true },
+	autoOpenGroup = { ALWAYS = true, SOLO_ONLY = true },
+	lockboxTooltipsScope = { ROGUES = true, ALL = true },
+	lockboxNotificationsScope = { ROGUES = true, ALL = true },
+	lootSoundThreshold = { [2] = true, [3] = true, [4] = true }, -- the Loot Sounds dropdown's qualities
+}
+
+---@param key string # GogoLoot's key
+---@param value any
+---@param current any # GogoLoot's value now
+---@return boolean
+local function IsAcceptedValue(key, value, current)
+	local choices = OPEN_SESAME_CHOICES[key]
+	if choices then
+		return choices[value] == true
+	end
+	return value ~= nil and type(value) == type(current)
+end
+
+---@param data table
+---@param oldProfileName string
+---@return table|nil
+local function OpenSesameProfile(data, oldProfileName)
+	local profile = type(data.profiles) == "table" and data.profiles[oldProfileName]
+	return type(profile) == "table" and profile or nil
+end
+
+---@return nil
+local function TakeOverOpenSesame()
+	ns.HandoverKit.TakeOver({
+		folder = "Open-Sesame",
+		title = "Open Sesame",
+		savedVariables = "OpenSesameDB",
+		db = ns.db,
+		defaults = OPEN_SESAME_DEFAULTS,
+		applyProfile = function(data, oldProfileName)
+			local old = OpenSesameProfile(data, oldProfileName)
+			if not old then
+				return
+			end
+			local profile = ns.db.profile
+			for oldKey, key in pairs(OPEN_SESAME_PROFILE_KEYS) do
+				if IsAcceptedValue(key, old[oldKey], profile[key]) then
+					profile[key] = old[oldKey]
+				end
+			end
+		end,
+		applyAccount = function(data, oldProfileName)
+			local old = OpenSesameProfile(data, oldProfileName)
+			if old and IsAcceptedValue("speedyLoot", old.speedyLoot, ns.db.global.speedyLoot) then
+				ns.db.global.speedyLoot = old.speedyLoot
+			end
+			-- Only an item GogoLoot would open is held back; an empty list carries nothing.
+			local ignoreList = type(data.global) == "table" and data.global.ignoreList
+			if type(ignoreList) ~= "table" then
+				return
+			end
+			for itemIdentifier, ignored in pairs(ignoreList) do
+				if ignored and ns:GetOpeningAction(itemIdentifier) == ns.OPENING_OPEN then
+					ns.db.global.openingActions[itemIdentifier] = ns.OPENING_IGNORE
+				end
+			end
+		end,
+	})
+end
+
 local function OnAddonLoaded(loadedAddonName)
 	if loadedAddonName ~= ADDON_NAME then
 		return
@@ -405,9 +544,9 @@ local function OnAddonLoaded(loadedAddonName)
 
 	ns.db = LibStub("AceDB-3.0"):New("GogoLootDB", ns.DATABASE_DEFAULTS, true)
 	PruneOtherClientCharacters()
+	TakeOverOpenSesame()
 	RebuildEmptyItemLists()
 	RecordCharacterClass()
-	ns.DropOldCharacterRules() -- MIGRATION (remove after 2026-12-07)
 	ns.DropRetiredCharacterRuleKeys() -- MIGRATION (remove after 2026-12-16)
 	MoveMinimapPositionToProfile() -- MIGRATION (remove after 2026-12-16)
 	SplitBindOnPickupByContext() -- MIGRATION (remove after 2026-12-16)

@@ -7,7 +7,12 @@ local CountKeys = ns.CountDiagnosticKeys
 -- API Endpoints
 --------------------------------------------------------------------------------
 
--- Read-only, no protected calls. Modern and legacy halves are separate rows, so a FAIL on one shows this client's branch.
+--[[
+    Read-only, no protected calls. One row per API GogoLoot calls or guards,
+    wherever it lives, plus the globals its core loop can't run without.
+    Modern and legacy halves are separate rows, so a FAIL on one shows this
+    client's branch. Validate-Data.lua appends the readers its own export uses.
+]]
 local function GlobalIsType(globalName, expectedType)
 	return function()
 		return type(_G[globalName]) == expectedType
@@ -34,6 +39,13 @@ ns.DIAGNOSTIC_API_CHECKS = {
 	{ "C_AddOns.GetAddOnInfo", MemberIsFunction("C_AddOns", "GetAddOnInfo") },
 	{ "C_AddOns.GetNumAddOns", MemberIsFunction("C_AddOns", "GetNumAddOns") },
 	{ "C_AddOns.IsAddOnLoaded", MemberIsFunction("C_AddOns", "IsAddOnLoaded") },
+
+	-- Handover-Kit: taking Open Sesame over (Features/Core.lua), its disable and its reload popup.
+	{ "IsAddOnLoaded (legacy)", GlobalIsType("IsAddOnLoaded", "function") },
+	{ "C_AddOns.DisableAddOn", MemberIsFunction("C_AddOns", "DisableAddOn") },
+	{ "DisableAddOn (legacy)", GlobalIsType("DisableAddOn", "function") },
+	{ "StaticPopup_Show", GlobalIsType("StaticPopup_Show", "function") },
+	{ "ReloadUI", GlobalIsType("ReloadUI", "function") },
 
 	-- Season of Discovery detection — Flavor.lua
 	{ "C_Seasons.GetActiveSeason", MemberIsFunction("C_Seasons", "GetActiveSeason") },
@@ -523,7 +535,11 @@ ns.DIAGNOSTIC_API_CHECKS = {
 	{ "CURRENCY_GAINED_MULTIPLE_BONUS (string)", GlobalIsType("CURRENCY_GAINED_MULTIPLE_BONUS", "string") },
 	{ "C_CurrencyInfo.GetCurrencyInfo", MemberIsFunction("C_CurrencyInfo", "GetCurrencyInfo") },
 
-	-- The core roll lines every client prints — Utilities-Chat-Lines.lua; a FAIL means that line goes unread there.
+	--[[
+	    The core roll lines every client prints — Utilities-Chat-Lines.lua; a
+	    FAIL means that line goes unread there. The others (Disenchant, the
+	    quiet won lines) are read only where the client has them.
+	]]
 	{ "LOOT_ROLL_NEED (string)", GlobalIsType("LOOT_ROLL_NEED", "string") },
 	{ "LOOT_ROLL_GREED (string)", GlobalIsType("LOOT_ROLL_GREED", "string") },
 	{ "LOOT_ROLL_PASSED (string)", GlobalIsType("LOOT_ROLL_PASSED", "string") },
@@ -548,7 +564,8 @@ ns.DIAGNOSTIC_API_CHECKS = {
 	--[[
 	    Tradable Gear Tint — Tint-Tradable-Gear.lua: the tooltip's trade clock
 	    and the bag redraw it hooks, legacy or modern frames, so a FAIL on one
-	    of that pair is expected.
+	    of that pair is expected; Loot Method lists the bag windows it hooked.
+	    The clock counts down against the server time, else the computer's own.
 	]]
 	{ "BIND_TRADE_TIME_REMAINING (string)", GlobalIsType("BIND_TRADE_TIME_REMAINING", "string") },
 	{ "INT_SPELL_DURATION_HOURS (string)", GlobalIsType("INT_SPELL_DURATION_HOURS", "string") },
@@ -627,8 +644,10 @@ ns.DIAGNOSTIC_API_CHECKS = {
 	-- The Rogue's class name in the Lockboxes text and the Locked reason
 	{ "LOCALIZED_CLASS_NAMES_MALE (table)", GlobalIsType("LOCALIZED_CLASS_NAMES_MALE", "table") },
 	--[[
-	    Proves bindType's return position: a FAIL with the Hearthstone cached
-	    means the Bind on Pickup reads take the wrong return on this client.
+	    Proves bindType's return position rather than trusting it: the probe
+	    item is Bind on Pickup and in every bag, so a FAIL here with the
+	    Hearthstone cached means the Bind on Pickup reads take the wrong return
+	    on this client.
 	]]
 	{
 		"C_Item.GetItemInfo bindType (14th return) on the Hearthstone",
@@ -1069,7 +1088,11 @@ function ns:BuildLootMethodReport()
 		AppendOpenLootWindow(lines)
 	end
 
-	-- Ids are per flavor, so NOT FOUND is a result this client never reports. One walk serves both tables.
+	--[[
+	    Ids are per flavor and looked up by name, so a constant that resolves
+	    to nothing here is a result this client never reports. One walk serves
+	    both tables, so the two blocks can't disagree about the message count.
+	]]
 	lines[#lines + 1] = ""
 	if type(ns.GetGameMessageInfo) ~= "function" then
 		lines[#lines + 1] = "Game message ids: GetGameMessageInfo not available"
@@ -1177,7 +1200,11 @@ local function AppendBagSpaceLines(lines)
 	)
 end
 
--- Bottom first, as the pass walks it; STACK, CARRIED and FAMILY are what TakeSpaceFor weighs.
+--[[
+    Bottom first, as the pass walks it. A LOCKED slot is skipped; a Bind on
+    Pickup or not-yet-loaded item keeps the window up. STACK, CARRIED and
+    FAMILY are what TakeSpaceFor weighs.
+]]
 local function AppendSpeedyLootSlots(lines)
 	local slotCount = GetNumLootItems()
 	if slotCount == 0 then
@@ -1217,7 +1244,12 @@ local function AppendSpeedyLootSlots(lines)
 	)
 end
 
--- GetModifiedClick is read through _G and may be nil: GogoLoot itself never calls it.
+--[[
+    Speedy Loot acts on LOOT_READY only with its switch on, not as master
+    looter, and when Auto Loot and the auto-loot modifier disagree.
+    GetModifiedClick is read through _G and may be nil: GogoLoot itself never
+    calls it.
+]]
 function ns:BuildSpeedyLootContextReport()
 	local lines = { GetClientHeader(), "" }
 	AppendProfileLines(lines)
@@ -1433,6 +1465,24 @@ function ns:BuildOpeningContextReport()
 		"Open Sesame: %s",
 		C_AddOns.IsAddOnLoaded(OPEN_SESAME_FOLDER) and "LOADED (it opens the same containers)" or "not loaded"
 	)
+	-- Handover-Kit's takeover of Open Sesame (Features/Core.lua), recorded in global.handover.
+	local handover = ns.db.global.handover
+	local record = type(handover) == "table" and handover[OPEN_SESAME_FOLDER] or nil
+	local copy = type(record) == "table" and type(record.copy) == "table" and record.copy or nil
+	lines[#lines + 1] = string.format(
+		"Open Sesame handover: OpenSesameDB present %s, settings copied %s, account settings applied %s",
+		YesNo(type(_G.OpenSesameDB) == "table"),
+		YesNo(copy),
+		YesNo(type(record) == "table" and record.account == true)
+	)
+	-- As TakeOver (Features/Handover-Kit.lua) picks it: this character's Open Sesame profile, else Default.
+	local oldProfileKeys = copy and type(copy.profileKeys) == "table" and copy.profileKeys or nil
+	local profilesApplied = type(record) == "table" and type(record.profiles) == "table" and record.profiles or nil
+	lines[#lines + 1] = string.format(
+		"  Open Sesame profile this character used: %s // its settings applied to this profile: %s",
+		copy and tostring(oldProfileKeys and oldProfileKeys[ns.db.keys.char] or "Default") or "n/a",
+		YesNo(profilesApplied and profilesApplied[ns.db:GetCurrentProfile()] == true)
+	)
 	return table.concat(lines, "\n")
 end
 
@@ -1567,7 +1617,11 @@ local function SavedRules()
 	return #saved > 0 and table.concat(saved, ", ") or nil
 end
 
--- Must match ROLL_RETRY_TIMER_PREFIX in Features/Automated-Rolls.lua.
+--[[
+    An open roll is checked as the roll handler checks it: a Need with no Need
+    open falls back to Greed, and nothing rolls without Greed. Must match
+    ROLL_RETRY_TIMER_PREFIX in Features/Automated-Rolls.lua.
+]]
 local ROLL_RETRY_TIMER_PREFIX = "GogoLoot.RollRetry."
 
 -- Roll Verdicts' reading of one item (below), which each open roll gives too.
@@ -1608,7 +1662,10 @@ local function AppendOpenRolls(lines)
 	end
 end
 
--- An Equip spell not loaded yet builds no pattern, so its stat goes unseen on an Equip line.
+--[[
+    An Equip spell not loaded yet builds no pattern, so its stat goes unseen
+    on an Equip line. Read before Roll Verdicts and Gear Stats ask for them.
+]]
 local function EquipSpellsLoaded()
 	local loaded, total = 0, 0
 	local canRead = type(C_Spell) == "table" and type(C_Spell.GetSpellDescription) == "function"
@@ -1622,7 +1679,11 @@ local function EquipSpellsLoaded()
 	return loaded, total
 end
 
--- CheckRollSafety (Features/Automated-Rolls.lua) also stays quiet on a /reload or a quick same-instance return; this can't see that.
+--[[
+    CheckRollSafety (Features/Automated-Rolls.lua) also stays quiet on a
+    /reload and on a return to the same instance with the same roll within
+    half an hour, which this can't see.
+]]
 local SAFETY_WARNING_ROLLS = { [ns.NEED] = true, [ns.PASS] = true }
 
 local function AppendRollSafetyLines(lines, profile)
@@ -2097,7 +2158,11 @@ local GROUP_LINE_FORMATS = {
 	{ "LOOT_ITEM_PUSHED_MULTIPLE", EXAMPLE_COUNT },
 }
 
--- Through the parsers alone, never RecordRollLine, which stores what it reads.
+--[[
+    Whether a roll reader would claim a loot line, which the toast handler
+    would then drop. Read through the parsers alone, never RecordRollLine,
+    which stores what it reads.
+]]
 local function RollClaim(line)
 	if select(4, ns.ParseRollResultMessage(line)) then
 		return "a roll result"
@@ -2549,8 +2614,12 @@ local function AppendRaidRollLines(lines, groupSize)
 		"  Roster places as it reads them (a nil roller or winner stops it): %s",
 		#places > 0 and table.concat(places, ", ") or "none"
 	)
-	lines[#lines + 1] =
-		string.format("  Your own place: %s", ownPlace and tostring(ownPlace) or "not found (claims place 1)")
+	-- Two claims at one place (in a party every client counts itself first) go to the name that sorts first.
+	lines[#lines + 1] = string.format(
+		"  Your own place: %s // your name as a tie on place is broken: %s",
+		ownPlace and tostring(ownPlace) or "not found (claims place 1)",
+		tostring(ownName)
+	)
 	local isRegistered = C_ChatInfo.IsAddonMessagePrefixRegistered
 	lines[#lines + 1] = string.format(
 		"  Add-on channel prefix %q registered: %s, claim wait %ss",
@@ -2680,7 +2749,12 @@ end
 -- Name Lookups
 --------------------------------------------------------------------------------
 
--- Read exactly as the features read them; a row whose name loads late (a spell) adds `request`, which the report polls.
+--[[
+    The Game Names report: every name GogoLoot shows or matches, read exactly
+    as the features read it. A NIL on a chat format is a line that goes unread
+    on this client. A row whose name loads late (a spell) adds `request`,
+    which the report calls and polls.
+]]
 local function UiLabel(constant)
 	return {
 		constant = constant,
@@ -2919,11 +2993,14 @@ ns.DIAGNOSTIC_SAVED_SUMMARY_KEYS = {
 --------------------------------------------------------------------------------
 
 --[[
-    One entry per flavor-folder file; `label` is the file stem. `table` is a
-    name, not a reference, so a table this folder never built still gets a
-    row. `kind` "other" is ids no client API looks up. rowId(key, row) copes
-    with the three table shapes. dataColumns, { header, getter(key, row) },
-    set the file's values beside the client's.
+    One entry per flavor-folder file; `label` is the file stem, so
+    ns.DataSourceFileName can name the file this client's folder built, and
+    one manifest serves every flavor. `table` is a name, not a reference, so
+    a table this folder never built still gets a row. `kind` "other" is ids
+    no client API looks up. rowId(key, row) copes with the three table
+    shapes. dataColumns, { header, getter(key, row) }, set the file's values
+    beside the client's. Adding a data file adds an entry here, and the panel
+    and the validator pick it up with no second list.
 ]]
 local function FirstFieldIsId(_, row)
 	return type(row) == "table" and row[1] or nil

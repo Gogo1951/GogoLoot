@@ -194,6 +194,7 @@ local function FilterWidgetConstructor()
 	editbox:SetScript("OnEnter", FilterBox_OnEnter)
 	editbox:SetScript("OnLeave", FilterBox_OnLeave)
 
+	-- The same small gray hint as the add box above it (GogoLoot_ItemListAdd), so the two boxes match.
 	local placeholder = editbox:CreateFontString(nil, "ARTWORK", "GameFontDisableSmall")
 	placeholder:SetPoint("LEFT", editbox, "LEFT", 0, 0)
 	placeholder:SetPoint("RIGHT", editbox, "RIGHT", 0, 0)
@@ -235,7 +236,8 @@ AceGUI:RegisterWidgetType(filterWidgetType, FilterWidgetConstructor, filterWidge
 --[[
     The Add button means adding never depends on knowing to press Enter. The
     button, Enter, a drop and a click with an item on the cursor all fire
-    OnEnterPressed, which reaches the entry's set.
+    OnEnterPressed, which reaches the entry's set. The button and the box show
+    the entry's one tooltip, being two halves of one control.
 ]]
 local addWidgetType = ns.ITEM_LIST_ADD_WIDGET_TYPE
 local addWidgetVersion = 1
@@ -361,6 +363,7 @@ local function AddWidgetConstructor()
 		math.max(ADD_BUTTON_MIN_WIDTH, MeasureCaptionPixels(L["ITEM_LIST_ADD_BUTTON"]) + ADD_BUTTON_CAPTION_PADDING),
 		ADD_BUTTON_HEIGHT
 	)
+	-- Ends where the filter's box below it does.
 	button:SetPoint("RIGHT", frame, "RIGHT", -FILTER_BOX_RIGHT_INSET, 0)
 	button:SetScript("OnClick", AddButton_OnClick)
 	button:SetScript("OnEnter", AddControl_OnEnter)
@@ -371,6 +374,7 @@ local function AddWidgetConstructor()
 	editbox:SetFontObject(ChatFontNormal)
 	editbox:SetTextInsets(0, 0, FILTER_BOX_TEXT_INSET, FILTER_BOX_TEXT_INSET)
 	editbox:SetHeight(FILTER_BOX_HEIGHT)
+	-- Over the filter's box, clear of its magnifying glass, so the two boxes stack in one column.
 	editbox:SetPoint("LEFT", frame, "LEFT", FILTER_BOX_LEFT, 0)
 	editbox:SetPoint("RIGHT", button, "LEFT", ADD_BOX_BUTTON_OVERLAP, 0)
 	editbox:SetScript("OnTextChanged", AddBox_OnTextChanged)

@@ -51,6 +51,10 @@ local function GetAnchor()
 	anchor.label:SetWidth(TOAST_HANDLE_LABEL_WIDTH)
 	anchor.label:SetJustifyV("TOP")
 
+	--[[
+        The way out, offered where the feature is: a player meeting toasts for
+        the first time shouldn't have to find an options panel to decline them.
+    ]]
 	anchor.disable = CreateFrame("Button", nil, anchor, "UIPanelButtonTemplate")
 	anchor.disable:SetSize(TOAST_HANDLE_BUTTON_WIDTH, TOAST_HANDLE_BUTTON_HEIGHT)
 	anchor.disable:SetText(L["LOOT_TOASTS_DISABLE_BUTTON"])
@@ -60,6 +64,7 @@ local function GetAnchor()
 		ns.RefreshSettings()
 	end)
 
+	-- Does what right-click does, as a button anyone can find, so finishing a drag never means switching toasts off.
 	anchor.lock = CreateFrame("Button", nil, anchor, "UIPanelButtonTemplate")
 	anchor.lock:SetSize(TOAST_HANDLE_BUTTON_WIDTH, TOAST_HANDLE_BUTTON_HEIGHT)
 	anchor.lock:SetText(L["LOOT_TOASTS_LOCK"])
@@ -134,6 +139,7 @@ function ns.ApplyLootToastPosition()
 	if saved and saved.point then
 		frame:SetPoint(saved.point, UIParent, saved.relativePoint, saved.x, saved.y)
 	else
+		-- Default: above center, clear of the action bars and the chat frame.
 		frame:SetPoint("CENTER", UIParent, "CENTER", 0, 192)
 	end
 end
@@ -200,6 +206,12 @@ function ns.DismissLootToastIntro()
 	end
 end
 
+--[[
+    A profile with the toasts on that has never put the handle away gets it
+    raised at login, so the first a player knows of them isn't loot drawn
+    somewhere they didn't choose: it says what the feature is, where it will
+    draw, how to move it and put it away, and offers a button to decline.
+]]
 ---@return nil
 function ns.ShowLootToastIntro()
 	if not ns.db or ns.db.profile.lootToastsIntroSeen or not ns.db.profile.lootToasts then
@@ -209,8 +221,11 @@ function ns.ShowLootToastIntro()
 end
 
 --[[
-    Locks first: unlocking is a runtime choice the profile doesn't carry, and
-    the samples refresh re-measures every row on screen.
+    Re-applies the active profile's toast settings on a profile switch, reset or
+    copy. The handle settles to locked first either way: unlocking is a runtime
+    choice the profile doesn't carry, and the samples refresh it runs re-measures
+    every row on screen, so the new profile's look reaches toasts already drawn.
+    Then the incoming profile gets its own introduction, if it is owed one.
 ]]
 ---@return nil
 function ns.ApplyLootToastSettings()

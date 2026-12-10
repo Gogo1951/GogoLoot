@@ -320,7 +320,11 @@ function ns.BuildCharacterRulesOptions()
 	}
 	ns.AddFeatureOffLine(args, 3, "autoGreed")
 
-	-- Keyed by character, not position: the tree remembers the picked node by key.
+	--[[
+        Keyed by character, not by position: the tree remembers the picked node
+        by its key, so a key that shifted as characters came and went would
+        quietly pick someone else.
+    ]]
 	if ns.db then
 		for index, characterKey in ipairs(GetCharacterKeys()) do
 			args[characterKey] = {

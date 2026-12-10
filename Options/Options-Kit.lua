@@ -1,6 +1,7 @@
 local ADDON_NAME, ns = ...
 
 -- luacheck: read globals C_Container C_Item C_Timer ChatTypeInfo CHAT_PARTY_GET CHAT_WHISPER_GET CreateFrame
+-- luacheck: read globals CHAT_GUILD_GET CHAT_SAY_GET CHAT_YELL_GET
 -- luacheck: read globals Enum GameTooltip GetUnitName hooksecurefunc InCombatLockdown LibStub NUM_BAG_SLOTS
 -- luacheck: read globals RAID_CLASS_COLORS
 -- luacheck: read globals Settings UIParent UnitClass
@@ -612,6 +613,7 @@ end
       click            optional: the button click its Toggle row names (MINIMAP MENU)
       gate()           optional: true when this character can use it (menu only)
       opensOptions     optional: an OPTIONS_REGISTRY key its More Features row opens
+      icon             optional: a texture drawn before the name on the root panel's Features switch
 ]]
 local function FindFeature(setting)
 	for _, feature in ipairs(ns.FEATURES or {}) do
@@ -652,10 +654,14 @@ function Kit.FeatureSwitch(setting, order, width)
 end
 
 -- The root panel's Features switches, two to a line, in ns.FEATURES order. One arg.
+-- Each caption is the feature's name (Speedy Loot), after its icon when it has one;
+-- its own panel's switch keeps Enable.
 function Kit.FeatureSwitches(order)
 	local toggles = {}
 	for _, feature in ipairs(ns.FEATURES or {}) do
-		toggles[#toggles + 1] = Kit.FeatureSwitch(feature.setting)
+		local toggle = Kit.FeatureSwitch(feature.setting)
+		toggle.name = (feature.icon and "|T" .. feature.icon .. ":16|t " or "") .. ns.L[feature.name]
+		toggles[#toggles + 1] = toggle
 	end
 	return Kit.Pairs(order, nil, toggles)
 end
@@ -765,12 +771,16 @@ end
 local SENT_FORMS = {
 	PARTY = { chatType = "PARTY", hex = "AAAAFF", prefix = CHAT_PARTY_GET or "[Party] %s: " },
 	WHISPER = { chatType = "WHISPER", hex = "FF80FF", prefix = CHAT_WHISPER_GET or "%s whispers: " },
+	SAY = { chatType = "SAY", hex = "FFFFFF", prefix = CHAT_SAY_GET or "%s says: " },
+	YELL = { chatType = "YELL", hex = "FF4040", prefix = CHAT_YELL_GET or "%s yells: " },
+	GUILD = { chatType = "GUILD", hex = "40FF40", prefix = CHAT_GUILD_GET or "[Guild] %s: " },
+	CHANNEL = { chatType = "CHANNEL", hex = "FFC0C0", prefix = "[%d. %s] %s: " },
 }
 
-local function ChatColor(form)
-	local info = ChatTypeInfo and ChatTypeInfo[form.chatType]
+local function ChatColor(chatType, hex)
+	local info = ChatTypeInfo and ChatTypeInfo[chatType]
 	if not info then
-		return form.hex
+		return hex
 	end
 	return format("%02x%02x%02x", info.r * 255 + 0.5, info.g * 255 + 0.5, info.b * 255 + 0.5)
 end
@@ -801,13 +811,21 @@ function Kit.Markers(text)
 end
 
 --[[
-    A sent message as the person receiving it sees it: "[Party] [You]: …" or
-    "[You] whispers: …", in that channel's color as the player has set it.
-    formKey is "PARTY" (every group channel is drawn as party) or "WHISPER".
+    A sent message as the person receiving it sees it: "[Party] [You]: …",
+    "[You] whispers: …" and the rest, in that channel's color as the player has set it.
+    formKey is "PARTY" (every group channel is drawn as party), "WHISPER", "SAY",
+    "YELL", "GUILD" or "CHANNEL"; a numbered channel also passes its number and name.
 ]]
-function Kit.SentLine(formKey, message)
+function Kit.SentLine(formKey, message, channelIndex, channelName)
 	local form = SENT_FORMS[formKey]
-	return Kit.Tint(ChatColor(form), format(form.prefix, "[" .. Kit.You() .. "]") .. Kit.Markers(message))
+	local you = "[" .. Kit.You() .. "]"
+	if channelIndex then
+		return Kit.Tint(
+			ChatColor(form.chatType .. channelIndex, form.hex),
+			format(form.prefix, channelIndex, channelName, you) .. Kit.Markers(message)
+		)
+	end
+	return Kit.Tint(ChatColor(form.chatType, form.hex), format(form.prefix, you) .. Kit.Markers(message))
 end
 
 -- A print as the player's own window shows it: printLine is the add-on's print helper's finished string.

@@ -2,7 +2,14 @@
 -- GogoLoot Lockbox Tooltips
 --------------------------------------------------------------------------------
 
--- Read-only: nothing here casts, sends chat or writes state.
+--[[
+    Adds the Lockpicking skill a locked container needs to its tooltip, and for
+    a Rogue colors it by whether their skill is high enough. It answers the
+    question the bag raises on its own: why is this box still sitting there, and
+    what does it take to open it.
+
+    Read-only: nothing here casts, sends chat or writes state.
+]]
 local _, ns = ...
 local L = ns.L
 local GetColor = ns.GetColor
@@ -12,9 +19,19 @@ local GetColor = ns.GetColor
 --------------------------------------------------------------------------------
 
 --[[
-    From the skill line's ID, never the Lockpicking spell (a different record;
-    esMX words it differently) or the tooltip's requirement line (circular).
-    MoP Classic has no Lockpicking skill line, so nil.
+    The skill list shows skill-line names, so the rank is found by the skill
+    line's own name, looked up from its ID. The Lockpicking spell's name is a
+    different record and differs from it in some locales (esMX: "Forzar
+    cerraduras" against "Ganzúa"), so it never stands in. The name only finds a
+    rank on a client with a skill-line API; WoW Forever has none, so there the
+    rank is always unknown, but the name still captions the tooltip block. MoP
+    Classic has no Lockpicking skill line at all (Cataclysm retired it), so its
+    data carries no ID and the name stays nil, which adds no tooltip block.
+
+    THE TRAP: the tooltip is not a source for this name. Reading it off the
+    tooltip's own "Requires Lockpicking (225)" line is circular: on a client that
+    doesn't print that line, the name is never learned, the rank is always nil,
+    and the requirement stays neutral white instead of green or red.
 ]]
 local lockpickingSkillName
 
@@ -37,7 +54,13 @@ end
 -- Tooltip Line
 --------------------------------------------------------------------------------
 
--- The format, not the skill's name: other add-ons print lines naming Lockpicking without stating a requirement.
+--[[
+    The client may print its own requirement line on some builds, and repeating
+    it would be noise, so the pattern behind ITEM_MIN_SKILL decides which of the
+    two shapes below to add. Matching the format rather than the skill's name
+    keeps it precise: other add-ons print lines that name Lockpicking without
+    stating a requirement, and a name match would read those as the client's.
+]]
 local requirementPattern = ns.BuildFormatPattern(ITEM_MIN_SKILL)
 
 -- Built once per line index and side: a hovered tooltip re-runs the scan every frame.
@@ -119,7 +142,12 @@ local function AddLockboxLine(tooltip, itemIdentifier)
 
 	local skill = ns.IsPlayerRogue() and ns.GetPlayerLockpickingSkill() or nil
 
-	-- When the client states the requirement, add only the player's rank; otherwise the requirement itself.
+	--[[
+        Two shapes, never both. When the client already states the requirement,
+        repeating it is noise, so the block adds the one thing the client won't:
+        the player's own rank, colored by whether it clears the box. When the
+        client says nothing, the requirement itself is the useful line.
+    ]]
 	local label, value, color
 	if statesRequirement then
 		if not skill then
@@ -146,10 +174,37 @@ end
 --------------------------------------------------------------------------------
 
 --[[
-    Hooked at PLAYER_LOGIN so the block lands behind add-ons that hooked while
-    loading. Never add lines outside the build: a hovered bag button re-runs
-    SetBagItem every frame, so a deferred add strobes. The bank's own slots
-    show through SetInventoryItem.
+    THE BLOCK GOES LAST BY BEING LATE IN THE FRAME, NEVER BY BEING LATE TO IT.
+
+    Where the block lands in a tooltip is decided by two things:
+
+      - WHEN in the build it adds. A SetBagItem post-hook is about as late as a
+        synchronous add can be: the client's lines are set, and every add-on that
+        adds to the item tooltip while it is built has had its say.
+      - WHERE it sits among other SetBagItem post-hooks, which run in the order
+        they were registered. Hooking at PLAYER_LOGIN rather than while this file
+        loads puts it behind every add-on that hooked while loading.
+
+    A THIRD OPTION IS DELIBERATELY REJECTED. Deferring the add to the next frame
+    with C_Timer.After(0) does put the block under everything, and it FLICKERS
+    BADLY: a hovered bag button re-runs SetBagItem every frame, so the tooltip is
+    rebuilt without the block, gets it a frame later, loses it again, and strobes
+    for as long as the cursor rests on the item. Do not reintroduce it in any
+    form that adds lines outside the build itself.
+
+    So this is best effort by design: an add-on that hooks later, or rebuilds the
+    tooltip on its own schedule, can still land below it. A row out of place
+    beats a tooltip that strobes.
+
+    SetBagItem is hooked unguarded: a widget method on every client GogoLoot
+    ships for, firing for the carried bags and the bank's bags. The bank's own
+    slots show through SetInventoryItem on clients where the bank is container
+    -1; that is hooked too, and only a bank slot can hold a lockbox there. The
+    block also goes wherever else a lockbox is weighed before it reaches the
+    bags: the loot window (SetLootItem), both sides of the trade window
+    (SetTradePlayerItem, SetTradeTargetItem), and a link clicked in chat
+    (ItemRefTooltip's SetHyperlink). Those are hooked only where the client has
+    them, each through the item link the slot holds.
 ]]
 local hookInstalled = false
 

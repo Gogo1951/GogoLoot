@@ -9,10 +9,25 @@ local IsAddOnLoaded = C_AddOns.IsAddOnLoaded
 local min = math.min
 
 --[[
-    Answers to its own switch, not Automated Master Looting. The trade clock is
-    read only for Bind on Pickup items at or above ns.TRADABLE_MIN_QUALITY: a
-    handful of buttons, never the whole bag. Magic Eraser's Junk Item Tint
-    keeps the long notes on each bag add-on's hooks.
+    Lays a colored square over every bag button holding Bind on Pickup gear
+    that can still be traded, so a raid leader sees at a glance what is theirs
+    to hand out before the clock runs out. Purely visual: nothing here touches
+    an item. It answers to its own switch, not to Automated Master Looting.
+
+    The verdict is the item's own tooltip: a trade clock line
+    (ns.GetBagSlotTradeSeconds) means tradable. Only Bind on Pickup items at or
+    above ns.TRADABLE_MIN_QUALITY are read, the same items the Loot Master's
+    Roll List takes, so the tooltip is read for a handful of buttons, never the
+    whole bag. Each verdict is kept with the moment its clock runs out until
+    the bags next change, and a slow check repaints once a kept clock has run
+    out, so the tint leaves as the item turns Soulbound.
+
+    Each bag window draws its own buttons, so each gets an adapter
+    (TINT_ADAPTERS below) that hooks the moment it draws one and hands the
+    button, the bag and slot it shows, and the item it shows to PaintButton.
+    Only the carried bags are tinted: an item has to be in them to be traded.
+    Magic Eraser's Junk Item Tint keeps the long notes on each bag add-on's
+    hooks.
 ]]
 local paintedButtons = setmetatable({}, { __mode = "k" })
 
@@ -133,8 +148,10 @@ end
 --------------------------------------------------------------------------------
 
 --[[
-    Classic Era and TBC redraw through the global ContainerFrame_Update; WoW
-    Forever through each frame's own UpdateItems, the combined backpack included.
+    Classic Era and TBC redraw a bag through the global ContainerFrame_Update,
+    its buttons named after the frame. WoW Forever's Mainline-style bags redraw
+    through each frame's own UpdateItems, the combined backpack included, and
+    hand their buttons out through EnumerateValidItems.
 ]]
 local function PaintClassicContainer(frame)
 	local bag, name = frame:GetID(), frame:GetName()

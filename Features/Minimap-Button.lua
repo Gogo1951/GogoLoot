@@ -60,7 +60,11 @@ function ns:InitMinimap()
 		label = L["ADDON_TITLE"],
 		icon = ns.MINIMAP_ICONS[initialState],
 		OnClick = ns.HandleLauncherClick,
-		-- OnEnter, not OnTooltipShow; the menu closes itself once the cursor leaves, so OnLeave has nothing to do.
+		--[[
+		    OnEnter rather than OnTooltipShow: LibDBIcon and every LDB display
+		    call it on hover, and the menu closes itself once the cursor leaves,
+		    so OnLeave has nothing to do.
+		]]
 		OnEnter = ns.HandleLauncherEnter,
 		OnLeave = function() end,
 	})
@@ -68,10 +72,18 @@ function ns:InitMinimap()
 	LibDBIcon:Register(ADDON_NAME, brokerObject, ns.db.profile.minimap)
 
 	--[[
-	    LibDBIcon's Retail ring has an off-center hole wider than the icon, so it
-	    is masked round, grown and nudged (tuned by eye on Forever); an icon swap
-	    keeps all three. Not SetButtonIcon: its ResetButtonIcon errors when
-	    another add-on has replaced the icon.
+	    On Camelot and Mainline, LibDBIcon centers an 18px square icon on the
+	    button under a ring (file 136430, Retail's art) whose hole is off-center
+	    and wider than the icon. The square's corners then show against the
+	    ring's lopsided shading and the icon reads as off-center. So the icon is
+	    masked round, grown to 20 so its rim tucks under the gold, and nudged
+	    onto the hole. The nudge was tuned by eye on Forever, where one unit is
+	    about two screen pixels; the texture alone doesn't predict it. Refresh
+	    leaves all of this alone, and a click swaps the icon's texture
+	    (brokerObject.icon), which keeps the size, anchor and mask. The icon is
+	    sized and anchored by hand rather than through SetButtonIcon, whose
+	    ResetButtonIcon calls icon:UpdateCoord() and errors when another add-on
+	    has replaced the button's icon.
 	]]
 	local button = LibDBIcon:GetMinimapButton(ADDON_NAME)
 	if (ns.FLAVOR == "Camelot" or ns.FLAVOR == "Mainline") and button and button.icon then

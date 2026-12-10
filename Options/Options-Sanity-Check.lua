@@ -3,7 +3,9 @@
 --------------------------------------------------------------------------------
 
 --[[
-    Outcomes come from the real ns.DecideRoll, so every row follows the
+    Each section draws from its own list (ns.SANITY_CHECK_TRASH,
+    _DUNGEON_BOSSES, _RAID_BOSSES in the flavor's Character-Rule-Gear-Types
+    file). Outcomes come from the real ns.DecideRoll, so every row follows the
     settings as they change. A draw lasts until Pick New Drops or a reload.
 ]]
 local _, ns = ...

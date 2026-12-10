@@ -338,9 +338,11 @@ local function BeginTrade()
 	tradeState.playerClass = select(2, UnitClass("npc"))
 
 	--[[
-        A cross-realm partner is only whisperable as "Name-Realm". On WoW
-        Forever the second half is a last name, and the whisper goes to
-        "First Last".
+        Keep the realm suffix for the whisper target: a cross-realm partner
+        (possible in battlegrounds) is only routable as "Name-Realm", while the
+        stripped tradeState.player is what the message templates display. WoW
+        Forever has no realms: the second half is a last name, and the whisper
+        goes to "First Last", the form its chat gives as a message's author.
     ]]
 	local partnerName, partnerRealm = UnitName("npc")
 	if ns.FLAVOR == "Camelot" then
@@ -353,9 +355,13 @@ local function BeginTrade()
 end
 
 --[[
-    Any change clears both acceptances, so the last accept reads the final
-    window. The per-slot change events are deliberately not followed: WoW
-    Forever empties our side just before "Trade complete.".
+    The record is the window as it stood when a player accepted. Any change to
+    the window clears both acceptances, so the last accept before the trade
+    goes through always reads the final contents, money and enchant slot
+    included. The per-slot change events are deliberately not followed: as the
+    trade executes, WoW Forever empties our side of the window
+    (TRADE_PLAYER_ITEM_CHANGED) just before "Trade complete.", and reading that
+    would drop everything we gave from the summary.
 ]]
 local function OnTradeAcceptUpdate(playerAccepted, targetAccepted)
 	if playerAccepted == 1 or targetAccepted == 1 then
@@ -367,6 +373,13 @@ local function OnTradeRequestCancel()
 	ResetTradeState()
 end
 
+--[[
+    UI_INFO_MESSAGE's first argument is a numeric message id, so the trade result
+    is read from that rather than compared against the client's translated text.
+    Matching on the id is what keeps this working where an ERR_* global is not
+    bound as a string, the same reason the master-loot error correlation resolves
+    ids (Master-Looter-Distribution.lua).
+]]
 local TRADE_RESULT_BY_CONSTANT = {
 	ERR_TRADE_COMPLETE = "complete",
 	ERR_TRADE_CANCELLED = "cancelled",
@@ -375,7 +388,11 @@ local TRADE_RESULT_BY_CONSTANT = {
 -- For Diagnostics: ids are per flavor, and an existence check on the ERR_* globals wouldn't show a miss.
 ns.TRADE_RESULT_CONSTANTS = TRADE_RESULT_BY_CONSTANT
 
--- Resolved on first use, never saved: a patch may renumber the ids.
+--[[
+    Resolved on first use, not at load: the walk costs a full table scan and
+    nothing needs it until a trade actually ends. Runtime only, never persisted,
+    so a client patch that renumbers the ids cannot be read back from stale data.
+]]
 local tradeResultById
 
 local function GetTradeResult(messageId, informationMessage)
@@ -410,6 +427,7 @@ local function OnUiInfoMessage(messageId, informationMessage)
 		ResetTradeState()
 	elseif tradeResult == "complete" then
 		AnnounceTradeComplete()
+		-- The Loot Master moves what a winner just received to Awarded.
 		if ns.OnLootMasterTradeCompleted then
 			ns.OnLootMasterTradeCompleted(tradeState.player, tradeState.ourItems)
 		end

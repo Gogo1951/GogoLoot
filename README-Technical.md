@@ -35,12 +35,13 @@ GogoLoot/
 │   └── Default-Settings.lua                        AceDB defaults, ns.DATABASE_DEFAULTS: profile, global, char
 ├── Diagnostics/                                    Diagnostic Tools; GogoLoot's own part is Manifests.lua: API checks, probes, name lookups, data manifest
 ├── Features/
-│   ├── Core.lua                                    Version, AceDB init, prune, list seeding, migrations, ApplyProfile, dispatcher, ns.EVENT_NAMES
+│   ├── Core.lua                                    Version, AceDB init, prune, Open Sesame takeover, list seeding, migrations, ApplyProfile, dispatcher, ns.EVENT_NAMES
 │   ├── Utilities.lua                               API shims, colors, player names, item and link helpers, loot window lookup
 │   ├── Utilities-Timers.lua                        Named timers: ns:After, ns:CancelTimer, ns:IsTimerPending
 │   ├── Utilities-Bags.lua                          Free general-purpose slots, slot item ID, icons, inventory-full warning
 │   ├── Utilities-Scan-Tooltip.lua                  The one hidden scan tooltip: locks, quest starters, trade clock, Validate Data lines
 │   ├── Utilities-Chat-Lines.lua                    Client format strings as patterns: loot, roll and trade-clock lines, link quality
+│   ├── Handover-Kit.lua                            Common-Core kit, CI byte-checked: takes the retired Open Sesame over (TakeOver)
 │   ├── Announcements.lua                           PrintMessage, Announce, AnnounceParts, status channel and its quiet window, welcome
 │   ├── Announcements-Trade.lua                     Trade snapshot and summary
 │   ├── Announcements-Trade-Checkbox.lua            Trade-window checkbox mirroring Enable Trade Announcements
@@ -61,7 +62,7 @@ GogoLoot/
 │   ├── Blizzard-Roll-Won-Window.lua                WoW Forever's own roll-won alert, held back while toasts stand in
 │   ├── Master-Looter.lua                           Loot-method wrappers, WillAutoMasterLoot, destinations, pop-up trigger
 │   ├── Master-Looter-Distribution.lua              Distribution engine, GiveMasterLoot hook, Pending Hand-out Registry
-│   ├── Character-Rules.lua                         Per-character gear verdict for Automated Rolls; its two migrations
+│   ├── Character-Rules.lua                         Per-character gear verdict for Automated Rolls; its migration
 │   ├── Character-Rule-Stats.lua                    Offered stats, and an item's stats from GetItemStats plus tooltip
 │   ├── Roll-Messages.lua                           Hide Roll Messages chat filter, winner summary
 │   ├── Automated-Rolls.lua                         Roll decision, cold-item retry, Safety Warning, on-by-default notice
@@ -132,17 +133,18 @@ GogoLoot/
 - **Data block**: `Data/Flavor.lua` first (folder files branch on `ns.IS_DISCOVERY`), `Data/Default-Settings.lua` last (its defaults read `ns.GREED` and friends from `Data/Data.lua`).
 - **Out-of-block file**: `Diagnostics/Options-Diagnostics.lua` loads in the Options block, just before `Options/Options.lua`, because it captures `ns.OptionsKit` at load.
 - **Libraries**: `AceConfigCmd-3.0` loads before `AceConfig-3.0.lua`, which `LibStub`s it at file scope.
+- **`## OptionalDeps: Open-Sesame`** (every TOC): loads Open Sesame's `OpenSesameDB` before `ADDON_LOADED` for GogoLoot, so Handover-Kit can copy it (Open Sesame Handover).
 - **TOC differences**: the four TOCs match line for line except `## Interface`, `## X-Flavor` and the data-folder lines. The Vanilla TOC lists both `Data/Vanilla/` and `Data/Discovery/`; each file returns early on the wrong `ns.IS_DISCOVERY`. The Mists TOC leaves out `Features/Lockbox-Tooltips.lua` (no Lockpicking skill line). A test holds all of this, `leftOut` included.
 - **Folders in no TOC**: `Data/Wrath/` and `Data/Mainline/` (also stripped by `.pkgmeta`). The seven parked files are in no TOC but ship in the zip (README-Notes exception).
 - **Features read at call time across the load order**: `Features/Loot-Toasts-Handle.lua` loads before `Features/Menu-Kit.lua` and calls `ns.MenuKit.WindowTitle` only inside `ApplyUnlocked`; `Features/Quick-Settings-Window.lua` calls `ns.LootMethodValues` / `ns.LootThresholdValues`, which `Options/Options-Master-Looter.lua` defines later. Neither may capture them at file scope.
-- **Globals**: `GogoLootDB`, `SLASH_GOGOLOOT1`, `SlashCmdList.GOGOLOOT`, plus six named frames: `GogoLootEventFrame`, `GogoLootTradeAnnounceCheckbox`, `GogoLootLootToastAnchor`, `GogoLootScanTooltip`, `GogoLootMenu` and `GogoLootQuickSettings` (the anchor and both menus sit in `UISpecialFrames` by name, so Escape closes them; the scan tooltip's reason is under Scan Tooltip). Parked files add `GogoLootLootMasterFrame`, `GogoLootLootTrackerFrame`, `GogoLootDropsCopyFrame`, `GogoLootDisqualifyDialog` and `StaticPopupDialogs.GOGOLOOT_VOID_ROLLS`. Everything else lives on `ns`. LibDBIcon names the mini-map button frame itself.
+- **Globals**: `GogoLootDB`, `SLASH_GOGOLOOT1`, `SlashCmdList.GOGOLOOT`, plus six named frames: `GogoLootEventFrame`, `GogoLootTradeAnnounceCheckbox`, `GogoLootLootToastAnchor`, `GogoLootScanTooltip`, `GogoLootMenu` and `GogoLootQuickSettings` (the anchor and both menus sit in `UISpecialFrames` by name, so Escape closes them; the scan tooltip's reason is under Scan Tooltip). Parked files add `GogoLootLootMasterFrame`, `GogoLootLootTrackerFrame`, `GogoLootDropsCopyFrame`, `GogoLootDisqualifyDialog` and `StaticPopupDialogs.GOGOLOOT_VOID_ROLLS`. Everything else lives on `ns`. LibDBIcon names the mini-map button frame itself. The kits add their own: `GogoMenuKitOwner` (Menu-Kit; the one global every Gogo add-on's copy shares, holding whichever Gogo menu or window is open, so opening one closes another add-on's), `StaticPopupDialogs.GogoLootMenuKitConfirm` (`Kit.Confirm`), and Handover-Kit's `StaticPopupDialogs.GOGO_HANDOVER_*_GogoLoot` popups.
 
 ## Architecture
 
 ### Event Loop
 
 - **Files**: `Features/Core.lua` (dispatcher, `ns.EVENT_NAMES`), `Diagnostics/Code-Reports.lua` (Event Registration probe), `Diagnostics/Event-Log.lua` (tap target).
-- **One frame**: `GogoLootEventFrame`. `ns.eventHandlers[event]` lists handlers in registration order, which is TOC order. Modules never call `frame:RegisterEvent`.
+- **One frame**: `GogoLootEventFrame`. `ns.eventHandlers[event]` lists handlers in registration order, which is TOC order. Modules never call `frame:RegisterEvent`. The copied kits are the exception, since they know nothing of the dispatcher: Menu-Kit's own frames take `PLAYER_REGEN_DISABLED` (closes every menu), `GLOBAL_MOUSE_DOWN` and `GET_ITEM_INFO_RECEIVED`; Handover-Kit's take one `PLAYER_ENTERING_WORLD` each. None is in `ns.EVENT_NAMES`.
 - **`ns:RegisterModuleEvent(event, handler, unit?)`**: registers the event the first time it is asked for, appends the handler every time.
 - **Drift guard**: an event missing from `ns.EVENT_NAMES` prints a developer warning once, before the validity check (so a client-missing event warns too). `ns.EVENT_NAMES` is alphabetical and is what the Event Registration probe and the Event Log privacy check (`LogsChat` in `Diagnostics/Options-Diagnostics.lua`) read, so they see on-demand registrations absent from the live table.
 - **Invalid events**: `C_EventUtils.IsEventValid` false drops event and handler silently, because `RegisterEvent` would throw and stop the asking file mid-load. Only the Diagnostics probe reports it.
@@ -185,6 +187,7 @@ GogoLoot/
 - **Refuses**: `ns:OpenOptionsPanel` in `Options/Options-Kit.lua`, the kit's standard guard (string from `Kit.SetText` in `Options/Options-Utilities.lua`). Every opener (slash, mini-map) goes through it.
 - **Automated Opening defers**: `UnitAffectingCombat("player")` holds `IsSafeToOpen`, the scan's bag walk and `OpenTick`. `OpenTick` does not re-arm, so nothing polls through a fight or battleground. `OnPlayerRegenEnabled` forces a scan (`ns.ScheduleOpeningScan(true)`); `OnUpdateStealth` does the same on leaving stealth (ignored in combat). On WoW Forever, `C_Secrets.ShouldUnitSpellCastingBeSecret("player")` also holds the tick until the next scan, because a secret cast can't be compared.
 - **Roll Macro defers**: `RunOutOfCombat` stores the add or delete in `pendingAction` with its announce flag (last request wins) and replays it on `PLAYER_REGEN_ENABLED`.
+- **Menus close, never block**: Menu-Kit closes every open menu (the mini-map menu, the Quick Settings window) on `PLAYER_REGEN_DISABLED`, once; nothing stops one opening in combat.
 - **No guard by design**: the Quick Settings window (Menu-Kit frames, nothing protected); the loot, roll and hand-out paths (raids use them in combat); `Features/Blizzard-Roll-Won-Window.lua` (`AlertFrame` isn't protected).
 - **Combat secrets (WoW Forever)**: a unit name can read secret in combat; `ns.IsSecretValue` (`Features/Utilities.lua`) is the test. See Loot Destinations for the roster sweep.
 
@@ -397,6 +400,7 @@ GogoLoot/
 - Winner by roster place (`ns.GetRaidRollPlayer`): raid → `GetRaidRosterInfo(place)`; party → player first, then party1-4 (party-frame order). Name read when the roll is read, so a roster change during the wait can't move it.
 - `raidRollOutput`: `ns.RAID_ROLL_OUTPUT_SELF` prints `ns.BuildRaidRollPrint`; `ns.RAID_ROLL_OUTPUT_GROUP` posts `MESSAGE_RAID_ROLL` via `ns:Announce`, but prints while `lootNotifications` is off.
 - Dedup across GogoLoot users: `PostWhenUnclaimed` sends a `RAIDROLL:<place>:<key>` add-on message, waits `ns.RAID_ROLL_CLAIM_WAIT`, posts only if no earlier place claimed. A claim with no place counts as place 0 and holds everyone back. Own echoes ignored. Claims forgotten after `CLAIM_MEMORY_SECONDS`.
+- **Ties**: in a party every client counts itself first, so every claim says place 1. `RecordClaim` keeps the sender's `ns:NormalizePlayerName` key, and an equal place goes to the name that sorts first; `PostWhenUnclaimed` stays quiet when an equal claim's sender sorts before its own name. Diagnostics' Raid Roll lines print the name used for the tie.
 - Registers `ns.ADDON_MESSAGE_PREFIX` at `PLAYER_LOGIN` itself, because parked Roll Calls (which also registers it) isn't loaded.
 
 ### Speedy Loot
@@ -613,7 +617,7 @@ GogoLoot/
 - What GogoLoot relies on from the kit:
   - **One refresh**: `ns.RefreshSettings()` calls `NotifyChange` on **every** `ns.OPTIONS_REGISTRY` entry (Diagnostics included), then `ns.RefreshMenu` (every open menu, the Quick Settings window included), then `ns.UpdateMinimapIcon`. Every writer ends there. `Kit.Set(store, path, onSet)` writes, runs `onSet`, refreshes; hand-written setters call `ns.RefreshSettings()` themselves. Settings resolve through `ns.db[store]` on every read (`Resolve`), since a profile switch replaces `ns.db.profile`.
   - Rows: `Kit.Row` (one unnamed inline group per line; `hidden` goes on the group), `Kit.SubRow` (a real indent cell, since AceConfig pins a checkbox to its widget's left edge), `Kit.LabelRow` / `Kit.SubLabelRow`, `Kit.SubToggleRow`, `Kit.ToggleRow(order, toggle, { control, preview, helper })` (the toggle's one setting or speaker rides its line and hides while it's off; a caption wider than the label column by `Kit.ToggleWidth` takes the whole line), `Kit.Pairs` (two to a line at `Kit.PAIR_WIDTH`), `Kit.Section`, `Kit.FieldSets`, `Kit.Helper`, `Kit.StatusLine`, `Kit.WarningLine`, `Kit.ResetRow`, `Kit.SoundPreview`.
-  - Examples: `Kit.Example(order, hidden, getLines)`, `Kit.SentLine("PARTY"|"WHISPER", msg)` (draws `{rtN}` as icons, in the channel color), `Kit.PrintedLine`, `Kit.You`.
+  - Examples: `Kit.Example(order, hidden, getLines)`, `Kit.SentLine(formKey, msg, channelIndex?, channelName?)` (`PARTY` for every group channel, `WHISPER`, `SAY`, `YELL`, `GUILD`, `CHANNEL`; draws `{rtN}` as icons, in the channel color as the player set it), `Kit.PrintedLine`, `Kit.You`.
   - Items: `Kit.ParseItem` (bare ID or link, must pass `DoesItemExistByID`), `Kit.SortItems` (by name, uncached last, ties by ID), `Kit.ItemName`, `Kit.ITEM_LINK_WIDGET` (the row's item cell; hover tooltip uses bare `item:id` so a loading row still gets one).
   - Panels: `Kit.RegisterPanel(key, builder, displayName, parentKey)` registers the **builder function**, so every repaint rebuilds it; a child nests by the parent's captured category ID; `Kit.SubPanelTitle` gives "Parent > Child". Also `Kit.PrepareTree`, `ns:OpenOptionsPanel(key)` (the combat guard, routing by category ID) and `ns.IsOptionsPanelOpen`.
   - Unused here: `Kit.ItemList`, `Kit.WarmItems`, `Kit.HideAllExcept`, `Kit.FeatureSwitches`.
@@ -621,7 +625,7 @@ GogoLoot/
 - **`ns.FEATURES`** (`Options/Options-Utilities.lua`): the one list of master switches, in mini-map menu order: blocks first (`block = true`: Automated Rolls, Automated Opening, Loot Announcements), then the More Features switches.
   - Fields: `store`, `setting`, `name`, `caption`, `desc`, optional `descArgs`, `apply`, `notCore`. No `click`: no feature has a mini-map click (Mini-map Button and Menu).
   - `apply` writes the value plus side effects: Auto Loot enforcement and an opening scan, the trade checkbox sync, the not-master-looter print, `ns.SetLootToastsEnabled`, `ns.ApplyRollMacro`.
-  - Three surfaces build from these records: each panel's switch (`ns.FeatureSwitch(setting, order)`), the General panel's Features section (`ns.FeatureSwitches(order)`: an `ns.FeatureSwitch` per record without `notCore`, captioned with the feature name alone, through `Kit.Pairs`) and the menu (`ns.FlipFeature`, More Features, `notCore` records included).
+  - Three surfaces build from these records: each panel's switch (`ns.FeatureSwitch(setting, order)`), the General panel's Features section (`ns.FeatureSwitches(order)`: an `ns.FeatureSwitch` per record without `notCore`, captioned with the feature name alone, through `Kit.Pairs`) and the menu (a block's Toggle through `ns.FlipFeature`, More Features through `Kit.MoreFeatures`, `notCore` records included).
   - `notCore` (GogoLoot's own field) keeps a switch out of the General Features section only: `tooltipRollPreview` lives on its own child panel and in More Features.
   - `descArgs` is GogoLoot's own field: values for a description's `%s` slots naming game settings (`AUTO_LOOT_DEFAULT_TEXT`, `MASTER_LOOTER`, `ns.ROLL_MACRO_NAME`), filled by `ns.FeatureDescription` through the `ns.` wrappers; `Kit.FeatureSwitch` would not.
 - **Hidden-when-off**: a panel opens on its description, then its switch; what the switch tunes hides with it, spacers included, with no `disabled` state.
@@ -662,11 +666,11 @@ GogoLoot/
 - `Features/Menu-Kit.lua`: Common-Core's Menu-Kit v2 (`ns.MenuKit`), CI byte-checked, with its art at `Includes/Images/Menu-Plate.tga` and `Menu-Arrow.tga`. Entry kinds, opening, placement, closing and click handling are the kit's (its header and Common-Core's Menu-Kit spec); GogoLoot only builds entries.
 - `Features/Minimap-Menu.lua`: hands the kit its strings (`Kit.SetText`) and one `Kit.CreateMenu` with `name = "GogoLootMenu"` (named so it joins `UISpecialFrames`: Escape closes it), `build = ns.BuildMenuEntries`, `FLYOUTS`, `afterChange = ns.RefreshSettings`. Being the first published menu, it sets `ns.ShowMenu`, `ns.HideMenu`, `ns.RefreshMenu`, `ns.IsMenuShown`, `ns.IsMenuFrame`, `ns.OpenFlyout`.
   - **Clicks**: `ns.RunButtonClick` → the kit's `HandleClick`. Left-Click opens the menu held (click close delay) and closes one it holds; no row carries a `click`, and there is no `fallback`, so every other click does nothing. Before `ns.db` exists no click does anything.
-  - Order in `ns.BuildMenuEntries`: header; Locked Items (`ns.GetLockedBoxes`, at most `Kit.LIST_MAX` rows plus a count note, then the Rogue or non-Rogue hint; the Rogue hint waits for Pick Lock's spell name); three feature blocks through `AddFeature` → `Kit.FeatureBlock` (title with state, description, optional note and rows, blue Toggle); More Features (`AddMoreFeatures`); `Kit.OptionsRow`.
-  - Automated Rolls' block: a `value` row per `ROLL_CONTEXTS` entry (Party or Raid, the game's word) reads back `ns.MenuRollSetting` and opens `RollContextFlyout` (action and threshold `choice` rows, the Bind on Pickup toggle, an overrides note, `PageLink`s to Item Overrides (marked Off while `customRollList` is off), Character Rules and Sanity Check); then a Roll Messages row reading back `ns.MenuRollMessagesSetting` and opening `RollMessagesFlyout` (Summary or Standard `choice` rows, what each does in its tooltip, Summary's ending on a sample line: Summary sets `hideRollMessages` and `winnerSummary` to Print, Standard clears `hideRollMessages`; hidden with no summary checks neither and reads `ROLLS_WINNER_SUMMARY_NONE`); then a Recent Rolls row (its count on the right, blank while empty) opening `RollAuditFlyout` (Roll Audit below); then a Sanity Check action row opening Options there. Thresholds read in their item quality color (`ThresholdLabel`; README-Notes "Quality names keep their item colors").
+  - Order in `ns.BuildMenuEntries`: header; Locked Items (`ns.GetLockedBoxes`, at most `Kit.LIST_MAX` rows plus a count note, then the Rogue or non-Rogue hint; the Rogue hint waits for Pick Lock's spell name); three feature blocks through `AddFeature` → `Kit.FeatureBlock` (title with state, description, optional note and rows, blue Toggle); More Features (`Kit.MoreFeatures`); `Kit.OptionsRow`.
+  - Automated Rolls' block: a `value` row per `ROLL_CONTEXTS` entry (Party or Raid, the game's word) reads back `ns.MenuRollSetting` and opens `RollContextFlyout` (action and threshold `choice` rows, the Bind on Pickup toggle, an overrides note, `PageLink`s to Item Overrides (marked Off while `customRollList` is off), Character Rules and Sanity Check); then a Roll Messages row reading back `ns.MenuRollMessagesSetting` and opening `RollMessagesFlyout` (Summary or Standard `choice` rows, what each does in its tooltip, Summary's ending on a sample line: Summary sets `hideRollMessages` and `winnerSummary` to Print, Standard clears `hideRollMessages`; hidden with no summary checks neither and reads the one short word `MENU_ROLL_MESSAGES_HIDDEN`); then a Recent Rolls row (its count on the right, blank while empty) opening `RollAuditFlyout` (Roll Audit below); then a Sanity Check action row opening Options there. Thresholds read in their item quality color (`ThresholdLabel`; README-Notes "Quality names keep their item colors").
   - Automated Opening's block: On, Paused (`ns:GetAutomatedOpeningHold` reason, with a note) or Off; rows from `OpeningRows`: an Open Now action row first (`OpenNowRow`, only under a hold in `OPENING_HOLD_NOTES` and while `ns.CountOpenNow` > 0, calling `ns.OpenNow`), then the sealed containers (`ns.GetSealedContainers`) while on.
-  - More Features is drawn here rather than with `Kit.MoreFeatures`, whose tooltips can't fill `descArgs` (`ns.FeatureDescription`); its title counts on/off via `ns.CountMoreFeatures`.
-  - Every change runs `ns.FlipFeature` (the feature's `apply`, or a plain write) or a direct profile write; the kit then runs `afterChange` (`ns.RefreshSettings()`), which redraws the open menu, every panel and the icon. A row with `closes = true` (choices, page links) hides the menu **before** the refresh so it isn't redrawn on its way out; a toggle keeps the menu open.
+  - More Features is the kit's (`Kit.MoreFeatures`): one row whose right side counts "N Off | M On" (a lone count when all are one way), opening a flyout of bare switches, no tooltips, for every `ns.FEATURES` record that isn't a `block` and passes its `gate`. A switch there writes through the kit (the feature's `apply`, or a plain write), not `ns.FlipFeature`. The local `MoreFeatures()` lists the same switches only for `ns.CountMoreFeatures`, which Diagnostics and the tests read.
+  - Every change runs `ns.FlipFeature` (the feature's `apply`, or a plain write), the kit's More Features write, or a direct profile write; the kit then runs `afterChange` (`ns.RefreshSettings()`), which redraws the open menu, every panel and the icon. A row with `closes = true` (choices, page links) hides the menu **before** the refresh so it isn't redrawn on its way out; a toggle keeps the menu open.
 
 ### Roll Audit
 
@@ -682,12 +686,23 @@ GogoLoot/
 - `Features/Roll-Preview-Tooltip.lua`: adds Automated Rolls' Party and Raid answer (`ns.DecidePlayerRoll` with the tooltip's exact link) after the game's lines on `GameTooltip` and `ItemRefTooltip` only. Headed by `ns:AddTooltipHeader` with `ROLL_PREVIEW_TOOLTIP_HEADER`. Shows while `autoGreed` and `tooltipRollPreview` (Automated Roll Preview Tooltips: profile, off by default; its own child panel `Options/Options-Tooltip-Roll-Preview.lua` and a More Features switch, `notCore`) are both on; adds nothing while the item loads or a context answers `OFF`.
 - Hooked once at load through `TooltipDataProcessor.AddTooltipPostCall(Enum.TooltipDataType.Item, ...)` where the client has it, else `HookScript("OnTooltipSetItem")` on each tooltip. The Rolls Context report repeats that test.
 
+### Open Sesame Handover
+
+- Files: `TakeOverOpenSesame` and its three tables in `Features/Core.lua`; the mechanism is `Features/Handover-Kit.lua` (copied kit, never edited here; its header is the contract). Open Sesame is retired into GogoLoot (Automated Opening carries its auto-opening).
+- Runs in `OnAddonLoaded` on the line after `PruneOtherClientCharacters()`, before `RebuildEmptyItemLists` and the migrations. `ns.HandoverKit.TakeOver` deep-copies `OpenSesameDB` into `global.handover["Open-Sesame"]` once (that copy is the source from then on, even after Open Sesame is deleted), runs `applyAccount` once per account and `applyProfile` once per profile (old values win, once), disables Open Sesame for every character, and shows a reload popup after the first `PLAYER_ENTERING_WORLD`.
+- `OPEN_SESAME_DEFAULTS` is Open Sesame's own AceDB defaults (its `Data/Default-Settings.lua`), less `showWelcome` and `minimap`: AceDB stripped defaults from its saved file, so the kit fills each missing key from these, never from GogoLoot's.
+- `applyProfile` carries the keys in `OPEN_SESAME_PROFILE_KEYS` (same names, except `ignoreListNotifications` → `openingIgnoreNotifications`) from the copy's profile for this character (`profileKeys`, else `"Default"`). `IsAcceptedValue` takes a value only if it is one `OPEN_SESAME_CHOICES` lists for a choice key (`lootSoundThreshold` only the Loot Sounds dropdown's qualities), else only if it has the type of GogoLoot's current value.
+- `applyAccount` carries `speedyLoot` into `global.speedyLoot`, and turns each item on Open Sesame's `global.ignoreList` to `ns.OPENING_IGNORE` in `global.openingActions` only where `ns:GetOpeningAction` would open it, so an empty list writes nothing.
+- Not carried: Open Sesame's welcome-line switch and mini-map button.
+- Not a migration: no `MIGRATION` tag and no removal date, since a player can install Open Sesame at any time. Diagnostics' Automated Opening Context prints whether `OpenSesameDB` is loaded, the copy made, the account applied, and the Open Sesame profile this character used and whether this profile took it; `ns.DIAGNOSTIC_API_CHECKS` checks the add-on and popup APIs the kit calls.
+- Tests: `Tests/Fakes/WoW.lua` reports every add-on loaded but Open Sesame and lists `OpenSesameDB` as absent, so the suite's loads find nothing to take over.
+
 ### Diagnostics Manifest
 
 - `Diagnostics/`: copied framework (runner, panel, event log, validator, builders). `Diagnostics/Manifests.lua` is GogoLoot's own:
   - `ns.DIAGNOSTIC_API_CHECKS`: `{ label, test }` rows for every API GogoLoot calls or guards. Modern and legacy listed separately, so a FAIL on one half shows which branch the client took. `Validate-Data.lua` appends its own readers.
   - Context probes, `ns:Build*Report` (LootMethod, SpeedyLootContext, OpeningContext, LockedBoxes, RollsContext, RollVerdicts, GearStats, LootToastsContext, LootLine, AnnouncementsContext, RollMacroContext, Player). They read state through the feature files' exported accessors, so a report shows the values the features act on; where a gate is private, they print its inputs. `Report-Runner.lua` maps them to tabs.
-  - Lines that mirror a private gate: the leaver check (`AppendLeaverCheckLine`, Loot Method), Open Now's hold and count (Opening Context), whether the Quick Settings window is open, crafted lines read as crafted and never as loot (`AppendCreatedLines`, Loot Line).
+  - Lines that mirror a private gate: the leaver check (`AppendLeaverCheckLine`, Loot Method), Open Now's hold and count and the Open Sesame handover record (Opening Context), the Raid Roll tie name (Roll Macro Context), whether the Quick Settings window is open, crafted lines read as crafted and never as loot (`AppendCreatedLines`, Loot Line).
   - Loot Method resolves `ns.LOOT_ERROR_CONSTANTS` and `ns.TRADE_RESULT_CONSTANTS` in **one** `ns:ResolveGameMessageIds` walk and prints `constant = id` or `NOT FOUND`, plus the scan count: the only output that shows a per-flavor id failure.
   - `ns.DIAGNOSTIC_NAME_LOOKUPS`, built at load from `UI_LABELS` (every client format and label GogoLoot reads or shows) plus loops over Data tables (Character Rules groups, gear subclasses, stats, `ITEM_MOD_*` formats, class names, spells, the Lockpicking skill line where present, `ns.LOOT_TOAST_FILTER_ROWS`). A new data row appears in Game Names with no edit here.
   - `ns.DIAGNOSTIC_SPELLS`, `ns.DIAGNOSTIC_SAVED_SUMMARY_KEYS` (tables printed as a row count), `ns.DiagnosticBagItemLinks`, `ns.DiagnosticsStrings.EVENT_LOG_EXAMPLES`.
@@ -730,6 +745,7 @@ GogoLoot/
 - **New locale key**: `Locales/enUS.lua` with an argument comment; the test "every locale carries the same keys as enUS" fails until all ten other locales carry it. Placeholder parity is checked by hand only.
 - **New WoW API or global**: a shim in the accessor block of `Features/Utilities.lua` if clients differ; `read_globals` in `.luacheckrc`; a row in `ns.DIAGNOSTIC_API_CHECKS` (`Diagnostics/Manifests.lua`); a concrete fake in `Tests/Fakes/WoW.lua` (plus `absentGlobals` if a test needs it missing); an `ns.DIAGNOSTIC_NAME_LOOKUPS` row for a game name it supplies.
 - **New migration**: the function in `Features/Core.lua` (or the owning feature, exported on `ns`); a call in `OnAddonLoaded` after the existing migrations, tagged `-- MIGRATION (remove after YYYY-MM-DD)`; a test in `Tests/Run.lua` with the same tag; any Diagnostics line checking whether it ran leaves with it.
+- **Open Sesame key carried over**: `OPEN_SESAME_DEFAULTS` (Open Sesame's own default), `OPEN_SESAME_PROFILE_KEYS` (its key → GogoLoot's) and, for a choice setting, `OPEN_SESAME_CHOICES` (the values GogoLoot's control accepts), all in `Features/Core.lua`. A GogoLoot choice gaining or losing a value updates `OPEN_SESAME_CHOICES` too.
 - **New vendored library**: `.pkgmeta` externals (CI checks folder parity with `Includes/Libraries/`), the Includes block of all four TOCs in dependency order, the committed folder.
 - **Un-parking a file**: all four TOCs; remove it from `PARKED_FILES` (`Tests/Run.lua`); flip the `lootMaster` default (`Data/Default-Settings.lua`) for the loot windows. The `/gogo` subcommands, the `LootMaster` `FEATURE_PANELS` row and the parked events in `ns.EVENT_NAMES` are already in place.
 
@@ -744,6 +760,7 @@ GogoLoot/
   - `rollMacro`: the macro is a General macro shared by every character.
   - `openingActions`: a decision about items; storing only changes lets new data reach everyone.
   - `lootToastPosition`: a decision about the screen; parked `lootWindowPositions` likewise.
+  - `handover`: Handover-Kit's copy of `OpenSesameDB` and its done-marks (Open Sesame Handover); no default, the kit creates it. A Reset Profile can't re-run the takeover.
 - **Char scope** (characters share the one profile; README-Notes "Character Rules save per character"):
   - `characterRules` and `classFile` (see Character Rules).
   - Chat marks `lootGroupsHiddenByGogoLoot` and `standardLootMessagesHidden` (chat settings are per character in the client too).
@@ -757,14 +774,13 @@ GogoLoot/
 
 ### Migration Chain
 
-Run in `OnAddonLoaded` after `AceDB:New`, `PruneOtherClientCharacters`, `RebuildEmptyItemLists` and `RecordCharacterClass`, before the profile callbacks, `ns:InitMinimap` and `ns.RegisterOptionsPanels`. Each walks raw `sv.char` / `sv.profiles`.
+Run in `OnAddonLoaded` after `AceDB:New`, `PruneOtherClientCharacters`, `TakeOverOpenSesame` (not a migration), `RebuildEmptyItemLists` and `RecordCharacterClass`, before the profile callbacks, `ns:InitMinimap` and `ns.RegisterOptionsPanels`. Each walks raw `sv.char` / `sv.profiles`.
 
-1. `ns.DropOldCharacterRules` (`Features/Character-Rules.lua`, remove after 2026-12-07): in every `sv.char`, drops `characterRules` keys other than `wanted` and `unwanted`, and the table if that empties it.
-2. `ns.DropRetiredCharacterRuleKeys` (`Features/Character-Rules.lua`, remove after 2026-12-16): drops `unwanted.bindOnPickup`, `unwanted.greedBindOnEquipAtMaxLevel` and `unwanted.threshold`, then any table left empty.
-3. `MoveMinimapPositionToProfile` (`Features/Core.lua`, remove after 2026-12-16): copies `sv.global.minimap` into the active profile if its `minimap` is empty, and into every saved profile with no `minimap`, then drops it. `Diagnostics/Settings-Reports.lua` prints whether `global.minimap` is still present (leaves with it).
-4. `SplitBindOnPickupByContext` (`Features/Core.lua`, remove after 2026-12-16): copies `rollBindOnPickup` into `rollBindOnPickupParty` and `rollBindOnPickupRaid` where `rawget` finds them nil, then drops the old key. On the active profile the new keys already hold AceDB defaults; see Pitfalls & Why.
+1. `ns.DropRetiredCharacterRuleKeys` (`Features/Character-Rules.lua`, remove after 2026-12-16): drops `unwanted.bindOnPickup`, `unwanted.greedBindOnEquipAtMaxLevel` and `unwanted.threshold`, then any table left empty.
+2. `MoveMinimapPositionToProfile` (`Features/Core.lua`, remove after 2026-12-16): copies `sv.global.minimap` into the active profile if its `minimap` is empty, and into every saved profile with no `minimap`, then drops it. `Diagnostics/Settings-Reports.lua` prints whether `global.minimap` is still present (leaves with it).
+3. `SplitBindOnPickupByContext` (`Features/Core.lua`, remove after 2026-12-16): copies `rollBindOnPickup` into `rollBindOnPickupParty` and `rollBindOnPickupRaid` where `rawget` finds them nil, then drops the old key. On the active profile the new keys already hold AceDB defaults; see Pitfalls & Why.
 
-Migrations 1 and 2 have tests tagged `-- MIGRATION (remove after …)`; the tests for 3 ("the mini-map button's position moves from the account to every profile, once") and 4 ("a saved Include Bind on Pickup carries into both group contexts") are untagged, so remove them by name.
+Each has a test in `Tests/Run.lua` tagged `-- MIGRATION (remove after 2026-12-16)` ("a load drops Everything Else's retired Character Rules rows", "the mini-map button's position moves from the account to every profile, once", "a saved Include Bind on Pickup carries into both group contexts"); all three leave together.
 
 ## Pitfalls & Why
 
@@ -788,6 +804,9 @@ Migrations 1 and 2 have tests tagged `-- MIGRATION (remove after …)`; the test
 - **Running the suite from another folder**: `ROOT` comes from `arg[0]`, but the Discovery-equals-Vanilla stat check (`statFileBody`) opens `Data/...` relative to the working directory. Run `lua5.1 Tests/Run.lua` from the add-on root.
 - **Trusting the fake for client gaps**: `C_EventUtils.IsEventValid` always answers true and an undefined global resolves to a permissive stub. Client absence is tested only through `absentGlobals` or a `loadAddon(nil, beforeFiles)` override.
 - **Handler errors in tests**: the fake `securecallfunction` swallows them like the client; `test()` turns each into a failure via `env.__state.handlerErrors`. The helper `fire()` calls handlers directly.
+- **Tagging or dating the Open Sesame takeover as a migration**: it never expires, since a player can install Open Sesame at any time. Removing it with the dated migrations would strand anyone who installs it later.
+- **Filling `OPEN_SESAME_DEFAULTS` from GogoLoot's defaults, or dropping the table**: AceDB stripped Open Sesame's defaults from its saved file, so a missing key means Open Sesame's default; without its own table the kit would carry GogoLoot's value back over the player's.
+- **Dropping `## OptionalDeps: Open-Sesame`**: GogoLoot may load first, `OpenSesameDB` is still nil at its `ADDON_LOADED`, and nothing is copied that session.
 - **A vendored library missing from `.pkgmeta` externals, or listed but not committed**: CI fails, and the release would never update it.
 - **Renaming legacy saved keys**: `profile.lootNotifications` (Enable Loot Announcements), `profile.ignoredItemsSolo` (Item Overrides) and `profile.ignoredItemsMaster` (Ignore List) keep their names on purpose; renaming saved data needs a migration.
 
@@ -843,6 +862,7 @@ Migrations 1 and 2 have tests tagged `-- MIGRATION (remove after …)`; the test
 - **Deleting the Roll Macro at login when the switch is off**: would destroy a same-named player macro. Only the switch deletes.
 - **Reading raid rolls from party/raid chat events**: spoofable. Only `CHAT_MSG_SYSTEM`.
 - **Dropping Raid Roll Winner's prefix registration as redundant with Roll Calls**: Roll Calls is parked; without it claims never arrive.
+- **Breaking Raid Roll Winner claims by place alone**: in a party every client counts itself place 1, so every GogoLoot user would post. The sender's name breaks the tie; keep `RecordClaim` and `PostWhenUnclaimed` comparing it the same way.
 
 ### Looting, Opening and Toasts
 
@@ -910,7 +930,7 @@ Migrations 1 and 2 have tests tagged `-- MIGRATION (remove after …)`; the test
 - **Calling `ns.RefreshSettings()` from a frequent event**: it calls `NotifyChange` on every panel, and each closes any open dropdown. Repaint only on a real change (the master looter's roster signature is the precedent).
 - **Expensive work in a panel builder**: panels rebuild on every refresh. Building an item list queries every item and arms the watcher, so Item Overrides builds no list while its switch is off.
 - **Migrating the item lists to `Kit.ItemList` / `Kit.WarmItems`**: loses refused-ID handling (`success = false`), kind sections, filter, New and tags.
-- **Editing `Options/Options-Kit.lua`, `Data/Flavor.lua` or `Features/Menu-Kit.lua` here**: both kits are byte-checked against Common-Core by CI and `Data/Flavor.lua` is Common-Core's canonical file; change upstream and sync. Put add-on behavior in `Options/Options-Utilities.lua` / `Features/Minimap-Menu.lua`.
+- **Editing `Options/Options-Kit.lua`, `Data/Flavor.lua`, `Features/Menu-Kit.lua` or `Features/Handover-Kit.lua` here**: the kits are byte-checked against Common-Core by CI and `Data/Flavor.lua` is Common-Core's canonical file; change upstream and sync. Put add-on behavior in `Options/Options-Utilities.lua` / `Features/Minimap-Menu.lua` / `TakeOverOpenSesame` in `Features/Core.lua`.
 - **Calling `Kit.FeatureSwitch` / `Kit.FeatureSwitches` for a feature with `descArgs`**: the tooltip shows a raw `%s`. Use `ns.FeatureSwitch` / `ns.FeatureSwitches`, which also honors `notCore`.
 - **Putting `hidden` on a cell instead of its row group**: the line stays as a blank. Gate the `Kit.Row` / `Kit.SubRow` group.
 - **Hiding a child panel behind its parent's switch**: it opens blank. Use `ns.AddFeatureOffLine`.

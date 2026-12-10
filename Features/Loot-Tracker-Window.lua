@@ -599,7 +599,11 @@ local function AutoClose()
 	frame:Hide()
 end
 
--- Runs on every loot change, whether the window shows or not.
+--[[
+    Runs on every loot change, shown or not: a new roll called by someone else
+    opens the window, and the end of one it opened for starts the countdown to
+    close it.
+]]
 local function WatchRolls()
 	if not ns.db or not ns.db.profile.lootMaster then
 		return

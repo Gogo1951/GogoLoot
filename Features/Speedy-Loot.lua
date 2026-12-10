@@ -9,9 +9,10 @@ local LOOT_THROTTLE_SECONDS = 0.3
 local lastLootAttemptTime = nil
 
 --[[
-    True only when the last pass took everything with bag space to spare. A
-    Hide() on LOOT_READY is a no-op (the frame isn't shown yet), so the show
-    hook below re-hides it, after whatever showed it. Cleared on LOOT_CLOSED,
+    True when the last pass left nothing behind but locked slots, which are
+    still being rolled for, with bag space to spare. A Hide() on LOOT_READY is
+    a no-op (the frame isn't shown yet), so the show hook below re-hides it,
+    after whatever showed it. Cleared on LOOT_CLOSED,
     so a throttled LOOT_READY can't carry one corpse's verdict to the next.
 ]]
 local suppressLootWindow = false
@@ -70,9 +71,20 @@ local function ReadBagSpace()
 end
 
 --[[
-    Cheapest first, as the client fills bags. Carried stacks count as if all
-    but the last were full. A looted bag or quiver never goes in a specialty
-    bag: its family names what it HOLDS, not where it may go.
+    Whether an item has somewhere to go, spending the space it takes. Cheapest
+    first, the same order the client fills bags in:
+
+    1. ONTO A STACK ALREADY CARRIED. The room left on the carried stacks is
+       counted as if every stack but the last were full, which is the least
+       room they can have, so this never promises space that isn't there.
+    2. A SPECIALTY BAG whose family the item shares (arrows in a quiver, herbs
+       in a herb bag). A bag or quiver as loot is never one of these: its own
+       family names what it HOLDS, not where it may go.
+    3. A GENERAL-PURPOSE SLOT.
+
+    An item the client hasn't loaded reads no stack size and no family, and a
+    slot with no link reads nothing at all, so either falls through to a
+    general slot, the conservative choice.
 ]]
 local function TakeSpaceFor(space, itemLink, itemIdentifier, quantity)
 	local stackSize = itemLink and select(8, C_Item.GetItemInfo(itemLink))
@@ -102,6 +114,7 @@ local function TakeSpaceFor(space, itemLink, itemIdentifier, quantity)
 		taken = true
 	end
 	if taken and itemIdentifier then
+		-- A fresh stack: what it holds is carried room for the next copy in this corpse.
 		space.incoming[itemIdentifier] = (space.incoming[itemIdentifier] or 0) + quantity
 	end
 	return taken
@@ -120,20 +133,32 @@ local function RunSpeedyLoot()
 	end
 
 	--[[
-        Not WillAutoMasterLoot(): any LootSlot in a master-loot session vacuums
-        threshold loot into the master looter's bags, or pops
-        MasterLooterFrame_Show, which errors on some clients.
+        Stand down for the whole loot session whenever we are the master looter,
+        not only when GogoLoot will auto-distribute. Master loot is a managed
+        flow: at-or-above-threshold items are assigned through the master looter
+        window (automatically by Master-Looter.lua, or by hand) and sub-threshold
+        items are handed out by the group method. LootSlot here would vacuum that
+        loot into the master looter's own bags before it can be assigned, and
+        LootSlot on a threshold item pops MasterLooterFrame_Show, which errors on
+        some clients (the nil colorInfo loot-frame crash). AreWeMasterLooter() is
+        the superset of WillAutoMasterLoot(), so this also covers loot outside
+        instances, where auto-distribution is off by default.
     ]]
 	if ns:AreWeMasterLooter() then
 		return
 	end
 
+	--[[
+        Respect the user's Auto Loot setting plus the modifier-key inversion, so
+        holding the auto-loot modifier still flips behavior as expected.
+    ]]
 	local autoLootEnabled = ns:IsAutoLootCVarEnabled()
 	local modifierKeyHeld = IsModifiedClick("AUTOLOOTTOGGLE")
 	if autoLootEnabled == modifierKeyHeld then
 		return
 	end
 
+	-- Throttle to avoid double-firing on closely spaced LOOT_READY events.
 	local currentTime = GetTime()
 	if lastLootAttemptTime and (currentTime - lastLootAttemptTime) < LOOT_THROTTLE_SECONDS then
 		return
@@ -146,13 +171,26 @@ local function RunSpeedyLoot()
 
 	local space = ReadBagSpace()
 
-	-- The client asks a Bind on Pickup item's bind question only while the loot session is open.
+	--[[
+        Set whenever the window has to stay up: an item with nowhere to go, or
+        a Bind on Pickup item, whose bind question the client only asks while
+        the loot session is open, so hiding the window would cancel it and
+        leave the item behind. It drives both re-showing the window and the
+        suppression flag below: the window is only suppressed when this pass
+        took everything.
+    ]]
 	local leftBehind = false
 	local tookItem = false
 
-	-- Bottom-up, as the game's own auto loot does, so no index shifts as slots empty.
+	--[[
+        From the bottom of the list upward, mirroring the game's own auto loot
+        and avoiding index shifts as slots empty. Each item is measured against
+        the space read above and spends what it takes (TakeSpaceFor); one with
+        nowhere to go stays in the window, and everything that fits, coin
+        included, is still taken.
+    ]]
 	for slotIndex = lootSlotCount, 1, -1 do
-		-- A locked slot is still being rolled for, or isn't the player's to take yet.
+		-- A locked slot is still being rolled for, or isn't the player's to take yet; its roll window handles it.
 		local _, _, quantity, _, _, locked = GetLootSlotInfo(slotIndex)
 		if not locked then
 			if not IsItemLootSlot(slotIndex) then
@@ -161,8 +199,10 @@ local function RunSpeedyLoot()
 				local itemLink = GetLootSlotLink(slotIndex)
 				local itemIdentifier = itemLink and tonumber(string.match(itemLink, "item:(%d+)"))
 				--[[
-                    Openables List Ignore is still looted: left in the window, a
-                    fishing catch is lost for good (maintainer, 2026-11-07).
+                    Ignore on the Openables List only keeps a container sealed
+                    in the bags; it is looted like anything else. Leaving it in
+                    the window would lose it for good on loot that can't be
+                    reopened, such as a fishing catch (maintainer, 2026-11-07).
                 ]]
 				if TakeSpaceFor(space, itemLink, itemIdentifier, quantity or 1) then
 					LootSlot(slotIndex)
@@ -182,15 +222,21 @@ local function RunSpeedyLoot()
 	end
 
 	--[[
-        Hiding closes the loot before the server answers any LootSlot, so the
-        free-slot count is only a guess. Under ns.MIN_FREE_SLOTS the window stays
-        up, so a pickup that bounces stays in it rather than on the corpse.
+        Hiding the window closes the loot (the default UI calls CloseLoot from
+        its OnHide), and the hide lands before the server has answered a single
+        LootSlot. The free-slot count is only a guess until then: items from the
+        previous corpse can still be arriving. So once this pass leaves fewer
+        than ns.MIN_FREE_SLOTS general slots free, the line Automated Opening
+        pauses at, the window stays up. It closes itself when the last item is
+        taken, and a pickup that bounces off full bags stays in it instead of on
+        a corpse the player can no longer see.
     ]]
 	local bagsTight = tookItem and space.general < ns.MIN_FREE_SLOTS
 
 	suppressLootWindow = not leftBehind and not bagsTight
 	closedPassAt = (suppressLootWindow and tookItem) and currentTime or nil
 
+	-- Belt and braces with the loot window's own show: stranded loot must be seen.
 	local lootWindow = ns.GetLootWindow()
 	if leftBehind and lootWindow then
 		lootWindow:Show()
@@ -200,9 +246,16 @@ local function RunSpeedyLoot()
 end
 
 --[[
-    A pickup refused after the pass closed the loot is reported, not reopened:
-    reopening would mean holding every session open. The voice line plays for
-    full bags only, never a unique item.
+    A pickup the server refused after the pass had already closed the loot:
+    full bags (anything still arriving from the last corpse can fill them), or
+    a unique item already carried. The item is still on the corpse, but the
+    window that would have shown it is gone, and reopening the loot would mean
+    holding every session open until the server answers. So the player is told
+    instead, once per ns.BAG_FULL_COOLDOWN (shared with Automated Opening's
+    warning), with the client's own reason, and for full bags hears their
+    character's inventory-full line (never for a unique item, where "my bags
+    are full" would be wrong). Only within ns.LOOT_BOUNCE_WINDOW of such a
+    pass: any other refusal is the game's to report.
 ]]
 local function OnUiErrorMessage(errorIdentifier, message)
 	if not closedPassAt or (GetTime() - closedPassAt) > ns.LOOT_BOUNCE_WINDOW then
@@ -226,10 +279,30 @@ end
 --------------------------------------------------------------------------------
 
 --[[
-    WoW Forever's Retail LootFrameMixin: a hide from OnShow lands mid-Open and
-    strands an empty, un-closable "Items" window, so there the hide waits for
-    Open to return and goes through Close and HideUIPanel. Open is a mixin
-    method on the frame table, so rawget finds it only there.
+    Re-hide the loot window the instant it shows, but only when the last pass
+    took everything. This is what actually kills the flash; see
+    suppressLootWindow above.
+
+    THREE KINDS OF LOOT WINDOW.
+
+    The game's old one (LootFrame_Show, a plain UIPanel) on Era, Anniversary and
+    MoP Classic, and ElvUI's and Tukui's replacements (ElvLootFrame,
+    TukuiLootFrame) on any client: each is shown by one Show() on LOOT_OPENED
+    and closes the loot from its own OnHide, so hiding it from its own OnShow
+    is clean.
+
+    WoW Forever's own window is Retail's (LootFrameMixin), whose Open() shows
+    the frame and THEN keeps going: it sets isOpen and plays its open
+    animation. Hiding from OnShow there lands mid-Open, so Open finishes on a
+    hidden frame that now believes it is open, with its item list already
+    emptied by OnHide. The next time Blizzard re-applies the frame's shown
+    state (SetShown(isOpen)) an empty "Items" window comes back and nothing
+    closes it. So on that frame the hide waits until Open has returned, and
+    goes through the frame's own Close and HideUIPanel, leaving isOpen, the
+    animations and the UI panel slot the way Blizzard's own close leaves them.
+    Open is a mixin method copied onto the frame table itself, so rawget finds
+    it on Forever and nothing on the old frame, whose methods are all widget
+    methods behind the metatable.
 ]]
 local function HideFromOnShow(frame)
 	if suppressLootWindow then
@@ -269,9 +342,14 @@ end
 --------------------------------------------------------------------------------
 
 --[[
-    Order is load-bearing: anything that reads the loot slots on LOOT_READY
-    goes here, before RunSpeedyLoot. Another module's LOOT_READY handler runs
-    after the pass and finds the slots empty.
+    The LOOT_READY handler that empties the loot slots, and its order is
+    load-bearing. The world-loot stamp and the Pick Pocket sound
+    (Features/Loot-Sounds.lua) read the slots, so both run here, first.
+    Anything else that reads the slots on LOOT_READY belongs here too, before
+    RunSpeedyLoot: this file loads first, so another module's LOOT_READY
+    handler runs after the pass and finds the slots empty. Other modules may
+    listen to LOOT_READY only for the fact that it fired, as Automated Opening
+    does to confirm its open.
 ]]
 local function OnLootReady()
 	HookReplacementLootWindows()

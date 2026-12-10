@@ -8,7 +8,15 @@ local _, ns = ...
 --------------------------------------------------------------------------------
 
 --[[
-    AceDB-3.0 defaults (AceDB:New in Features/Core.lua). AceDB strips them
+    AceDB-3.0 defaults (AceDB:New in Features/Core.lua). Three scopes:
+      * profile: loot policy (Automated Rolls, Automated Opening, lockboxes,
+        loot sounds, announcements, master looting), plus the mini-map
+        button (minimap) and the loot toasts' look, so each profile carries
+        its own.
+      * global: account-wide, per the comment on that table below.
+      * char: what belongs to one character, such as its Character Rules and
+        the General tab's loot lines GogoLoot took off it.
+    AceDB strips them
     from the saved table at logout, so there is no manual merge. The empty
     item lists are seeded by Core's refill-on-empty rule, never here.
 ]]
@@ -32,7 +40,11 @@ ns.DATABASE_DEFAULTS = {
 		autoGreed = true,
 		-- Off (maintainer, 2026-12-02).
 		tooltipRollPreview = false,
-		-- The party pair applies whenever IsInRaid() is false, ungrouped included.
+		--[[
+            The party pair applies whenever IsInRaid() is false, ungrouped
+            included. Action values are the ns.MANUAL / ns.PASS / ns.GREED /
+            ns.NEED strings; MANUAL means "leave that context alone".
+        ]]
 		autoRollActionParty = ns.GREED,
 		autoRollThresholdParty = 2,
 		autoRollActionRaid = ns.GREED,
@@ -67,9 +79,11 @@ ns.DATABASE_DEFAULTS = {
 		tradableTintColor = { r = 1, g = 0, b = 128 / 255, a = 0.5 },
 		customRollList = true,
 		--[[
-            Quality key -> recipient, deliberately empty: unset reads as Loot
-            Window. A seeded "self" would be re-applied by AceDB at each login,
-            so a cleared setup could never survive a reload.
+            Quality key -> recipient, and deliberately empty: an absent tier is
+            "nobody chosen yet", which auto-distributes nothing and reads as
+            Loot Window. Seeding every tier with "self" would make AceDB
+            re-apply it at each login, so a cleared setup could never survive a
+            reload, and a destination nobody picked would look like one they had.
         ]]
 		destinations = {},
 		ignoredItemsMaster = {},
@@ -92,10 +106,11 @@ ns.DATABASE_DEFAULTS = {
 		lootSoundsEnabled = true,
 		lootSounds = true,
 		lootSoundThreshold = 2,
+		-- Rogues only in practice; nothing else can cast Pick Pocket.
 		pickPocketSound = true,
 		-- Off until the toasts are polished; players can turn them on to try them and give feedback (maintainer, 2026-10-05).
 		lootToasts = false,
-		-- With the toasts on, the game's Item Loot and Money Loot lines leave the General tab.
+		-- With the toasts on, the game's Item Loot and Money Loot lines leave the General tab: the toasts carry the same loot.
 		standardLootMessages = "DISABLE",
 		-- Off, so the stack ignores the mouse and leaves no hover dead spot over the world.
 		lootToastTooltips = false,
@@ -192,15 +207,20 @@ ns.DATABASE_DEFAULTS = {
 	-- Account-wide: a profile switch, reset or delete leaves it alone. The mini-map button and toasts' look are profile.
 	global = {
 		showWelcome = true,
+		-- Set once chat has said Automated Rolls is on by default (Features/Automated-Rolls.lua).
 		automatedRollsOnNoticeShown = false,
 		-- Changes the client's loot window, not loot policy.
 		speedyLoot = true,
 		-- The Roll Macro is a General macro, shared by every character, so its switch is too. On (maintainer, 2026-12-02).
 		rollMacro = true,
 		--[[
-            { [itemId] = action }, only where it differs from the default, plus
-            ns.OPENING_REMOVED for a listed item taken off, so new data reaches
-            every player without a migration.
+            The player's Openables List changes, { [itemId] = action }: the
+            listed items set differently from their default (ns.OPENING_OPEN or
+            ns.OPENING_IGNORE), the items they added, and ns.OPENING_REMOVED for
+            the listed items they took off.
+            Account-wide because which containers a player hoards is a decision
+            about the items, not about a loot setup, and saving only the changes
+            is what lets new data reach every player without a migration.
         ]]
 		openingActions = {},
 		-- Where things sit on screen: a decision about the screen, not the loot.

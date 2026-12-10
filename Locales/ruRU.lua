@@ -23,6 +23,27 @@ L["ADDON_TITLE"] = "GogoLoot"
 L["ADDON_SHORT_NAME"] = "GogoLoot"
 
 --------------------------------------------------------------------------------
+-- Open Sesame Handover
+--------------------------------------------------------------------------------
+
+--[[
+    Handover-Kit's popups. {old} is Open Sesame, {new} is GogoLoot and
+    {keys} is Ctrl+C or Cmd+C; keep each {word} as written, in any order.
+]]
+
+L["HANDOVER_TAKEN_OVER"] =
+	"{old} теперь входит в {new}. Все ваши настройки перенесены, а {old} отключён."
+L["HANDOVER_DISABLED_AGAIN"] =
+	"{old} теперь входит в {new}, поэтому он снова отключён."
+L["HANDOVER_RELOAD"] = "Перезагрузить интерфейс сейчас, чтобы завершить?"
+L["HANDOVER_RELOAD_NOW"] = "Перезагрузить сейчас"
+L["HANDOVER_LATER"] = "Позже"
+L["HANDOVER_INSTALL"] =
+	"{old} теперь входит в {new}. Установите {new}, чтобы и дальше получать обновления."
+L["HANDOVER_COPY_HINT"] = "Нажмите {keys}, чтобы скопировать ссылку."
+L["HANDOVER_OKAY"] = "Хорошо"
+
+--------------------------------------------------------------------------------
 -- Chat Messages
 --------------------------------------------------------------------------------
 
@@ -35,7 +56,7 @@ L["MESSAGE_NOT_CURRENT_MASTER_LOOTER"] = 'Сейчас у вас нет роли
 
 -- Automated Opening. Argument: the number of free bag slots opening waits for.
 L["MESSAGE_OPENING_PAUSED"] =
-	"Автооткрытие приостановлено: свободных ячеек в сумках должно быть не меньше %d."
+	"Автооткрытие приостановлено, пока свободных ячеек в сумках не станет не меньше %d."
 L["MESSAGE_OPENING_RESUMED"] = "Автооткрытие возобновлено."
 -- Printed once a session, the first time a fishing pole holds Automated Opening back.
 L["MESSAGE_OPENING_FISHING_POLE"] =
@@ -45,17 +66,17 @@ L["MESSAGE_OPENING_FISHING_POLE"] =
 L["MESSAGE_ITEM_WILL_AUTO_OPEN"] =
 	"%s откроется автоматически, как только его отопрут."
 L["MESSAGE_ITEM_IGNORED"] =
-	'%s: выбрано "Игнорировать", поэтому Автооткрытие его не трогает.'
+	'Для %s выбрано "Игнорировать", поэтому Автооткрытие его не трогает.'
 L["MESSAGE_ITEM_IGNORED_RAID"] =
-	"%s: добыча с рейдового или мирового босса, поэтому Автооткрытие оставит его закрытым, чтобы его можно было передать или продать."
+	"Предмет %s добыт с рейдового или мирового босса, поэтому Автооткрытие оставит его закрытым, чтобы его можно было передать или продать."
 L["MESSAGE_ITEM_IGNORED_UNIQUE"] =
-	"%s: может содержать уникальный предмет, поэтому Автооткрытие оставит его, чтобы вы открыли сами."
+	"%s может содержать уникальный предмет, поэтому Автооткрытие оставит его, чтобы вы открыли его сами."
 -- A pickup the server refused after Speedy Loot had already closed the loot. %s is the client's own reason, such as "Inventory is full.", and leads, since it brings its own closing punctuation.
 L["MESSAGE_LOOT_LEFT_ON_CORPSE"] = "%s Часть добычи осталась на трупе."
 
 -- The Openables List's Add Item refusing gear or a bag. Argument: the item's link, or its ID while uncached.
 L["MESSAGE_ITEM_NOT_OPENABLE"] =
-	'%s: этот предмет надевается, а не открывается, поэтому его нельзя добавить в "Список контейнеров".'
+	'Предмет %s надевается, а не открывается, поэтому его нельзя добавить в "Список контейнеров".'
 
 -- Automated Rolls' Print Item in Chat. Arguments: the game's word for the roll (Need or Greed), then the item's link.
 L["MESSAGE_ROLL_PRINT"] = 'Вы выбрали "%s" для предмета %s.'
@@ -91,11 +112,11 @@ L["MESSAGE_TRADE_RECEIVED_PRINT"] = "Получено %s от игрока %s."
 
 -- Shared by master loot hand-outs and trade summaries. Arguments: items, then recipient.
 L["MESSAGE_GAVE"] = "Передано %s игроку %s"
-L["MESSAGE_DESTINATION_SET"] = "%s хранит для группы предметы качества: %s"
+L["MESSAGE_DESTINATION_SET"] = "%s хранит для группы предметы качества %s"
 L["MESSAGE_DESTINATION_SET_ALL"] = "%s хранит для группы всю добычу"
 -- Arguments: the player who left, the master looter, then the qualities they held, joined by commas.
 L["MESSAGE_DESTINATION_LEFT"] =
-	"%s больше не в группе. Теперь %s хранит для группы предметы качества: %s"
+	"%s больше не в группе. Теперь %s хранит для группы предметы качества %s"
 -- The same when they held every quality. Arguments: the player who left, then the master looter.
 L["MESSAGE_DESTINATION_LEFT_ALL"] =
 	"%s больше не в группе. Теперь %s хранит для группы всю добычу"
@@ -107,11 +128,12 @@ L["MESSAGE_TRADE_RECEIVED"] = "Получено %s от игрока %s"
 -- Master Loot Distribution Errors
 --------------------------------------------------------------------------------
 
-L["ERROR_BAG_FULL"] = "Сумки игрока %s заполнены: %s"
-L["ERROR_MAX_COUNT"] = "У игрока %s уже слишком много: %s"
-L["ERROR_OUT_OF_RANGE"] = "Игрок %s слишком далеко: %s"
-L["ERROR_NOT_IN_GROUP"] = "Игрок %s уже не в группе или рейде: %s"
-L["ERROR_DISTRIBUTION_FAILED"] = "Не удалось передать добычу игроку %s: %s"
+L["ERROR_BAG_FULL"] = "Сумки игрока %s заполнены, поэтому он не получил %s"
+L["ERROR_MAX_COUNT"] = "Игрок %s не может унести больше %s"
+L["ERROR_OUT_OF_RANGE"] = "Игрок %s слишком далеко, поэтому он не получил %s"
+L["ERROR_NOT_IN_GROUP"] =
+	"Игрок %s больше не в группе или рейде, поэтому он не получил %s"
+L["ERROR_DISTRIBUTION_FAILED"] = "Игроку %s не удалось передать %s"
 
 --------------------------------------------------------------------------------
 -- Options Tab Names
@@ -163,7 +185,8 @@ L["MINIMAP_AUTOMATED_ROLLS_DESCRIPTION"] =
 L["MINIMAP_AUTOMATED_OPENING_DESCRIPTION"] =
 	"Открывает в сумках моллюсков, ящики, кошельки, а также запертые ящики, как только их отопрут."
 -- Under Automated Opening's description in the mini-map menu while it is paused, one per hold. Argument: the free bag slots it waits for.
-L["MENU_OPENING_WAITING"] = "Ожидание свободных ячеек в сумках: %d."
+L["MENU_OPENING_WAITING"] =
+	"Ожидание, пока свободных ячеек в сумках станет не меньше %d."
 L["MENU_OPENING_FISHING_POLE"] = "Приостановлено, пока экипирована удочка."
 L["MENU_OPENING_INSTANCE"] = "Приостановлено в подземельях."
 L["MENU_OPENING_GROUP"] = "Приостановлено, пока вы в группе."
@@ -188,11 +211,13 @@ L["MENU_ROLLS_AUTOMATION"] = "Бросок"
 L["MENU_ROLL_MESSAGES_SUMMARY"] = "Сводка"
 -- Summary's tooltip. Arguments: the game's own words for Need, Greed and Pass. The winner summary's sample line follows it.
 L["MENU_ROLL_MESSAGES_SUMMARY_DESCRIPTION"] =
-	"Скрывает строки чата игры о каждом броске: кто выбрал %s, %s или %s, и каждое выпавшее число. Вместо них для каждого предмета выводится одна строка с победителем и его броском, например:"
+	'Скрывает игровые строки чата о том, кто выбрал "%s", "%s" или "%s" при каждом броске, и все выпавшие числа. Вместо них для каждого предмета выводится одна строка с победителем и его броском, вот так.'
 L["MENU_ROLL_MESSAGES_STANDARD"] = "Стандарт"
 -- Arguments: the game's own words for Need, Greed and Pass.
 L["MENU_ROLL_MESSAGES_STANDARD_DESCRIPTION"] =
-	"Показывает собственные строки чата игры о каждом броске: кто выбрал %s, %s или %s, каждое выпавшее число и кто победил."
+	'Показывает собственные строки чата игры о том, кто выбрал "%s", "%s" или "%s" при каждом броске, все выпавшие числа и кто победил.'
+-- The row's word while the game's roll lines are hidden and no winner summary prints, a mix only the Automated Rolls page makes.
+L["MENU_ROLL_MESSAGES_HIDDEN"] = "Скрыты"
 
 -- Recent Rolls, after Roll Messages in Automated Rolls, and the heading of what it opens: the rolls since you entered this instance.
 L["MENU_RECENT_ROLLS"] = "Недавние броски"
@@ -238,7 +263,7 @@ L["MINIMAP_LOCKED_ITEMS_HINT_ROGUE"] = 'Используйте "%s", чтобы 
 L["MENU_OPTIONS"] = "Настройки GogoLoot"
 
 -- Under the first eight rows of a menu list. Argument: how many more there are.
-L["MENU_MORE"] = "Еще: %d"
+L["MENU_MORE"] = "Еще %d"
 
 --------------------------------------------------------------------------------
 -- Shared Labels
@@ -399,7 +424,7 @@ L["MESSAGE_RAID_ROLL_PRINT"] = "%s выбрасывает в рейдовом б
 -- The same, posted to group chat with plain names.
 L["MESSAGE_RAID_ROLL"] = "%s выбрасывает в рейдовом броске %d из %d, это %s"
 L["ROLL_MACRO_SWITCH_DESCRIPTION"] =
-	'Хранит макрос "%s" в ваших общих макросах: левый клик бросает 1-100, правый клик 1-99, средний клик делает рейдовый бросок. При выключении макрос удаляется.'
+	'Хранит макрос "%s" в ваших общих макросах. Левый клик бросает 1-100, правый клик 1-99, средний клик делает рейдовый бросок. При выключении макрос удаляется.'
 --[[
     Printed to chat when Enable Roll Macro is switched on or off, or the macro
     can't be made. In ROLL_MACRO_ADDED the second %s is /m, the game's command
@@ -409,7 +434,7 @@ L["ROLL_MACRO_ADDED"] =
 	'Макрос "%s" добавлен в общие макросы. Введите %s и перетащите его на панель команд.'
 L["ROLL_MACRO_REMOVED"] = 'Макрос "%s" удален.'
 L["ROLL_MACRO_FULL_LOADING"] =
-	'Не удалось добавить макрос "%s": общие макросы заполнены. Удалите один, и макрос добавится после следующего экрана загрузки.'
+	'Не удалось добавить макрос "%s". Ваши общие макросы заполнены. Удалите один, и макрос добавится после следующего экрана загрузки.'
 
 --------------------------------------------------------------------------------
 -- Options: Feedback & Support Panel
@@ -453,7 +478,7 @@ L["MASTER_LOOTER_LOOT_THRESHOLD_DESCRIPTION"] =
 	"Задает самое низкое качество предметов, к которому применяется способ дележа. Изменить его может только лидер группы."
 
 -- Shown above the two dropdowns while in a group. Argument: the group leader, who may be the player.
-L["MASTER_LOOTER_CURRENT_LOOT_CONTROLLED_BY"] = "Этими настройками управляет: %s."
+L["MASTER_LOOTER_CURRENT_LOOT_CONTROLLED_BY"] = "Этими настройками управляет %s."
 -- Shown in the same place while solo, where the two dropdowns are grayed out.
 L["MASTER_LOOTER_SOLO_NOTE"] =
 	"Вступите в группу, чтобы изменить эти настройки. Изменить их может только лидер группы."
@@ -512,7 +537,7 @@ L["MASTER_LOOTER_SEND_ALL"] = "Вся добыча игроку"
 L["MASTER_LOOTER_SEND_ALL_DESCRIPTION"] =
 	"Назначает одного игрока для всех качеств ниже."
 L["MASTER_LOOTER_DESTINATION_CHOOSE"] =
-	"Выбирает, кто получает предметы качества: %s."
+	'Выбирает, кто получает предметы качества "%s".'
 -- Shown under Loot Destinations while Automated Master Looting is on and no quality has anybody picked.
 L["MASTER_LOOTER_NO_DESTINATIONS_NOTE"] =
 	"Никто еще не выбран, поэтому вся добыча ждет вас в окне добычи."
@@ -542,13 +567,13 @@ L["ROLLS_IN_RAID"] = "В рейде"
 -- The caption of the quality row under In Party and under In Raid, shown while that roll isn't Manual.
 L["ROLLS_UP_TO_QUALITY"] = "До качества"
 L["ROLLS_THRESHOLD_CHOOSE"] =
-	"%s: самое высокое качество, на которое бросает GogoLoot."
+	"Самое высокое качество, на которое бросает GogoLoot (%s)."
 L["ROLLS_ACTION_CHOOSE"] =
-	'%s: какой бросок делает GogoLoot. "Вручную" оставляет бросок вам.'
+	'Какой бросок делает GogoLoot (%s). "Вручную" оставляет бросок вам.'
 -- A sub-row under In Party's and In Raid's Up to Quality, one setting each, and a row in the mini-map menu's Party and Raid flyouts.
 L["ROLLS_INCLUDE_BIND_ON_PICKUP"] = "Включая персональные при поднятии"
 L["ROLLS_INCLUDE_BIND_ON_PICKUP_DESCRIPTION"] =
-	"Бросок выше и Настройки персонажей будут бросать и на предметы, персональные при поднятии. По умолчанию выключено: на такую добычу обычно стоит бросать самому."
+	"Бросок выше и Настройки персонажей будут бросать и на предметы, персональные при поднятии. По умолчанию выключено, так как на такую добычу обычно стоит бросать самому."
 -- Section headers on the Automated Rolls panel.
 L["ROLLS_PARTY_AND_RAID_HEADER"] = "Броски в группе и рейде"
 L["ROLLS_MESSAGES_HEADER"] = "Сообщения о бросках"
@@ -558,7 +583,7 @@ L["ROLLS_PRINT_ITEM_DESCRIPTION"] =
 L["ROLLS_HIDE_MESSAGES"] = "Скрывать сообщения о бросках"
 -- Arguments: the game's own words for Need, Greed and Pass.
 L["ROLLS_HIDE_MESSAGES_TOOLTIP"] =
-	'Скрывает игровые строки чата о каждом броске: кто выбрал "%s", "%s" или "%s" и какие числа выпали. Что получил каждый победитель, по-прежнему видно в чате.'
+	'Скрывает игровые строки чата о том, кто выбрал "%s", "%s" или "%s" при каждом броске, и все выпавшие числа. Что получил каждый победитель, по-прежнему видно в чате.'
 -- The dropdown beside Hide Roll Messages.
 L["ROLLS_WINNER_SUMMARY_PRINT"] = "Выводить итоги розыгрыша"
 L["ROLLS_WINNER_SUMMARY_NONE"] = "Не выводить итоги розыгрыша"
@@ -622,7 +647,7 @@ L["CHARACTER_RULES_OTHER_GEAR_NOTE"] =
 L["CHARACTER_RULES_EVERYTHING_ELSE"] = "Все остальное"
 L["CHARACTER_RULES_UNWANTED_ACTION"] = "Неподходящее снаряжение"
 L["CHARACTER_RULES_UNWANTED_ACTION_DESCRIPTION"] =
-	'Что GogoLoot делает с броней и оружием, которым не подошел ни один флажок выше: "Не откажусь", оставить вам ("Вручную") или "Отказаться".'
+	'Что GogoLoot делает с броней и оружием, которым не подошел ни один флажок выше. Он может выбрать "Не откажусь", оставить их вам ("Вручную") или выбрать "Отказаться".'
 L["CHARACTER_RULES_RESET"] = "Сбросить к настройкам класса"
 L["CHARACTER_RULES_RESET_DESCRIPTION"] =
 	'Возвращает флажки и "Все остальное" этого персонажа к настройкам его класса.'
@@ -637,7 +662,7 @@ L["CHARACTER_RULES_LOW_LEVEL_OFF"] = "Выкл."
 L["CHARACTER_RULES_LOW_LEVEL_BELOW"] = "Ваш уровень - %d"
 -- Printed once per account, at the first login where Automated Rolls is on by default.
 L["MESSAGE_AUTOMATED_ROLLS_ON"] =
-	'Автоброски теперь включены: снаряжение, нужное каждому персонажу, остается вам для броска, а на остальное выбирается "Не откажусь". Изменить можно в меню Настройки > Модификации > GogoLoot > Автоброски.'
+	'Автоброски теперь включены. Снаряжение, нужное каждому персонажу, остается вам для броска, а на остальное выбирается "Не откажусь". Изменить можно в меню Настройки > Модификации > GogoLoot > Автоброски.'
 
 --------------------------------------------------------------------------------
 -- Options: Automated Roll Preview Tooltips
@@ -677,7 +702,7 @@ L["SANITY_CHECK_CONTEXT"] = 'Броски по настройкам "%s".'
     its panel name (TAB_ITEM_OVERRIDES, TAB_CHARACTER_RULES).
 ]]
 L["SANITY_CHECK_MANUAL_ROLL"] = "Ручной бросок"
-L["SANITY_CHECK_AUTOMATIC"] = "Автоматически: %s"
+L["SANITY_CHECK_AUTOMATIC"] = 'Автоматически "%s"'
 L["SANITY_CHECK_LOW_LEVEL"] = "Низкоуровневое снаряжение"
 L["SANITY_CHECK_ROLLS_OFF"] = "Автоброски выключены"
 L["SANITY_CHECK_QUALITY"] = "Броски в группе и рейде"
@@ -698,12 +723,12 @@ L["ANNOUNCEMENTS_ENABLE_DESCRIPTION"] =
 
 -- Trade Announcements
 L["TRADE_DESCRIPTION"] =
-	"Публикует итоги каждого завершенного обмена: предметы, чары и золото."
+	"Публикует итоги каждого завершенного обмена с его предметами, чарами и золотом."
 L["TRADE_ENABLE"] = "Включить оповещения об обмене"
 L["TRADE_ENABLE_DESCRIPTION"] =
 	'Публикует итоги, когда обмен завершен. Флажок "Оповестить" в окне обмена управляет этой же настройкой.'
 L["TRADE_CONDITION_DESCRIPTION"] =
-	"Когда публиковать итоги обмена: всегда, в группе или рейде, или только в рейде."
+	"Выбирает, когда публиковать итоги обмена (всегда, в группе или рейде, или только в рейде)."
 L["TRADE_CONDITION_ALWAYS"] = "Всегда"
 L["TRADE_CONDITION_PARTY_OR_RAID"] = "В группе или рейде"
 L["TRADE_CONDITION_RAID_ONLY"] = "В рейде"
@@ -854,7 +879,7 @@ L["LOOT_TOASTS_DURATION_DESCRIPTION"] =
 	"Сколько секунд каждое уведомление остается на экране, прежде чем исчезнуть."
 L["LOOT_TOASTS_GROWTH"] = "Направление"
 L["LOOT_TOASTS_GROWTH_DESCRIPTION"] =
-	"Куда сдвигаются старые уведомления, прочь от самого нового: вверх или вниз."
+	"Сдвигаются ли старые уведомления вверх или вниз, прочь от самого нового."
 L["LOOT_TOASTS_GROW_UP"] = "Вверх"
 L["LOOT_TOASTS_GROW_DOWN"] = "Вниз"
 L["LOOT_TOASTS_ALIGN_TOASTS"] = "Выравнивание уведомлений"
@@ -915,7 +940,7 @@ L["LOOT_SOUNDS_ENABLE_DESCRIPTION"] =
 L["LOOT_SOUNDS_MINIMUM_QUALITY_DESCRIPTION"] =
 	"Самое низкое качество предмета, для которого проигрывается сигнал добычи."
 -- Argument in each: the game's own name for Pick Pocket.
-L["LOOT_SOUNDS_PICK_POCKET_SOUND_ENABLE"] = "Включить звук: %s"
+L["LOOT_SOUNDS_PICK_POCKET_SOUND_ENABLE"] = 'Включить звук "%s"'
 L["LOOT_SOUNDS_PICK_POCKET_SOUND_DESCRIPTION"] =
 	"Проигрывает звук сумки, когда %s действительно что-то приносит."
 
@@ -949,7 +974,7 @@ L["LOCKBOXES_SECTION_DESCRIPTION_NO_TOOLTIPS"] =
 L["LOCKBOXES_TOOLTIPS_ENABLE"] = "Включить подсказки запертых ящиков"
 -- Argument: the game's own name for the Lockpicking skill.
 L["LOCKBOXES_TOOLTIPS_SKILL_DESCRIPTION"] =
-	'Добавляет в подсказку каждого запертого ящика нужный уровень навыка "%s", где бы вы его ни увидели: в сумках, в окне добычи, в окне обмена и в ссылках в чате.'
+	'Добавляет в подсказку каждого запертого ящика нужный уровень навыка "%s", где бы вы его ни увидели. Это сумки, окно добычи, окно обмена и ссылки в чате.'
 L["LOCKBOXES_TOOLTIPS_SCOPE_DESCRIPTION"] =
 	"Показывать подсказки запертых ящиков только разбойникам или всем персонажам."
 L["LOCKBOXES_NOTIFICATIONS_ENABLE"] = "Включить оповещения о запертых ящиках"
@@ -969,7 +994,7 @@ L["LOCKBOXES_FOR_ALL_CHARACTERS"] = "Для всех персонажей"
     ITEM_REQ_SKILL line where the client prints none, followed by a skill
     number. Argument: the game's own name for the Lockpicking skill.
 ]]
-L["LOCKBOXES_TOOLTIP_YOUR_SKILL_RANK"] = "Ваш навык: %s"
+L["LOCKBOXES_TOOLTIP_YOUR_SKILL_RANK"] = 'Ваш навык "%s"'
 
 -- On the Openables List panel.
 L["OPENABLE_ITEMS_NOTIFICATIONS_ENABLE"] = "Включить оповещения об игнорировании"
@@ -981,15 +1006,15 @@ L["OPENABLE_ITEMS_DESCRIPTION"] =
 	'Все контейнеры, которые знает GogoLoot, и что с ними делает Автооткрытие. "Игнорировать" оставляет контейнер закрытым. Изменения действуют для всех ваших персонажей.'
 -- The Openables List's Restore Defaults: its tooltip and its confirmation.
 L["OPENABLE_ITEMS_RESTORE_DESCRIPTION"] =
-	"Возвращает список к исходному виду: у каждого предмета восстанавливается настройка по умолчанию, удаленные предметы возвращаются, а добавленные удаляются."
+	"Возвращает список к исходному виду. У каждого предмета восстанавливается настройка по умолчанию, удаленные предметы возвращаются, а добавленные удаляются."
 L["OPENABLE_ITEMS_RESTORE_CONFIRM"] =
 	"Вернуть список к исходному виду? Все измененные настройки, а также добавленные и удаленные предметы будут отменены."
 L["OPENABLE_ITEMS_ADD_DESCRIPTION"] =
-	'Введите ID предмета или перетащите предмет сюда, чтобы добавить его в список с настройкой "Открывать". Снаряжение и сумки добавить нельзя: при использовании они надеваются.'
+	'Введите ID предмета или перетащите предмет сюда, чтобы добавить его в список с настройкой "Открывать". Снаряжение и сумки добавить нельзя, так как при использовании они надеваются.'
 L["OPENABLE_ITEMS_ADD_FROM_BAGS_DESCRIPTION"] =
-	'Добавляет в список предмет из ваших сумок с настройкой "Открывать". Снаряжение и сумки не предлагаются: при использовании они надеваются.'
+	'Добавляет в список предмет из ваших сумок с настройкой "Открывать". Снаряжение и сумки не предлагаются, так как при использовании они надеваются.'
 L["OPENABLE_ITEMS_REMOVE_DESCRIPTION"] =
-	"Удаляет этот предмет из списка. После этого GogoLoot считает его обычным предметом: никогда не открывает и собирает как любой другой."
+	"Удаляет этот предмет из списка. После этого GogoLoot считает его обычным предметом, который никогда не открывается и собирается как любой другой."
 L["OPENABLE_ITEMS_REMOVE_CONFIRM"] =
 	"Удалить этот предмет из списка? Чтобы вернуть его, добавьте его снова."
 L["OPENABLE_ITEMS_ACTION_DESCRIPTION"] =
@@ -1043,12 +1068,12 @@ L["ROLL_CALL_NOT_COUNTED"] = "Не засчитано на %s: %s"
 L["ROLL_CALL_NOT_COUNTED_EARLY"] = "ранний бросок игрока %s (%d)"
 L["ROLL_CALL_NOT_COUNTED_REPEAT"] = "лишний бросок игрока %s (%d)"
 -- Arguments: the player, their roll, then the range they rolled in.
-L["ROLL_CALL_NOT_COUNTED_RANGE"] = "игрок %s: %d (%d-%d)"
-L["ROLL_CALL_NOT_COUNTED_NOT_TIED"] = "игрок %s: %d (не в перебросе)"
+L["ROLL_CALL_NOT_COUNTED_RANGE"] = "игрок %s выбросил %d (%d-%d)"
+L["ROLL_CALL_NOT_COUNTED_NOT_TIED"] = "игрок %s выбросил %d (не в перебросе)"
 -- Arguments: the tied players, the roll they tied at, the item, the tied players again, then the seconds.
-L["ROLL_CALL_TIE"] = "%s: ничья (%d) на %s. Только %s, снова /roll, %d сек"
+L["ROLL_CALL_TIE"] = "%s выбросили поровну (%d) на %s. Только %s, снова /roll, %d сек"
 -- With Re-roll Ties off. Arguments: the tied players, the roll they tied at, then the item.
-L["ROLL_CALL_TIE_HELD"] = "%s: ничья (%d) на %s. Будет переброс"
+L["ROLL_CALL_TIE_HELD"] = "%s выбросили поровну (%d) на %s. Будет переброс"
 -- Arguments: the winner, the item, then the winning roll.
 L["ROLL_CALL_WINS"] = "%s выигрывает %s (%d)"
 -- After a disqualification or a restore changed who won. Arguments as above.
@@ -1061,7 +1086,8 @@ L["ROLL_CALL_NOBODY_LEFT"] =
 -- Arguments: the player, their roll, then the item.
 L["ROLL_CALL_DISQUALIFIED_NO_REASON"] = "Бросок игрока %s (%d) на %s дисквалифицирован"
 -- The same with a reason. Arguments: the player, their roll, the item, then one of the ROLL_DISQUALIFY_REASON_ lines.
-L["ROLL_CALL_DISQUALIFIED_BECAUSE"] = "Бросок игрока %s (%d) на %s дисквалифицирован: %s"
+L["ROLL_CALL_DISQUALIFIED_BECAUSE"] =
+	"Бросок игрока %s (%d) на %s дисквалифицирован (%s)"
 -- Arguments: the player, their roll, then the item.
 L["ROLL_CALL_RESTORED"] = "Бросок игрока %s (%d) на %s восстановлен"
 -- Arguments: the item, then the seconds.
@@ -1085,7 +1111,7 @@ L["DROPS_POST_LINE"] = "%s: %s"
 
 -- Outside a group there's nobody to send to. Argument: the line a group would have seen.
 L["ROLL_CALL_SOLO_PREVIEW"] =
-	"Вы не в группе, поэтому это никуда не отправлено: %s"
+	"Вы не в группе, поэтому эта строка никуда не отправлена. %s"
 -- Arguments: the winner, then the item.
 L["ROLL_CALL_WON_PRINT"] =
 	"%s выигрывает %s. Начните обмен с этим игроком, и GogoLoot положит предмет в окно обмена."
@@ -1108,7 +1134,7 @@ L["ROLL_TAG_WINNER"] = "Победитель"
 L["ROLL_TAG_HIGHEST"] = "Пока лучший"
 L["ROLL_TAG_TIED"] = "Ничья"
 
--- The reasons offered when the loot master disqualifies a roll, also sent after ROLL_CALL_DISQUALIFIED_BECAUSE's colon.
+-- The reasons offered when the loot master disqualifies a roll, also sent in ROLL_CALL_DISQUALIFIED_BECAUSE's parentheses.
 L["ROLL_DISQUALIFY_REASON_NOT_ELIGIBLE"] = "Нет права на этот предмет"
 L["ROLL_DISQUALIFY_REASON_ALREADY_WON"] = "Сегодня уже есть выигрыш"
 L["ROLL_DISQUALIFY_REASON_FOR_SOMEONE_ELSE"] = "Бросок за другого игрока"
@@ -1142,7 +1168,7 @@ L["LOOT_MASTER_CANCEL_ROLL"] = "Отменить розыгрыш"
 L["LOOT_MASTER_TAKE_OFF"] = "Убрать из списка"
 -- Argument: the winner.
 L["LOOT_MASTER_GIVE"] = "Передать игроку %s"
-L["LOOT_MASTER_TRADE"] = "Обмен: %s"
+L["LOOT_MASTER_TRADE"] = "Обменяться с %s"
 L["LOOT_MASTER_ANNOUNCE_WINNER"] = "Объявить победителя"
 L["LOOT_MASTER_HANDED_OUT"] = "Отметить как выданное"
 L["LOOT_MASTER_REROLL_TIED"] = "Переброс ничьей"
@@ -1173,11 +1199,11 @@ L["LOOT_MASTER_HEADLINE_TIE_BREAK"] = "Переброс для %s, остало�
 -- Arguments: the winner, then the winning roll.
 L["LOOT_MASTER_HEADLINE_WON"] = "%s побеждает с броском %d."
 -- Arguments: the tied players, then the roll they tied at.
-L["LOOT_MASTER_HEADLINE_TIED"] = "%s: ничья (%d)."
+L["LOOT_MASTER_HEADLINE_TIED"] = "%s выбросили поровну (%d)."
 L["LOOT_MASTER_HEADLINE_SOULBOUND"] =
 	"Стал персональным, передать его больше нельзя."
 -- Argument: the boss. Also under the game's own trade line on a bag item's tooltip while it is on the Roll List.
-L["LOOT_MASTER_LOOTED_FROM"] = "Добыто: %s."
+L["LOOT_MASTER_LOOTED_FROM"] = "Добыча босса %s."
 L["LOOT_MASTER_FROM_FLOOR_LOOT"] = "Из общей добычи."
 -- After the line above. Argument: how long, in the game's own words for time.
 L["LOOT_MASTER_TRADABLE_FOR"] = "Можно передать еще %s."
@@ -1228,27 +1254,27 @@ L["LOOT_MASTER_TRADE_TIME_LOW"] = "%s можно передать еще %d ми
 L["LOOT_MASTER_TRADE_TIME_OVER"] = "%s больше нельзя передать."
 -- Arguments: the item, the winner, then their winning roll.
 L["LOOT_MASTER_TRADE_FILLED"] =
-	"В окно обмена положено: %s для игрока %s (победный бросок: %d)."
+	"Предмет %s положен в окно обмена для игрока %s, выигравшего его с броском %d."
 -- Arguments: the winner, then the item.
 L["LOOT_MASTER_NOT_A_CANDIDATE"] = "Игроку %s нельзя отдать %s с этого трупа."
 -- Argument: the item.
-L["LOOT_MASTER_ADDED"] = "%s: добавлено в список розыгрыша."
+L["LOOT_MASTER_ADDED"] = "Предмет %s добавлен в список розыгрыша."
 L["LOOT_MASTER_NOT_TRADABLE"] =
-	"%s: предмет нельзя передать, поэтому его нельзя добавить в список розыгрыша."
+	"Предмет %s нельзя передать, поэтому его нельзя добавить в список розыгрыша."
 -- Argument: how many joined.
 L["LOOT_MASTER_FLOOR_ADDED"] =
-	"Предметы общей добычи добавлены в список розыгрыша: %d."
+	"Из общей добычи в список розыгрыша добавлено %d шт."
 L["LOOT_MASTER_OFF"] =
 	"Распорядитель добычи выключен. Включите его в меню Настройки > Модификации > GogoLoot > Распорядитель добычи."
 
 -- A bag item's tooltip, under the game's own trade line, while it is on the Roll List.
 L["LOOT_MASTER_TOOLTIP_ON_ROLL_LIST"] = "В списке розыгрыша."
 -- Arguments: the winner, then their winning roll.
-L["LOOT_MASTER_TOOLTIP_WON_BY"] = "Победитель: %s, бросок %d."
+L["LOOT_MASTER_TOOLTIP_WON_BY"] = "Выигран игроком %s с броском %d."
 
 -- Floor Loot. The add box, filter and Add from Bags use the item lists' own words (ITEM_LIST_*).
 L["LOOT_MASTER_FLOOR_DESCRIPTION"] =
-	"Добыча без таймера обмена, которую вы хотите разыграть: материалы, рецепты, снаряжение, персональное при надевании. Список начинается пустым, так что разыгрывается только то, что вы добавите. Один розыгрыш на стопку."
+	"Добыча без таймера обмена, которую вы хотите разыграть, например материалы, рецепты и снаряжение, персональное при надевании. Список начинается пустым, так что разыгрывается только то, что вы добавите. Один розыгрыш на стопку."
 L["LOOT_MASTER_FLOOR_EMPTY"] =
 	'Здесь пока пусто. Выберите предмет в меню "Добавить из сумок" или перетащите его в поле выше.'
 -- Argument: how many the bags hold.
@@ -1276,7 +1302,7 @@ L["LOOT_MASTER_AWARDED_CLEAR"] = "Очистить"
 
 -- Soft Reserves, a placeholder for now.
 L["LOOT_MASTER_SOFT_RESERVES_DESCRIPTION"] =
-	"Вставьте сюда строку софт-резервов, чтобы увидеть, кто что зарезервировал. Скоро: пока эта вкладка лишь заготовка."
+	"Вставьте сюда строку софт-резервов, чтобы увидеть, кто что зарезервировал. Скоро появится. Пока эта вкладка лишь заготовка."
 L["LOOT_MASTER_SOFT_RESERVES_PLACEHOLDER"] = "Импорт софт-резервов пока не готов."
 L["LOOT_MASTER_SOFT_RESERVES_IMPORT"] = "Импорт"
 
@@ -1289,13 +1315,13 @@ L["LOOT_TRACKER_TAB_ROLLS"] = "Броски"
 L["LOOT_TRACKER_TAB_DROPS"] = "Добыча"
 L["LOOT_TRACKER_NO_ROLL"] = "Сегодня бросков еще не было."
 -- Argument: who called the roll.
-L["LOOT_TRACKER_CALLED_BY"] = "Объявил: %s"
-L["LOOT_TRACKER_SPOTTED"] = "Замечено в чате, автор: %s"
+L["LOOT_TRACKER_CALLED_BY"] = "Объявлено игроком %s"
+L["LOOT_TRACKER_SPOTTED"] = "Замечено в чате у игрока %s"
 -- Argument: whole seconds left.
 L["LOOT_TRACKER_SECONDS_LEFT"] = "Осталось %d с"
 -- A roll called without GogoLoot. Argument: who called it.
 L["LOOT_TRACKER_UNSYNCED_NOTE"] =
-	"%s не использует GogoLoot, поэтому здесь броски, замеченные в чате и проверенные по обычным правилам: 1-100, только первый бросок. Последнее слово за объявившим розыгрыш."
+	"%s не использует GogoLoot, поэтому здесь броски, замеченные в чате и проверенные по обычным правилам (1-100, только первый бросок). Последнее слово за объявившим розыгрыш."
 L["LOOT_TRACKER_ON_HOLD"] = "Пауза. Дождитесь объявления, чтобы бросить снова."
 L["LOOT_TRACKER_TIE_BREAK_ROLLS"] = "Броски переброса"
 -- A finished roll's heading. Arguments: the winner, then the winning roll.
@@ -1329,7 +1355,7 @@ L["LOOT_TRACKER_NOT_HANDED_OUT"] = "Еще не выдано"
 L["LOOT_TRACKER_PRINT"] = "Вывести"
 L["LOOT_TRACKER_POST"] = "Отправить в рейд"
 L["LOOT_TRACKER_COPY"] = "Копировать"
-L["LOOT_TRACKER_COPY_TITLE"] = "Копировать: Ctrl+C"
+L["LOOT_TRACKER_COPY_TITLE"] = "Копировать с помощью Ctrl+C"
 
 -- Drops by boss, printed and copied.
 L["DROPS_TRASH"] = "Трэш"
@@ -1348,7 +1374,7 @@ L["DROPS_WINNER_ROLL"] = "%s %d"
 --------------------------------------------------------------------------------
 
 L["LOOT_MASTER_PANEL_DESCRIPTION"] =
-	"Разыгрывайте добычу, которую еще можно передать, с таймером обмена у каждого предмета, и следите за каждым броском в Журнале добычи. Команды: /gogo master и /gogo tracker."
+	"Разыгрывайте добычу, которую еще можно передать, с таймером обмена у каждого предмета, и следите за каждым броском в Журнале добычи. Введите /gogo master или /gogo tracker."
 L["LOOT_MASTER_ENABLE"] = "Включить Распорядителя добычи"
 L["LOOT_MASTER_ENABLE_DESCRIPTION"] =
 	"Отслеживает добычу, которую еще можно передать, и объявляет на нее розыгрыши. Если выключено, Распорядитель добычи и Журнал добычи не открываются, а броски не считываются."
@@ -1389,7 +1415,7 @@ L["LOOT_MASTER_ROLL_ALL_PAUSE_DESCRIPTION"] =
 L["LOOT_MASTER_COUNTING_HEADER"] = "Засчитываемые броски"
 -- Argument: the seconds of grace.
 L["LOOT_MASTER_COUNTING_DESCRIPTION"] =
-	"Обычный /roll (1-100), только первый у каждого игрока вашей группы, пока розыгрыш открыт (запас на задержку: %d сек.). Незасчитанные броски остаются в списке с указанием причины."
+	"Обычный /roll (1-100), только первый у каждого игрока вашей группы, пока розыгрыш открыт (запас на задержку %d сек.). Незасчитанные броски остаются в списке с указанием причины."
 L["LOOT_MASTER_ANNOUNCE_NOT_COUNTED"] = "Объявлять незасчитанные броски"
 L["LOOT_MASTER_ANNOUNCE_NOT_COUNTED_DESCRIPTION"] =
 	"Когда розыгрыш закрывается, перечисляет одной строкой незасчитанные броски и причины. О дисквалифицированном вами броске объявляется всегда."
@@ -1414,7 +1440,7 @@ L["LOOT_MASTER_FLOOR_PANEL_DESCRIPTION"] =
 L["LOOT_MASTER_FLOOR_DROP_WHEN_GONE"] =
 	"Убирать предметы, которых больше нет в сумках"
 L["LOOT_MASTER_FLOOR_DROP_WHEN_GONE_DESCRIPTION"] =
-	"Убирает предмет из общей добычи, когда у вас его не осталось: передали, продали или использовали."
+	"Убирает предмет из общей добычи, когда у вас его не осталось, будь то после обмена, продажи или использования."
 L["LOOT_MASTER_FLOOR_CLEAR_ON_LEAVE"] = "Очищать общую добычу при выходе из рейда"
 L["LOOT_MASTER_FLOOR_CLEAR_ON_LEAVE_DESCRIPTION"] =
 	"Каждый рейд начинается с пустым списком общей добычи."

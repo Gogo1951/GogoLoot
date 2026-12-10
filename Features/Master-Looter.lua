@@ -141,11 +141,22 @@ end
 --------------------------------------------------------------------------------
 
 --[[
-    Around a loading screen the loot API answers the default, or nothing: a
-    zoning master looter reads as demoted, the method as "group", the roster as
-    empty. Such readings are ignored and deliberately NOT recorded, so the
-    reading when the settle window ends still compares against the pre-zone
-    state and catches a real change.
+    A loading screen re-syncs the party's loot state, so for a moment the loot
+    API answers with the default — or with nothing at all — before the real
+    method lands. A zoning master looter reads as "not the master looter", in a
+    group whose method reads "group", and then as both again.
+
+    Every consumer of that state has to ignore the gap, because each mistakes it
+    for a real event: the pop-up reads it as a promotion, the destination reset
+    reads it as the leader changing the loot method, and the leaver sweep reads a
+    transiently empty roster as the group having emptied.
+
+    Readings taken while the state is unreadable are ignored outright and
+    deliberately NOT recorded. Freezing rather than updating is what keeps a
+    genuine change that lands mid-loading-screen: the settle window ends with a
+    fresh reading (BeginZoneChangeSettle, below), which still compares against
+    the state from before it, so the change is noticed a beat late instead of
+    waiting on the next roster event.
 ]]
 local ZONE_SETTLE_SECONDS = 3
 local ZONE_SETTLE_TIMER = "GogoLoot.MasterLooter.ZoneSettle"
@@ -219,7 +230,13 @@ function ns:GetSharedDestination()
 		local qualityKey = ns.RARITY_TO_CONFIGURATION_KEY[quality]
 		if qualityKey and ns:IsQualityReachable(quality) then
 			local destination = ns.db.profile.destinations[qualityKey]
-			-- Unset is a value in its own right, so track whether a tier was seen, not whether `shared` is nil.
+			--[[
+                An explicit "no destination" is a value in its own right, so the
+                comparison tracks whether a tier has been seen rather than
+                whether `shared` is still nil. Otherwise an unset tier followed
+                by an assigned one would report the assigned player as the
+                answer for all five.
+            ]]
 			if not sawTier then
 				shared = destination
 				sawTier = true
@@ -269,8 +286,11 @@ local function IsNonSelfDestination(targetPlayerName)
 end
 
 --[[
-    "self" is resolved to the player's name, which also makes switching BACK to
-    yourself announceable: silence would leave the earlier announcement standing.
+    "self" is stored as a literal, so announcing it verbatim would tell the group
+    that "Self" is holding the loot. Resolve it to the player's own name — which
+    is also what makes switching BACK to yourself announceable at all: the group
+    has already been told somebody else is holding loot, and silence would leave
+    that standing.
 ]]
 ---@param targetPlayerName string
 ---@return string
@@ -364,6 +384,11 @@ local function GetCurrentGroupMemberLookup()
 end
 
 local function CheckDestinationsForLeavers()
+	--[[
+	    A roster read taken while a loading screen settles can come back empty,
+	    which would reassign every tier to Self and announce a group's worth of
+	    leavers who never left.
+	]]
 	if IsLootStateUnreadable() then
 		return
 	end
@@ -383,8 +408,10 @@ local function CheckDestinationsForLeavers()
 	local chatChannel = ns:GetGroupChatChannel()
 
 	--[[
-        An unreachable quality is cleared unannounced, never set to Self:
-        lowering the threshold later must not reveal a Self nobody chose.
+        One line per leaver, naming every quality they held, rather than one per
+        quality. A quality the threshold doesn't reach is cleared unannounced,
+        never set to Self: the panel doesn't show it, so the line won't name it,
+        and lowering the threshold later must not reveal a Self nobody chose.
     ]]
 	local leavers, leaverOrder = {}, {}
 	local tierCount = 0
@@ -444,9 +471,16 @@ end
 local wasInGroup = IsInGroup()
 
 --[[
-    Starts false, so logging in as master looter counts as becoming one. Both
-    events feed it: the role also falls to you when its holder leaves, on a
-    GROUP_ROSTER_UPDATE no loot-method event accompanies.
+    Pop the master looter window on every false-to-true transition, tracked from
+    a starting assumption of false so logging in already master looter counts as
+    becoming one. Both events that can change the answer route through here, and
+    the flag makes repeat fires of the same state a no-op.
+
+    There is more than one way to be handed the role and all of them belong
+    here: the leader naming you master looter (PARTY_LOOT_METHOD_CHANGED), and
+    the role falling to you because whoever held it left
+    (GROUP_ROSTER_UPDATE, which no loot-method event accompanies). Narrowing the
+    trigger to the loot-method event would silently drop that second case.
 ]]
 local wasMasterLooter = false
 
@@ -467,10 +501,28 @@ local function CheckMasterLooterPopup()
 end
 
 --[[
-    Compared against the last method OBSERVED, refreshed by roster updates too:
-    PARTY_LOOT_METHOD_CHANGED need not reach every member, and may beat the API.
-    Tracking the method, not the event, keeps a master-looter reassignment from
-    wiping a setup. Starts nil, so the first reading records rather than resets.
+    Destinations are scoped to one master-loot setup, so any change to the
+    group's loot type clears them to unset. Carrying them across would leave
+    a stale "everything goes to Bob" armed and invisible, ready to route the next
+    session's loot at whoever was named for the last one.
+
+    The comparison is against the last method GogoLoot OBSERVED, and every event
+    that could coincide with a change refreshes that observation, not just
+    PARTY_LOOT_METHOD_CHANGED. That event alone is not enough: it is the
+    leader's action, so it need not reach every member, and where it does fire
+    the loot API may not have caught up by the time the handler runs.
+    GROUP_ROSTER_UPDATE fires far more freely, so whichever arrives first
+    notices the new method and clears.
+
+    Tracking the method rather than resetting on every fire is what keeps a
+    master-looter reassignment — which changes no method — from wiping a setup
+    mid-run. It starts nil so the first reading after login records state instead
+    of counting as a change.
+
+    A reading taken while the loot state is unreadable is skipped and not
+    recorded, so a loading screen cannot wipe a live setup: ns:SafeGetLootMethod
+    maps the client's nil answer to "group", which against a stored "master"
+    reads as the leader having changed the method mid-zone.
 ]]
 local lastObservedLootMethod = nil
 
@@ -497,9 +549,13 @@ local function OnPartyLootMethodChanged()
 end
 
 --[[
-    Every repaint closes an open dropdown, and GROUP_ROSTER_UPDATE fires for far
-    more than the panels show, so a roster update repaints only when this
-    changes.
+    What the panels draw from the roster: its names, the leader, the loot
+    method and threshold. GROUP_ROSTER_UPDATE fires for far more than that
+    (members going offline, changing subgroups), and every repaint closes a
+    dropdown the master looter has open, so a roster update repaints only
+    when this changes. Nobody reads it while no panel or pop-up is on screen,
+    so then it is only marked stale, and the next panel drawn reads the roster
+    fresh.
 ]]
 local lastPanelSignature = nil
 
@@ -530,6 +586,7 @@ end
 local function OnGroupRosterUpdate()
 	local isCurrentlyInGroup = IsInGroup()
 
+	-- Leaving a group ends the setup too, so the destinations go with it.
 	if wasInGroup and not isCurrentlyInGroup then
 		ResetAllDestinations()
 		lastPanelSignature = nil

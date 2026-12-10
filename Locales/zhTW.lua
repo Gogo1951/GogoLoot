@@ -23,6 +23,24 @@ L["ADDON_TITLE"] = "GogoLoot"
 L["ADDON_SHORT_NAME"] = "GogoLoot"
 
 --------------------------------------------------------------------------------
+-- Open Sesame Handover
+--------------------------------------------------------------------------------
+
+--[[
+    Handover-Kit's popups. {old} is Open Sesame, {new} is GogoLoot and
+    {keys} is Ctrl+C or Cmd+C; keep each {word} as written, in any order.
+]]
+
+L["HANDOVER_TAKEN_OVER"] = "{old} 現已併入 {new}。你的所有設定皆已轉移，{old} 已被停用。"
+L["HANDOVER_DISABLED_AGAIN"] = "{old} 現已併入 {new}，因此已再次將其停用。"
+L["HANDOVER_RELOAD"] = "現在重新載入介面以完成？"
+L["HANDOVER_RELOAD_NOW"] = "立即重新載入"
+L["HANDOVER_LATER"] = "稍後"
+L["HANDOVER_INSTALL"] = "{old} 現已併入 {new}。安裝 {new} 以繼續取得更新。"
+L["HANDOVER_COPY_HINT"] = "按 {keys} 複製連結。"
+L["HANDOVER_OKAY"] = "確定"
+
+--------------------------------------------------------------------------------
 -- Chat Messages
 --------------------------------------------------------------------------------
 
@@ -52,9 +70,9 @@ L["MESSAGE_LOOT_LEFT_ON_CORPSE"] = "%s部分戰利品留在了屍體上。"
 L["MESSAGE_ITEM_NOT_OPENABLE"] = "%s 是用來裝備而非開啟的，無法加入可開啟清單。"
 
 -- Automated Rolls' Print Item in Chat. Arguments: the game's word for the roll (Need or Greed), then the item's link.
-L["MESSAGE_ROLL_PRINT"] = "你選擇了%s：%s。"
+L["MESSAGE_ROLL_PRINT"] = "你對 %2$s 選擇了%1$s。"
 -- The same after a Pass. Argument: the item's link.
-L["MESSAGE_ROLL_PASS_PRINT"] = "你放棄了：%s。"
+L["MESSAGE_ROLL_PASS_PRINT"] = "你放棄了 %s。"
 -- Automated Rolls' Safety Warning, on entering a dungeon or raid. Arguments: the game's word for the roll (Need or Pass), then the highest quality it rolls on, in that quality's color.
 L["MESSAGE_ROLL_SAFETY_WARNING"] = "注意！自動擲骰在這裡會選擇%s，適用於最高%s品質的物品。"
 --[[
@@ -98,11 +116,11 @@ L["MESSAGE_TRADE_RECEIVED"] = "收到 %s，來自 %s"
 -- Master Loot Distribution Errors
 --------------------------------------------------------------------------------
 
-L["ERROR_BAG_FULL"] = "%s 的背包已滿：%s"
-L["ERROR_MAX_COUNT"] = "%s 持有的數量已達上限：%s"
-L["ERROR_OUT_OF_RANGE"] = "%s 距離太遠：%s"
-L["ERROR_NOT_IN_GROUP"] = "%s 已不在隊伍或團隊中：%s"
-L["ERROR_DISTRIBUTION_FAILED"] = "無法將戰利品交給 %s：%s"
+L["ERROR_BAG_FULL"] = "%s 的背包已滿，因此沒有拿到 %s"
+L["ERROR_MAX_COUNT"] = "%s 無法再攜帶更多的 %s"
+L["ERROR_OUT_OF_RANGE"] = "%s 距離太遠，因此沒有拿到 %s"
+L["ERROR_NOT_IN_GROUP"] = "%s 已不在隊伍或團隊中，因此沒有拿到 %s"
+L["ERROR_DISTRIBUTION_FAILED"] = "%s 未能取得 %s"
 
 --------------------------------------------------------------------------------
 -- Options Tab Names
@@ -176,11 +194,13 @@ L["MENU_ROLLS_AUTOMATION"] = "擲骰"
 L["MENU_ROLL_MESSAGES_SUMMARY"] = "摘要"
 -- Summary's tooltip. Arguments: the game's own words for Need, Greed and Pass. The winner summary's sample line follows it.
 L["MENU_ROLL_MESSAGES_SUMMARY_DESCRIPTION"] =
-	"隱藏遊戲對每次擲骰的聊天訊息：誰選擇了%s、%s或%s，以及擲出的每個點數。改為每件物品顯示一行，列出獲勝者及其擲骰結果，例如："
+	"隱藏遊戲的聊天訊息，即每次擲骰時誰選擇了%s、%s或%s，以及擲出的每個點數。改為每件物品顯示一行，列出贏家及其擲骰結果，如下所示。"
 L["MENU_ROLL_MESSAGES_STANDARD"] = "標準"
 -- Arguments: the game's own words for Need, Greed and Pass.
 L["MENU_ROLL_MESSAGES_STANDARD_DESCRIPTION"] =
-	"顯示遊戲內建的每次擲骰聊天訊息：誰選擇了%s、%s或%s、擲出的每個點數以及誰獲勝。"
+	"顯示遊戲內建的聊天訊息，即每次擲骰時誰選擇了%s、%s或%s、擲出的每個點數以及誰獲勝。"
+-- The row's word while the game's roll lines are hidden and no winner summary prints, a mix only the Automated Rolls page makes.
+L["MENU_ROLL_MESSAGES_HIDDEN"] = "已隱藏"
 
 -- Recent Rolls, after Roll Messages in Automated Rolls, and the heading of what it opens: the rolls since you entered this instance.
 L["MENU_RECENT_ROLLS"] = "最近擲骰"
@@ -379,7 +399,7 @@ L["MESSAGE_RAID_ROLL_PRINT"] = "%s 團隊擲骰擲出 %d/%d，對應的是 %s。
 -- The same, posted to group chat with plain names.
 L["MESSAGE_RAID_ROLL"] = "%s 團隊擲骰擲出 %d/%d，對應的是 %s"
 L["ROLL_MACRO_SWITCH_DESCRIPTION"] =
-	"將 %s 巨集保留在你的共用巨集中：左鍵點擊擲 1-100，右鍵點擊擲 1-99，中鍵點擊進行團隊擲骰。關閉此選項會刪除它。"
+	"將 %s 巨集保留在你的共用巨集中。左鍵點擊擲 1-100，右鍵點擊擲 1-99，中鍵點擊進行團隊擲骰。關閉此選項會刪除它。"
 --[[
     Printed to chat when Enable Roll Macro is switched on or off, or the macro
     can't be made. In ROLL_MACRO_ADDED the second %s is /m, the game's command
@@ -388,7 +408,7 @@ L["ROLL_MACRO_SWITCH_DESCRIPTION"] =
 L["ROLL_MACRO_ADDED"] = "%s 巨集已在你的共用巨集中。輸入 %s 並將它拖到快捷列上。"
 L["ROLL_MACRO_REMOVED"] = "%s 巨集已刪除。"
 L["ROLL_MACRO_FULL_LOADING"] =
-	"無法新增 %s 巨集：你的共用巨集已滿。刪除一個後，下次載入畫面結束時就會加入。"
+	"無法新增 %s 巨集。你的共用巨集已滿。刪除一個後，下次載入畫面結束時就會加入。"
 
 --------------------------------------------------------------------------------
 -- Options: Feedback & Support Panel
@@ -507,8 +527,8 @@ L["ROLLS_IN_PARTY"] = "在隊伍中"
 L["ROLLS_IN_RAID"] = "在團隊中"
 -- The caption of the quality row under In Party and under In Raid, shown while that roll isn't Manual.
 L["ROLLS_UP_TO_QUALITY"] = "最高品質"
-L["ROLLS_THRESHOLD_CHOOSE"] = "%s：GogoLoot 會擲骰的最高品質。"
-L["ROLLS_ACTION_CHOOSE"] = "%s：GogoLoot 擲骰的選擇。手動則交由你自己擲骰。"
+L["ROLLS_THRESHOLD_CHOOSE"] = "GogoLoot 會擲骰的最高品質 (%s)。"
+L["ROLLS_ACTION_CHOOSE"] = "GogoLoot 擲骰的選擇 (%s)。手動則交由你自己擲骰。"
 -- A sub-row under In Party's and In Raid's Up to Quality, one setting each, and a row in the mini-map menu's Party and Raid flyouts.
 L["ROLLS_INCLUDE_BIND_ON_PICKUP"] = "包含拾取後綁定"
 L["ROLLS_INCLUDE_BIND_ON_PICKUP_DESCRIPTION"] =
@@ -522,7 +542,7 @@ L["ROLLS_PRINT_ITEM_DESCRIPTION"] =
 L["ROLLS_HIDE_MESSAGES"] = "隱藏擲骰訊息"
 -- Arguments: the game's own words for Need, Greed and Pass.
 L["ROLLS_HIDE_MESSAGES_TOOLTIP"] =
-	"隱藏遊戲為每次擲骰顯示的聊天訊息：誰選了%s、%s或%s，以及擲出的每個點數。每位贏家拿到了什麼仍會留在聊天中。"
+	"隱藏遊戲的聊天訊息，即每次擲骰時誰選了%s、%s或%s，以及擲出的每個點數。每位贏家拿到了什麼仍會留在聊天中。"
 -- The dropdown beside Hide Roll Messages.
 L["ROLLS_WINNER_SUMMARY_PRINT"] = "顯示贏家摘要"
 L["ROLLS_WINNER_SUMMARY_NONE"] = "不顯示贏家摘要"
@@ -577,7 +597,7 @@ L["CHARACTER_RULES_OTHER_GEAR_NOTE"] = "釣竿、雜項武器，以及上面各�
 L["CHARACTER_RULES_EVERYTHING_ELSE"] = "其他一切"
 L["CHARACTER_RULES_UNWANTED_ACTION"] = "不符合條件的裝備"
 L["CHARACTER_RULES_UNWANTED_ACTION_DESCRIPTION"] =
-	"GogoLoot 如何處理上方任何勾選框都不符合的護甲和武器：貪婪、留給你自己 (手動) 或放棄。"
+	"GogoLoot 如何處理上方任何勾選框都不符合的護甲和武器。可以選擇貪婪、留給你自己 (手動) 或放棄。"
 L["CHARACTER_RULES_RESET"] = "恢復職業預設值"
 L["CHARACTER_RULES_RESET_DESCRIPTION"] = '將此角色的核取方塊和"其他一切"恢復為其職業的預設值。'
 -- Argument: the game's own name for the character's class.
@@ -590,7 +610,7 @@ L["CHARACTER_RULES_LOW_LEVEL_OFF"] = "關閉"
 L["CHARACTER_RULES_LOW_LEVEL_BELOW"] = "你的等級 - %d"
 -- Printed once per account, at the first login where Automated Rolls is on by default.
 L["MESSAGE_AUTOMATED_ROLLS_ON"] =
-	"自動擲骰現已開啟：每個角色想要的裝備留給你擲骰，其餘的選擇貪婪。可在 選項 > 插件 > GogoLoot > 自動擲骰 中更改。"
+	"自動擲骰現已開啟。每個角色想要的裝備留給你擲骰，其餘的選擇貪婪。可在 選項 > 插件 > GogoLoot > 自動擲骰 中更改。"
 
 --------------------------------------------------------------------------------
 -- Options: Automated Roll Preview Tooltips
@@ -648,12 +668,12 @@ L["ANNOUNCEMENTS_ENABLE_DESCRIPTION"] =
 	"開啟或關閉所有通報。關閉時，GogoLoot 不會向隊伍或交易對象發送任何訊息，連你自己分配的物品也不會。"
 
 -- Trade Announcements
-L["TRADE_DESCRIPTION"] = "發送每筆完成交易的摘要：物品、附魔與金錢。"
+L["TRADE_DESCRIPTION"] = "發送每筆完成交易的摘要，包含物品、附魔與金錢。"
 L["TRADE_ENABLE"] = "啟用交易通報"
 L["TRADE_ENABLE_DESCRIPTION"] =
 	'交易完成時發送摘要。交易視窗上的"通報"核取方塊就是這個開關。'
 L["TRADE_CONDITION_DESCRIPTION"] =
-	"選擇何時發送交易摘要：一律發送、在隊伍或團隊中時，或在團隊中時。"
+	"選擇何時發送交易摘要，可選一律發送、在隊伍或團隊中時，或在團隊中時。"
 L["TRADE_CONDITION_ALWAYS"] = "一律"
 L["TRADE_CONDITION_PARTY_OR_RAID"] = "在隊伍或團隊中時"
 L["TRADE_CONDITION_RAID_ONLY"] = "在團隊中時"
@@ -876,7 +896,7 @@ L["LOCKBOXES_SECTION_DESCRIPTION_NO_TOOLTIPS"] = "鎖箱必須由%s開鎖後才�
 L["LOCKBOXES_TOOLTIPS_ENABLE"] = "啟用鎖箱滑鼠提示"
 -- Argument: the game's own name for the Lockpicking skill.
 L["LOCKBOXES_TOOLTIPS_SKILL_DESCRIPTION"] =
-	"在每個鎖箱的滑鼠提示中加上所需的%s技能，無論你在哪裡看到它：背包、拾取視窗、交易視窗和聊天中的連結。"
+	"在每個鎖箱的滑鼠提示中加上所需的%s技能，無論你在哪裡看到它。包括背包、拾取視窗、交易視窗和聊天中的連結。"
 L["LOCKBOXES_TOOLTIPS_SCOPE_DESCRIPTION"] =
 	"設定鎖箱滑鼠提示只對盜賊顯示，還是對所有角色顯示。"
 L["LOCKBOXES_NOTIFICATIONS_ENABLE"] = "啟用鎖箱通知"
@@ -906,7 +926,7 @@ L["OPENABLE_ITEMS_DESCRIPTION"] =
 	"GogoLoot 認得的所有容器，以及自動開啟會如何處理它們。忽略會讓容器保持未開啟。你的變更適用於你的所有角色。"
 -- The Openables List's Restore Defaults: its tooltip and its confirmation.
 L["OPENABLE_ITEMS_RESTORE_DESCRIPTION"] =
-	"將清單恢復為預設：每件物品回到預設設定，移除的物品會回來，新增的物品會被移除。"
+	"將清單恢復為預設。每件物品回到預設設定，移除的物品會回來，新增的物品會被移除。"
 L["OPENABLE_ITEMS_RESTORE_CONFIRM"] =
 	"要將清單恢復為預設嗎？你變更的每項設定，以及新增或移除的每件物品，都會被還原。"
 L["OPENABLE_ITEMS_ADD_DESCRIPTION"] =
@@ -914,7 +934,7 @@ L["OPENABLE_ITEMS_ADD_DESCRIPTION"] =
 L["OPENABLE_ITEMS_ADD_FROM_BAGS_DESCRIPTION"] =
 	"將你身上的一件物品加入清單並設為開啟。裝備和背包不會列出，因為使用它們會直接裝備。"
 L["OPENABLE_ITEMS_REMOVE_DESCRIPTION"] =
-	"將此物品從清單中移除。之後 GogoLoot 會將它視為一般物品：永不開啟，並像其他物品一樣拾取。"
+	"將此物品從清單中移除。之後 GogoLoot 會將它視為一般物品，永不開啟，並像其他物品一樣拾取。"
 L["OPENABLE_ITEMS_REMOVE_CONFIRM"] = "要從清單中移除此物品嗎？再次新增即可恢復。"
 L["OPENABLE_ITEMS_ACTION_DESCRIPTION"] = "設定自動開啟如何處理此容器。"
 
@@ -954,11 +974,11 @@ L["OPENING_REASON_UNIQUE"] =
     results go to group chat.
 ]]
 -- Arguments: the item, then the roll's length in seconds.
-L["ROLL_CALL_START"] = "請用 /roll 擲骰：%s，限時 %d 秒"
+L["ROLL_CALL_START"] = "請用 /roll 為 %s 擲骰，限時 %d 秒"
 -- Arguments: the seconds left, then the item.
-L["ROLL_CALL_LAST_SECONDS"] = "剩餘 %d 秒：%s"
+L["ROLL_CALL_LAST_SECONDS"] = "剩餘 %d 秒，%s 的擲骰即將截止"
 -- +10 Seconds. Arguments: the seconds added, then the item.
-L["ROLL_CALL_EXTENDED"] = "延長 %d 秒：%s"
+L["ROLL_CALL_EXTENDED"] = "延長 %d 秒，繼續為 %s 擲骰"
 -- Arguments: the item, then the rolls that didn't count, each one of the four lines below, joined by commas.
 L["ROLL_CALL_NOT_COUNTED"] = "%s 不計入的擲骰：%s"
 -- Arguments: the player, then their roll.
@@ -968,9 +988,9 @@ L["ROLL_CALL_NOT_COUNTED_REPEAT"] = "%s 重複擲骰 (%d)"
 L["ROLL_CALL_NOT_COUNTED_RANGE"] = "%s 的 %d (%d-%d)"
 L["ROLL_CALL_NOT_COUNTED_NOT_TIED"] = "%s 的 %d (未參加平手加骰)"
 -- Arguments: the tied players, the roll they tied at, the item, the tied players again, then the seconds.
-L["ROLL_CALL_TIE"] = "%s 以 %d 平手：%s。僅限 %s 再次 /roll，限時 %d 秒"
+L["ROLL_CALL_TIE"] = "%1$s 爭奪 %3$s 時以 %2$d 平手。僅限 %4$s 再次 /roll，限時 %5$d 秒"
 -- With Re-roll Ties off. Arguments: the tied players, the roll they tied at, then the item.
-L["ROLL_CALL_TIE_HELD"] = "%s 以 %d 平手：%s。稍後進行平手加骰"
+L["ROLL_CALL_TIE_HELD"] = "%1$s 爭奪 %3$s 時以 %2$d 平手。稍後進行平手加骰"
 -- Arguments: the winner, the item, then the winning roll.
 L["ROLL_CALL_WINS"] = "%s 贏得 %s，點數 %d"
 -- After a disqualification or a restore changed who won. Arguments as above.
@@ -979,11 +999,11 @@ L["ROLL_CALL_NOW_WINS"] = "改由 %s 贏得 %s，點數 %d"
 L["ROLL_CALL_NOBODY"] = "沒有人對 %s 擲骰，暫時留在我的清單上"
 L["ROLL_CALL_NOBODY_LEFT"] = "%s 已無有效擲骰，放回我的清單"
 -- Arguments: the player, their roll, then the item.
-L["ROLL_CALL_DISQUALIFIED_NO_REASON"] = "我取消了 %s 擲出的 %d 的資格：%s"
+L["ROLL_CALL_DISQUALIFIED_NO_REASON"] = "我取消了 %1$s 對 %3$s 擲出的 %2$d 的資格"
 -- The same with a reason. Arguments: the player, their roll, the item, then one of the ROLL_DISQUALIFY_REASON_ lines.
-L["ROLL_CALL_DISQUALIFIED_BECAUSE"] = "我取消了 %s 擲出的 %d 的資格：%s，原因：%s"
+L["ROLL_CALL_DISQUALIFIED_BECAUSE"] = "我取消了 %1$s 對 %3$s 擲出的 %2$d 的資格 (%4$s)"
 -- Arguments: the player, their roll, then the item.
-L["ROLL_CALL_RESTORED"] = "我恢復了 %s 擲出的 %d：%s"
+L["ROLL_CALL_RESTORED"] = "我恢復了 %1$s 對 %3$s 擲出的 %2$d"
 -- Arguments: the item, then the seconds.
 L["ROLL_CALL_VOIDED"] = "我作廢了 %s 的所有擲骰。請用 /roll 重擲，限時 %d 秒"
 -- Argument: the item.
@@ -1003,7 +1023,7 @@ L["DROPS_POST_LINE"] = "%s: %s"
 --------------------------------------------------------------------------------
 
 -- Outside a group there's nobody to send to. Argument: the line a group would have seen.
-L["ROLL_CALL_SOLO_PREVIEW"] = "你不在隊伍中，因此這則訊息沒有發給任何人：%s"
+L["ROLL_CALL_SOLO_PREVIEW"] = "你不在隊伍中，因此這則訊息沒有發給任何人。%s"
 -- Arguments: the winner, then the item.
 L["ROLL_CALL_WON_PRINT"] = "%s 贏得了 %s。與對方開啟交易，GogoLoot 就會把它放進交易視窗。"
 
@@ -1025,7 +1045,7 @@ L["ROLL_TAG_WINNER"] = "贏家"
 L["ROLL_TAG_HIGHEST"] = "目前最高"
 L["ROLL_TAG_TIED"] = "平手"
 
--- The reasons offered when the loot master disqualifies a roll, also sent after ROLL_CALL_DISQUALIFIED_BECAUSE's colon.
+-- The reasons offered when the loot master disqualifies a roll, also sent in ROLL_CALL_DISQUALIFIED_BECAUSE's parentheses.
 L["ROLL_DISQUALIFY_REASON_NOT_ELIGIBLE"] = "不符合此物品的資格"
 L["ROLL_DISQUALIFY_REASON_ALREADY_WON"] = "今晚已贏得一件物品"
 L["ROLL_DISQUALIFY_REASON_FOR_SOMEONE_ELSE"] = "替別人擲骰"
@@ -1138,12 +1158,12 @@ L["LOOT_MASTER_TRADE_TIME_OVER"] = "%s 已無法再交易。"
 -- Arguments: the item, the winner, then their winning roll.
 L["LOOT_MASTER_TRADE_FILLED"] = "已將 %s 放入交易視窗，交給 %s，對方以 %d 點贏得。"
 -- Arguments: the winner, then the item.
-L["LOOT_MASTER_NOT_A_CANDIDATE"] = "無法從這具屍體交給 %s：%s。"
+L["LOOT_MASTER_NOT_A_CANDIDATE"] = "%s 無法從這具屍體取得 %s。"
 -- Argument: the item.
 L["LOOT_MASTER_ADDED"] = "%s 已加入擲骰清單。"
 L["LOOT_MASTER_NOT_TRADABLE"] = "%s 無法交易，因此不能加入擲骰清單。"
 -- Argument: how many joined.
-L["LOOT_MASTER_FLOOR_ADDED"] = "地板戰利品已加入擲骰清單：%d 件。"
+L["LOOT_MASTER_FLOOR_ADDED"] = "已將 %d 件地板戰利品加入擲骰清單。"
 L["LOOT_MASTER_OFF"] = "戰利品總管已關閉。請在 選項 > 插件 > GogoLoot > 戰利品總管 中開啟。"
 
 -- A bag item's tooltip, under the game's own trade line, while it is on the Roll List.
@@ -1153,7 +1173,7 @@ L["LOOT_MASTER_TOOLTIP_WON_BY"] = "由 %s 以 %d 贏得。"
 
 -- Floor Loot. The add box, filter and Add from Bags use the item lists' own words (ITEM_LIST_*).
 L["LOOT_MASTER_FLOOR_DESCRIPTION"] =
-	"沒有交易時限、但你想擲骰分配的戰利品：材料、配方、裝備後綁定的裝備。清單一開始是空的，只有你加入的物品才會擲骰。每一疊擲一次骰。"
+	"沒有交易時限、但你想擲骰分配的戰利品，例如材料、配方和裝備後綁定的裝備。清單一開始是空的，只有你加入的物品才會擲骰。每一疊擲一次骰。"
 L["LOOT_MASTER_FLOOR_EMPTY"] =
 	'這裡還沒有東西。從"從背包新增"挑選，或將物品拖放到上方的方塊。'
 -- Argument: how many the bags hold.
@@ -1180,7 +1200,7 @@ L["LOOT_MASTER_AWARDED_CLEAR"] = "清除"
 
 -- Soft Reserves, a placeholder for now.
 L["LOOT_MASTER_SOFT_RESERVES_DESCRIPTION"] =
-	"在此貼上軟預約字串，即可查看誰預約了什麼。即將推出：此分頁目前只是預留位置。"
+	"在此貼上軟預約字串，即可查看誰預約了什麼。即將推出。此分頁目前只是預留位置。"
 L["LOOT_MASTER_SOFT_RESERVES_PLACEHOLDER"] = "軟預約匯入功能尚未完成。"
 L["LOOT_MASTER_SOFT_RESERVES_IMPORT"] = "匯入"
 
@@ -1199,7 +1219,7 @@ L["LOOT_TRACKER_SPOTTED"] = "從 %s 的聊天訊息中偵測到"
 L["LOOT_TRACKER_SECONDS_LEFT"] = "剩 %d 秒"
 -- A roll called without GogoLoot. Argument: who called it.
 L["LOOT_TRACKER_UNSYNCED_NOTE"] =
-	"%s 沒有使用 GogoLoot，因此這些是從聊天中看到的擲骰，依一般規則檢查：1-100，只計第一次擲骰。最終由開骰者決定。"
+	"%s 沒有使用 GogoLoot，因此這些是從聊天中看到的擲骰，依一般規則檢查 (1-100，只計第一次擲骰)。最終由開骰者決定。"
 L["LOOT_TRACKER_ON_HOLD"] = "暫停中。請等待重新擲骰的通知。"
 L["LOOT_TRACKER_TIE_BREAK_ROLLS"] = "平手加骰"
 -- A finished roll's heading. Arguments: the winner, then the winning roll.

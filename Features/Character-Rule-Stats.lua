@@ -94,8 +94,15 @@ local function StatLinePatterns()
 end
 
 --[[
-    Classic Era, SoD and TBC carry secondary stats as "Equip:" item spells, which
-    GetItemStats doesn't report; patterns come from each spell's own description.
+    "Equip:" lines (Classic Era, Season of Discovery and TBC). There spell
+    power, healing, attack power, crit, hit and mana per 5 are item spells,
+    which GetItemStats doesn't report. Each flavor folder lists one spell for
+    every way the game words such a line (ns.CHARACTER_RULE_EQUIP_SPELLS), and
+    each line's pattern is built from that spell's own description, as the
+    client words it in the player's language, numbers made wildcards, behind
+    the game's ITEM_SPELL_TRIGGER_ONEQUIP. So no locale needs patterns of its
+    own. A description that hasn't loaded yet is asked for and built on a
+    later read; PLAYER_LOGIN asks for them all.
 ]]
 local equipLinePatterns, equipLineEntries, equipSpellsRead = {}, {}, {}
 
@@ -168,7 +175,22 @@ local function AddTooltipStats(itemLink, found)
 	end
 end
 
--- { [statKey] = { source, ... } }: three sources, since none sees every stat; kept for Diagnostics.
+--[[
+    Which of ns.CHARACTER_RULE_STATS an item carries, as { [statKey] =
+    { source, ... } }, naming every source that saw the stat for Diagnostics'
+    Gear Stats report. Three sources, because none sees every stat:
+      * GetItemStats, for the item's own stats. On WoW Forever and later
+        clients that includes spell power, attack power and crit. On WoW
+        Forever it reads the random suffix in the link too: Lupine Cord of
+        the Tiger reports the Strength and Agility its suffix rolled.
+      * The tooltip's "+15 Intellect" lines, matched against the game's own
+        stat-line formats, so in any language: a second look at the primary
+        attributes, random suffix included, for a client whose GetItemStats
+        sees only the base item. Play It Forward reads its stats the same way.
+      * The tooltip's "Equip:" lines (EquipLinePatterns, above), for the
+        secondary stats Classic Era, Season of Discovery and TBC carry as item
+        spells.
+]]
 ---@param itemLink string
 ---@return table
 function ns.ReadCharacterRuleStats(itemLink)

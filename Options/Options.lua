@@ -10,6 +10,15 @@ local Kit = ns.OptionsKit
 --------------------------------------------------------------------------------
 
 --[[
+    Every panel registers through Kit.RegisterPanel (Options-Kit.lua), as its
+    builder function, so every repaint rebuilds it. The registry names
+    (ns.OPTIONS_REGISTRY) are stable identifiers and never localized; the
+    display names are. A child panel nests under its parent by the category ID
+    the parent's registration captured, and its page title reads "Parent >
+    Child" (Kit.SubPanelTitle) while the tree shows the plain name.
+]]
+
+--[[
     Settings-tree order. A parent comes before its children, so its category
     ID is captured by the time they need it. LootMaster is parked: its builder
     exists only while its file loads, so registration skips it.
@@ -137,7 +146,13 @@ function ns.RegisterOptionsPanels()
 		Kit.RegisterPanel("Diagnostics", ns.BuildDiagnosticsOptions, ns.DiagnosticsStrings.TAB)
 	end
 
-	-- Hooked, not replaced, so Blizzard's own OnHide still runs.
+	--[[
+        Closing the Options window ends an item list's New section (see
+        Options-Utilities-Item-List-Filter.lua) and stops waiting on the items of
+        the list panels it showed (Options-Utilities-Item-Cache.lua). SettingsPanel
+        is the window on every client GogoLoot ships for; hooked rather than
+        replaced, so Blizzard's own OnHide still runs.
+    ]]
 	if SettingsPanel then
 		SettingsPanel:HookScript("OnHide", ns.ForgetNewListItems)
 		SettingsPanel:HookScript("OnHide", ns.ForgetPanelItemLists)

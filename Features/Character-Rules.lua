@@ -146,9 +146,12 @@ function ns.IsLowLevelGear(rules, requiredLevel, level)
 end
 
 --[[
-    By class, subclass and slot, never localized type text. "TYPELESS" (cloak,
-    ring, neck, trinket) leaves it to stats alone; nil means not judged. A held
-    off-hand goes by its slot, since it shares armor subclass 0 with rings.
+    The row an armor or weapon item falls under: its item class, subclass and
+    slot, never its localized type text. Returns "TYPELESS" for a cloak, ring,
+    neck or trinket, which every class wears, so stats alone decide it, and
+    nil for anything Character Rules doesn't judge (not gear, a shirt, a
+    tabard). A held off-hand goes by its slot, since it shares armor subclass
+    0 with rings. Anything else no row names falls to Other.
 ]]
 ---@param itemInformation table # ns:SafeGetItemInfo's
 ---@return table|string|nil group
@@ -193,7 +196,13 @@ end
 ns.CHARACTER_RULE_WANTED = "WANTED"
 ns.CHARACTER_RULE_UNWANTED = "UNWANTED"
 
--- The stat read scans a tooltip, so it runs only once the type passes. The row is returned for Diagnostics.
+--[[
+    What this character's rules say about an item: WANTED, UNWANTED, or nil
+    for an item they don't judge (see ns.GetCharacterRuleGearRow). Wanted is a
+    ticked type, or a typeless slot, that carries a ticked stat or no stat
+    Character Rules reads at all. The stat read scans a tooltip, so it runs
+    only once the type has passed. Also returns the gear row, for Diagnostics.
+]]
 ---@param itemInformation table
 ---@param itemLink string
 ---@param rules table|nil
@@ -226,29 +235,6 @@ end
 --------------------------------------------------------------------------------
 -- Saved Rules From Before the Checkbox Lists
 --------------------------------------------------------------------------------
-
---[[
-    MIGRATION (remove after 2026-12-07): the per-stat and per-type dropdowns
-    saved their picks straight into characterRules ("STRENGTH" = "manual",
-    "ARMOR_4" = "greed"). The checkbox lists keep theirs under wanted and
-    unwanted, and the old picks don't carry over (maintainer, 2026-11-07), so
-    every character's old keys go and it starts on its class defaults.
-]]
-function ns.DropOldCharacterRules()
-	for _, data in pairs((ns.db and ns.db.sv and ns.db.sv.char) or {}) do
-		local rules = type(data) == "table" and data.characterRules
-		if type(rules) == "table" then
-			for key in pairs(rules) do
-				if key ~= "wanted" and key ~= "unwanted" then
-					rules[key] = nil
-				end
-			end
-			if next(rules) == nil then
-				data.characterRules = nil
-			end
-		end
-	end
-end
 
 --[[
     MIGRATION (remove after 2026-12-16): Include Bind on Pickup moved to the

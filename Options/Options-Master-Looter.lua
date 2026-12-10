@@ -348,9 +348,13 @@ end
 --------------------------------------------------------------------------------
 
 --[[
+    Loot Destinations, who receives each quality, follow the switch: without
+    destinations the automation hands nothing out, so they sit beside the
+    switch rather than a page away.
+
     Group Loot Settings never hide with the switch: the method and threshold
     are the group's, and the pop-up opens on becoming Master Looter whether
-    automation is on or not.
+    automation is on or not, so its switch sits with the settings it shows.
 ]]
 ---@return table
 function ns.BuildMasterLooterOptions()

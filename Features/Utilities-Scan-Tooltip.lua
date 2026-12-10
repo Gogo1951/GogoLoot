@@ -8,10 +8,20 @@ local _, ns = ...
 --------------------------------------------------------------------------------
 
 --[[
-    THE OWNER IS SET ON EVERY CALL: hiding a tooltip drops its owner, and an
-    unowned tooltip takes a SetBagItem silently and populates NOTHING, so every
-    box would read as unlocked. Setting a tooltip also shows it, hence the Hide
-    after every read: within one frame it never renders.
+    One hidden tooltip answers every question only a tooltip can: whether a bag
+    slot's container is still locked (Automated Opening, the mini-map's Locked
+    Items, Diagnostics' Locked Boxes), whether an item starts a quest (Loot
+    Toasts), and an item's or spell's lines for Validate Data where the client
+    has no C_TooltipInfo. Made on first use, since a session may never ask.
+
+    THE OWNER IS SET ON EVERY CALL, not once, and that is load-bearing: hiding a
+    tooltip drops its owner, and an unowned tooltip takes a SetBagItem without
+    complaint and populates NOTHING, so every box would read as unlocked.
+    Setting a tooltip also shows it, hence the Hide after every read: shown and
+    hidden inside a single frame, it never renders.
+
+    A GameTooltipTemplate tooltip's lines are only reachable through the frame's
+    name.
 ]]
 local SCAN_TOOLTIP_NAME = "GogoLootScanTooltip"
 local scanTooltip
@@ -70,9 +80,16 @@ function ns.GetBagItemTooltipLines(bagIndex, slotIndex)
 end
 
 --[[
-    Only the tooltip says it: quest starters are as often ordinary gear as
-    class 12. Read by hyperlink, since loot may never reach the bags. Kept for
-    the session, but only for a loaded item: a cold one's tooltip reads "no".
+    "Does this item begin a quest", which the client says in a tooltip and
+    nowhere else: no API on any target client flags it, and the item's class does
+    not give it away either, since quest starters are ordinary weapons, armor and
+    trinkets as often as they are class 12. Read by hyperlink, because this is
+    asked of loot, which may never reach the bags at all.
+
+    The scan is the most expensive question Loot Toasts asks, so it is also the
+    last one asked, and its answer is kept for the session: it never changes
+    for an item. Only an item the client has loaded is kept, since a cold
+    item's tooltip doesn't have the line yet and would read as "no".
 ]]
 local startsQuestByItem = {}
 

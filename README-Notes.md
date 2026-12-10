@@ -93,3 +93,13 @@
 - **Departs from:** `08 - Prelaunch Review.md` → Load-time integrity, every Lua file listed in at least one TOC.
 - **Instead:** Feature files still in development stay in the repo, guarded off and listed in no TOC, with their strings, defaults and offline tests, so they ship in the zip but never load.
 - **Why:** Work in progress keeps passing lint, tests and localization with the rest of the add-on without reaching players before it is finished.
+
+## Rejected Ideas
+
+- **Need on recipes for your own professions.** Turned down: Automated Rolls keeps leaving every recipe to the player.
+- **Hand out raid tokens in turn around the raid.** Turned down: Automated Master Looting keeps sending tokens wherever their quality goes.
+- **Line Roll Macro's click rows up with the page's columns.** Turned down: the rows keep their own narrow column.
+- **Explain Roll Messages' picks with a line under each in the mini-map menu.** Turned down: the flyout keeps its two bare picks.
+- **A Bags Full sound on Loot Sounds.** Turned down: full bags stay a chat line only.
+- **A Watch List of wanted items with its own drop sound.** Turned down: the loot chime stays by quality only.
+- **Disenchant as a Party and Raid roll on Mists.** Turned down: Mists Classic's roll window offers only Need, Greed and Pass, so Party and Raid keep Manual, Pass, Greed and Need.

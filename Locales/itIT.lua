@@ -23,6 +23,25 @@ L["ADDON_TITLE"] = "GogoLoot"
 L["ADDON_SHORT_NAME"] = "GogoLoot"
 
 --------------------------------------------------------------------------------
+-- Open Sesame Handover
+--------------------------------------------------------------------------------
+
+--[[
+    Handover-Kit's popups. {old} is Open Sesame, {new} is GogoLoot and
+    {keys} is Ctrl+C or Cmd+C; keep each {word} as written, in any order.
+]]
+
+L["HANDOVER_TAKEN_OVER"] =
+	"{old} ora fa parte di {new}. Tutte le tue impostazioni sono state trasferite e {old} è stato disattivato."
+L["HANDOVER_DISABLED_AGAIN"] = "{old} ora fa parte di {new}, quindi è stato disattivato di nuovo."
+L["HANDOVER_RELOAD"] = "Ricaricare ora per completare?"
+L["HANDOVER_RELOAD_NOW"] = "Ricarica ora"
+L["HANDOVER_LATER"] = "Più tardi"
+L["HANDOVER_INSTALL"] = "{old} ora fa parte di {new}. Installa {new} per continuare a ricevere aggiornamenti."
+L["HANDOVER_COPY_HINT"] = "Premi {keys} per copiare il link."
+L["HANDOVER_OKAY"] = "Ok"
+
+--------------------------------------------------------------------------------
 -- Chat Messages
 --------------------------------------------------------------------------------
 
@@ -100,11 +119,11 @@ L["MESSAGE_TRADE_RECEIVED"] = "Ricevuto %s da %s"
 -- Master Loot Distribution Errors
 --------------------------------------------------------------------------------
 
-L["ERROR_BAG_FULL"] = "%s ha le sacche piene: %s"
-L["ERROR_MAX_COUNT"] = "%s ne ha già troppi: %s"
-L["ERROR_OUT_OF_RANGE"] = "%s è fuori portata: %s"
-L["ERROR_NOT_IN_GROUP"] = "%s non è più nel gruppo o nell'incursione: %s"
-L["ERROR_DISTRIBUTION_FAILED"] = "Impossibile consegnare il bottino a %s: %s"
+L["ERROR_BAG_FULL"] = "%s ha le sacche piene, quindi non ha ricevuto %s"
+L["ERROR_MAX_COUNT"] = "%s ha già raggiunto il limite per %s"
+L["ERROR_OUT_OF_RANGE"] = "%s è fuori portata, quindi non ha ricevuto %s"
+L["ERROR_NOT_IN_GROUP"] = "%s non è più nel gruppo o nell'incursione, quindi non ha ricevuto %s"
+L["ERROR_DISTRIBUTION_FAILED"] = "A %s non è stato possibile dare %s"
 
 --------------------------------------------------------------------------------
 -- Options Tab Names
@@ -179,11 +198,13 @@ L["MENU_ROLLS_AUTOMATION"] = "Tiro"
 L["MENU_ROLL_MESSAGES_SUMMARY"] = "Riepilogo"
 -- Summary's tooltip. Arguments: the game's own words for Need, Greed and Pass. The winner summary's sample line follows it.
 L["MENU_ROLL_MESSAGES_SUMMARY_DESCRIPTION"] =
-	"Nasconde le righe di chat del gioco per ogni tiro: chi ha scelto %s, %s o %s, e ogni numero tirato. Al loro posto, una riga per oggetto indica il vincitore e il suo tiro, così:"
+	"Nasconde le righe di chat del gioco che dicono chi ha scelto %s, %s o %s a ogni tiro, e ogni numero tirato. Al loro posto scrive una riga per oggetto, con il vincitore e il suo tiro, come in questo esempio."
 L["MENU_ROLL_MESSAGES_STANDARD"] = "Standard"
 -- Arguments: the game's own words for Need, Greed and Pass.
 L["MENU_ROLL_MESSAGES_STANDARD_DESCRIPTION"] =
-	"Mostra le righe di chat del gioco per ogni tiro: chi ha scelto %s, %s o %s, ogni numero tirato e chi ha vinto."
+	"Mostra le righe di chat del gioco che dicono chi ha scelto %s, %s o %s a ogni tiro, ogni numero tirato e chi ha vinto."
+-- The row's word while the game's roll lines are hidden and no winner summary prints, a mix only the Automated Rolls page makes.
+L["MENU_ROLL_MESSAGES_HIDDEN"] = "Nascosti"
 
 -- Recent Rolls, after Roll Messages in Automated Rolls, and the heading of what it opens: the rolls since you entered this instance.
 L["MENU_RECENT_ROLLS"] = "Tiri recenti"
@@ -319,7 +340,7 @@ L["OPTIONS_RESET"] = "Ripristina"
 --------------------------------------------------------------------------------
 
 L["OPTIONS_DESCRIPTION"] =
-	"Bottino rapido svuota i cadaveri senza finestra del bottino, sceglie Necessità, Avidità o Passo in base alla qualità, e la Consegna automatica del bottino distribuisce il bottino per te. Vongole, contenitori e cassette sbloccate si aprono da soli. Raccogli più in fretta, attacca prima."
+	"Bottino rapido svuota i cadaveri senza finestra del bottino, sceglie Necessità, Bramosia o Passo in base alla qualità, e la Consegna automatica del bottino distribuisce il bottino per te. Vongole, contenitori e cassette sbloccate si aprono da soli. Raccogli più in fretta, attacca prima."
 L["WELCOME_MESSAGE"] = "Attiva messaggio di benvenuto"
 L["WELCOME_MESSAGE_DESCRIPTION"] = "Mostra la versione di GogoLoot e dove trovare queste impostazioni a ogni accesso."
 L["MINIMAP_BUTTON_ENABLE"] = "Attiva pulsante della minimappa"
@@ -383,7 +404,7 @@ L["MESSAGE_RAID_ROLL_PRINT"] = "%s ha fatto %d su %d nel tiro d'incursione, che 
 -- The same, posted to group chat with plain names.
 L["MESSAGE_RAID_ROLL"] = "%s ha fatto %d su %d nel tiro d'incursione, che cade su %s"
 L["ROLL_MACRO_SWITCH_DESCRIPTION"] =
-	"Mantiene la macro %s nelle tue Macro generali: Clic sinistro tira 1-100, Clic destro 1-99, Clic centrale un tiro d'incursione. Disattivandola, la macro viene eliminata."
+	"Mantiene la macro %s nelle tue Macro generali. Clic sinistro tira 1-100, Clic destro 1-99, Clic centrale un tiro d'incursione. Se disattivi questa opzione, la macro viene eliminata."
 --[[
     Printed to chat when Enable Roll Macro is switched on or off, or the macro
     can't be made. In ROLL_MACRO_ADDED the second %s is /m, the game's command
@@ -392,7 +413,7 @@ L["ROLL_MACRO_SWITCH_DESCRIPTION"] =
 L["ROLL_MACRO_ADDED"] = "La macro %s è nelle tue Macro generali. Scrivi %s e trascinala su una barra delle azioni."
 L["ROLL_MACRO_REMOVED"] = "La macro %s è stata eliminata."
 L["ROLL_MACRO_FULL_LOADING"] =
-	"Impossibile aggiungere la macro %s: le tue Macro generali sono piene. Eliminane una e verrà aggiunta dopo la prossima schermata di caricamento."
+	"Impossibile aggiungere la macro %s. Le tue Macro generali sono piene. Eliminane una e verrà aggiunta dopo la prossima schermata di caricamento."
 
 --------------------------------------------------------------------------------
 -- Options: Feedback & Support Panel
@@ -516,8 +537,8 @@ L["ROLLS_IN_PARTY"] = "In gruppo"
 L["ROLLS_IN_RAID"] = "In incursione"
 -- The caption of the quality row under In Party and under In Raid, shown while that roll isn't Manual.
 L["ROLLS_UP_TO_QUALITY"] = "Fino alla qualità"
-L["ROLLS_THRESHOLD_CHOOSE"] = "%s: la qualità più alta su cui tira GogoLoot."
-L["ROLLS_ACTION_CHOOSE"] = "%s: il tiro che fa GogoLoot. Manuale lascia il tiro a te."
+L["ROLLS_THRESHOLD_CHOOSE"] = "La qualità più alta su cui tira GogoLoot (%s)."
+L["ROLLS_ACTION_CHOOSE"] = "Il tiro che fa GogoLoot (%s). Manuale lascia il tiro a te."
 -- A sub-row under In Party's and In Raid's Up to Quality, one setting each, and a row in the mini-map menu's Party and Raid flyouts.
 L["ROLLS_INCLUDE_BIND_ON_PICKUP"] = "Includi Si vincola alla raccolta"
 L["ROLLS_INCLUDE_BIND_ON_PICKUP_DESCRIPTION"] =
@@ -531,7 +552,7 @@ L["ROLLS_PRINT_ITEM_DESCRIPTION"] =
 L["ROLLS_HIDE_MESSAGES"] = "Nascondi messaggi dei tiri"
 -- Arguments: the game's own words for Need, Greed and Pass.
 L["ROLLS_HIDE_MESSAGES_TOOLTIP"] =
-	"Nasconde le righe di chat del gioco per ogni tiro: chi ha scelto %s, %s o %s, e ogni numero tirato. Ciò che ha ricevuto ogni vincitore resta in chat."
+	"Nasconde le righe di chat del gioco che dicono chi ha scelto %s, %s o %s a ogni tiro, e ogni numero tirato. Ciò che ha ricevuto ogni vincitore resta in chat."
 -- The dropdown beside Hide Roll Messages.
 L["ROLLS_WINNER_SUMMARY_PRINT"] = "Scrivi riepilogo dei vincitori"
 L["ROLLS_WINNER_SUMMARY_NONE"] = "Non scrivere riepilogo dei vincitori"
@@ -591,7 +612,7 @@ L["CHARACTER_RULES_OTHER_GEAR_NOTE"] =
 L["CHARACTER_RULES_EVERYTHING_ELSE"] = "Tutto il resto"
 L["CHARACTER_RULES_UNWANTED_ACTION"] = "Equipaggiamento che non corrisponde"
 L["CHARACTER_RULES_UNWANTED_ACTION_DESCRIPTION"] =
-	"Cosa fa GogoLoot con armature e armi che nessuna casella qui sopra seleziona: Avidità, lasciarle a te (Manuale) o Passo."
+	"Cosa fa GogoLoot con armature e armi che non corrispondono a nessuna casella qui sopra. Può tirare Bramosia, lasciarle a te (Manuale) o scegliere Passo."
 L["CHARACTER_RULES_RESET"] = "Ripristina i valori della classe"
 L["CHARACTER_RULES_RESET_DESCRIPTION"] =
 	'Riporta le caselle e "Tutto il resto" di questo personaggio ai valori della sua classe.'
@@ -605,7 +626,7 @@ L["CHARACTER_RULES_LOW_LEVEL_OFF"] = "Disattivato"
 L["CHARACTER_RULES_LOW_LEVEL_BELOW"] = "Il tuo livello - %d"
 -- Printed once per account, at the first login where Automated Rolls is on by default.
 L["MESSAGE_AUTOMATED_ROLLS_ON"] =
-	"I Tiri automatici ora sono attivi: l'equipaggiamento che vuole ogni personaggio resta a te da tirare, e sul resto si tira Bramosia. Cambialo in Opzioni > AddOn > GogoLoot > Tiri automatici."
+	"I Tiri automatici ora sono attivi. L'equipaggiamento che vuole ogni personaggio resta a te da tirare, e sul resto si tira Bramosia. Cambialo in Opzioni > AddOn > GogoLoot > Tiri automatici."
 
 --------------------------------------------------------------------------------
 -- Options: Automated Roll Preview Tooltips
@@ -663,12 +684,12 @@ L["ANNOUNCEMENTS_ENABLE_DESCRIPTION"] =
 	"Attiva o disattiva tutti gli annunci. Quando è disattivo, GogoLoot non invia nulla al gruppo o ai partner di scambio, nemmeno per gli oggetti che consegni tu."
 
 -- Trade Announcements
-L["TRADE_DESCRIPTION"] = "Pubblica un riepilogo di ogni scambio completato: oggetti, incantamenti e oro."
+L["TRADE_DESCRIPTION"] = "Pubblica un riepilogo di ogni scambio completato, con oggetti, incantamenti e oro."
 L["TRADE_ENABLE"] = "Attiva annunci di scambio"
 L["TRADE_ENABLE_DESCRIPTION"] =
 	"Pubblica un riepilogo quando uno scambio si conclude. La casella Annuncia nella finestra di scambio è questo stesso interruttore."
 L["TRADE_CONDITION_DESCRIPTION"] =
-	"Sceglie quando pubblicare i riepiloghi: sempre, in gruppo o incursione, o solo in incursione."
+	"Sceglie quando pubblicare i riepiloghi degli scambi, cioè sempre, in gruppo o incursione, o solo in incursione."
 L["TRADE_CONDITION_ALWAYS"] = "Sempre"
 L["TRADE_CONDITION_PARTY_OR_RAID"] = "In gruppo o incursione"
 L["TRADE_CONDITION_RAID_ONLY"] = "In incursione"
@@ -898,7 +919,7 @@ L["LOCKBOXES_SECTION_DESCRIPTION_NO_TOOLTIPS"] = "Una cassetta non si apre finch
 L["LOCKBOXES_TOOLTIPS_ENABLE"] = "Attiva descrizioni delle cassette"
 -- Argument: the game's own name for the Lockpicking skill.
 L["LOCKBOXES_TOOLTIPS_SKILL_DESCRIPTION"] =
-	"Aggiunge alla descrizione di ogni cassetta il livello di %s richiesto, ovunque tu la veda: le tue sacche, la finestra del bottino, la finestra di scambio e i link in chat."
+	"Aggiunge alla descrizione di ogni cassetta il livello di %s richiesto, ovunque tu la veda. Questo include le tue sacche, la finestra del bottino, la finestra di scambio e i link in chat."
 L["LOCKBOXES_TOOLTIPS_SCOPE_DESCRIPTION"] =
 	"Stabilisce se le descrizioni delle cassette compaiono solo per i Ladri o per tutti i personaggi."
 L["LOCKBOXES_NOTIFICATIONS_ENABLE"] = "Attiva notifiche delle cassette"
@@ -930,7 +951,7 @@ L["OPENABLE_ITEMS_DESCRIPTION"] =
 	"Ogni contenitore che GogoLoot conosce, e cosa ne fa Apertura automatica. Ignora tiene chiuso un contenitore. Le tue modifiche valgono per tutti i tuoi personaggi."
 -- The Openables List's Restore Defaults: its tooltip and its confirmation.
 L["OPENABLE_ITEMS_RESTORE_DESCRIPTION"] =
-	"Riporta l'elenco ai valori predefiniti: ogni oggetto torna alla sua impostazione predefinita, gli oggetti rimossi ritornano e quelli aggiunti spariscono."
+	"Riporta l'elenco ai valori predefiniti. Ogni oggetto torna alla sua impostazione predefinita, gli oggetti rimossi ritornano e quelli aggiunti spariscono."
 L["OPENABLE_ITEMS_RESTORE_CONFIRM"] =
 	"Riportare l'elenco ai valori predefiniti? Ogni impostazione modificata e ogni oggetto aggiunto o rimosso verranno annullati."
 L["OPENABLE_ITEMS_ADD_DESCRIPTION"] =
@@ -938,7 +959,7 @@ L["OPENABLE_ITEMS_ADD_DESCRIPTION"] =
 L["OPENABLE_ITEMS_ADD_FROM_BAGS_DESCRIPTION"] =
 	"Aggiunge all'elenco un oggetto che porti con te, impostato su Apri. Equipaggiamento e sacche non vengono proposti, perché usarli li equipaggia."
 L["OPENABLE_ITEMS_REMOVE_DESCRIPTION"] =
-	"Rimuove questo oggetto dall'elenco. GogoLoot lo tratterà poi come un oggetto normale: mai aperto, e raccolto come qualsiasi altro."
+	"Rimuove questo oggetto dall'elenco. GogoLoot lo tratterà poi come un oggetto normale, mai aperto e raccolto come qualsiasi altro."
 L["OPENABLE_ITEMS_REMOVE_CONFIRM"] = "Rimuovere questo oggetto dall'elenco? Aggiungilo di nuovo per recuperarlo."
 L["OPENABLE_ITEMS_ACTION_DESCRIPTION"] = "Stabilisce cosa fa Apertura automatica con questo contenitore."
 
@@ -1005,7 +1026,7 @@ L["ROLL_CALL_NOBODY_LEFT"] = "Nessun tiro per %s è ancora valido. Torna nella m
 -- Arguments: the player, their roll, then the item.
 L["ROLL_CALL_DISQUALIFIED_NO_REASON"] = "Ho squalificato il tiro di %s (%d) per %s"
 -- The same with a reason. Arguments: the player, their roll, the item, then one of the ROLL_DISQUALIFY_REASON_ lines.
-L["ROLL_CALL_DISQUALIFIED_BECAUSE"] = "Ho squalificato il tiro di %s (%d) per %s: %s"
+L["ROLL_CALL_DISQUALIFIED_BECAUSE"] = "Ho squalificato il tiro di %s (%d) per %s (%s)"
 -- Arguments: the player, their roll, then the item.
 L["ROLL_CALL_RESTORED"] = "Ho ripristinato il tiro di %s (%d) per %s"
 -- Arguments: the item, then the seconds.
@@ -1027,7 +1048,7 @@ L["DROPS_POST_LINE"] = "%s: %s"
 --------------------------------------------------------------------------------
 
 -- Outside a group there's nobody to send to. Argument: the line a group would have seen.
-L["ROLL_CALL_SOLO_PREVIEW"] = "Non sei in un gruppo, quindi questo messaggio non è arrivato a nessuno: %s"
+L["ROLL_CALL_SOLO_PREVIEW"] = "Non sei in un gruppo, quindi questa riga non è arrivata a nessuno. %s"
 -- Arguments: the winner, then the item.
 L["ROLL_CALL_WON_PRINT"] =
 	"%s ha vinto %s. Apri uno scambio con questo giocatore e GogoLoot lo metterà nella finestra."
@@ -1050,7 +1071,7 @@ L["ROLL_TAG_WINNER"] = "Vincitore"
 L["ROLL_TAG_HIGHEST"] = "Il più alto finora"
 L["ROLL_TAG_TIED"] = "In parità"
 
--- The reasons offered when the loot master disqualifies a roll, also sent after ROLL_CALL_DISQUALIFIED_BECAUSE's colon.
+-- The reasons offered when the loot master disqualifies a roll, also sent in ROLL_CALL_DISQUALIFIED_BECAUSE's parentheses.
 L["ROLL_DISQUALIFY_REASON_NOT_ELIGIBLE"] = "Non idoneo per questo oggetto"
 L["ROLL_DISQUALIFY_REASON_ALREADY_WON"] = "Ha già vinto un oggetto stasera"
 L["ROLL_DISQUALIFY_REASON_FOR_SOMEONE_ELSE"] = "Ha tirato per qualcun altro"
@@ -1168,7 +1189,7 @@ L["LOOT_MASTER_NOT_A_CANDIDATE"] = "A %s non si può dare %s da questo cadavere.
 L["LOOT_MASTER_ADDED"] = "%s è entrato nell'Elenco tiri."
 L["LOOT_MASTER_NOT_TRADABLE"] = "%s non è scambiabile, quindi non può entrare nell'Elenco tiri."
 -- Argument: how many joined.
-L["LOOT_MASTER_FLOOR_ADDED"] = "Oggetti del Bottino comune entrati nell'Elenco tiri: %d."
+L["LOOT_MASTER_FLOOR_ADDED"] = "Hai aggiunto %d dal Bottino comune all'Elenco tiri."
 L["LOOT_MASTER_OFF"] =
 	"Il Gestore del bottino è disattivato. Attivalo in Opzioni > AddOn > GogoLoot > Gestore del bottino."
 
@@ -1179,7 +1200,7 @@ L["LOOT_MASTER_TOOLTIP_WON_BY"] = "Vinto da %s con %d."
 
 -- Floor Loot. The add box, filter and Add from Bags use the item lists' own words (ITEM_LIST_*).
 L["LOOT_MASTER_FLOOR_DESCRIPTION"] =
-	"Bottino senza tempo di scambio che vuoi mettere in palio: materiali, ricette, equipaggiamento Si vincola all'equipaggiamento. Parte vuoto, quindi si tira solo per ciò che aggiungi. Un tiro per pila."
+	"Bottino senza tempo di scambio che vuoi mettere in palio, come materiali, ricette ed equipaggiamento Si vincola all'equipaggiamento. Parte vuoto, quindi si tira solo per ciò che aggiungi. Un tiro per pila."
 L["LOOT_MASTER_FLOOR_EMPTY"] =
 	"Ancora niente qui. Scegli da Aggiungi dalle sacche, o trascina un oggetto nella casella qui sopra."
 -- Argument: how many the bags hold.
@@ -1205,7 +1226,7 @@ L["LOOT_MASTER_AWARDED_CLEAR"] = "Svuota"
 
 -- Soft Reserves, a placeholder for now.
 L["LOOT_MASTER_SOFT_RESERVES_DESCRIPTION"] =
-	"Incolla qui una stringa di prenotazioni per vedere chi ha prenotato cosa. In arrivo: per ora questa scheda è solo un segnaposto."
+	"Incolla qui una stringa di prenotazioni per vedere chi ha prenotato cosa. Prossimamente. Per ora questa scheda è solo un segnaposto."
 L["LOOT_MASTER_SOFT_RESERVES_PLACEHOLDER"] = "L'importazione delle prenotazioni non è ancora pronta."
 L["LOOT_MASTER_SOFT_RESERVES_IMPORT"] = "Importa"
 
@@ -1224,7 +1245,7 @@ L["LOOT_TRACKER_SPOTTED"] = "Visto in chat da %s"
 L["LOOT_TRACKER_SECONDS_LEFT"] = "%ds rimasti"
 -- A roll called without GogoLoot. Argument: who called it.
 L["LOOT_TRACKER_UNSYNCED_NOTE"] =
-	"%s non usa GogoLoot, quindi questi sono i tiri visti in chat, controllati con le regole solite: 1-100, solo il primo tiro. L'ultima parola spetta a chi ha chiamato il tiro."
+	"%s non usa GogoLoot, quindi questi sono i tiri visti in chat, controllati con le regole solite (1-100, solo il primo tiro). L'ultima parola spetta a chi ha chiamato il tiro."
 L["LOOT_TRACKER_ON_HOLD"] = "In attesa. Aspetta la chiamata per tirare di nuovo."
 L["LOOT_TRACKER_TIE_BREAK_ROLLS"] = "Tiri di spareggio"
 -- A finished roll's heading. Arguments: the winner, then the winning roll.
@@ -1335,7 +1356,7 @@ L["LOOT_MASTER_FLOOR_PANEL_DESCRIPTION"] =
 	"Il Bottino comune parte vuoto e contiene solo ciò che aggiungi. Aggiungi dalle sacche elenca per primo ciò che hai raccolto in questa istanza."
 L["LOOT_MASTER_FLOOR_DROP_WHEN_GONE"] = "Togli gli oggetti quando lasciano le mie sacche"
 L["LOOT_MASTER_FLOOR_DROP_WHEN_GONE_DESCRIPTION"] =
-	"Toglie un oggetto dal Bottino comune quando non te ne resta più nessuno: scambiato, venduto o usato."
+	"Toglie un oggetto dal Bottino comune quando non te ne resta più nessuno, che sia stato scambiato, venduto o usato."
 L["LOOT_MASTER_FLOOR_CLEAR_ON_LEAVE"] = "Svuota il Bottino comune quando lascio l'incursione"
 L["LOOT_MASTER_FLOOR_CLEAR_ON_LEAVE_DESCRIPTION"] = "Inizia ogni incursione con l'elenco del Bottino comune vuoto."
 

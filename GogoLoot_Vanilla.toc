@@ -24,6 +24,7 @@
 ## X-Wago-ID: qGYZ3ONg
 
 ## SavedVariables: GogoLootDB
+## OptionalDeps: Open-Sesame
 
 # Includes
 Includes/Libraries/LibStub/LibStub.lua
@@ -79,6 +80,7 @@ Features/Utilities-Timers.lua
 Features/Utilities-Bags.lua
 Features/Utilities-Scan-Tooltip.lua
 Features/Utilities-Chat-Lines.lua
+Features/Handover-Kit.lua
 Features/Announcements.lua
 Features/Announcements-Trade.lua
 Features/Announcements-Trade-Checkbox.lua
