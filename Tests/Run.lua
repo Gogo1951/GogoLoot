@@ -4765,7 +4765,8 @@ test("Classic Era, Season of Discovery and TBC offer every stat", function()
 	-- Season of Discovery runs on the Classic Era client: the same stats, the same Equip spells.
 	local function statFileBody(folder)
 		local file = assert(io.open(("Data/%s/Character-Rule-Stats-%s.lua"):format(folder, folder)))
-		local text = file:read("*a")
+		-- A checkout can hold Windows line breaks, though git stores Unix ones, so read either.
+		local text = file:read("*a"):gsub("\r\n", "\n")
 		file:close()
 		return text:match("ns%.CHARACTER_RULE_STAT_KEYS = .-\n}\n.-ns%.CHARACTER_RULE_EQUIP_SPELLS = .-\n}\n")
 	end
