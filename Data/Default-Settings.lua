@@ -89,6 +89,7 @@ ns.DATABASE_DEFAULTS = {
 		ignoredItemsMaster = {},
 		ignoredItemsSolo = {},
 		autoOpen = true,
+		autoOpenMinFreeSlots = 4,
 		-- "ALWAYS" | "OUTSIDE_INSTANCES"
 		autoOpenWhere = "ALWAYS",
 		-- "ALWAYS" | "SOLO_ONLY"

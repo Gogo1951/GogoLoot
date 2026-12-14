@@ -902,6 +902,8 @@ L["LOOT_SOUNDS_PICK_POCKET_SOUND_DESCRIPTION"] = "Spielt ein Taschengeräusch, w
 -- Argument: the number of free bag slots opening waits for.
 L["AUTOMATED_OPENING_DESCRIPTION"] =
 	"Öffnet Muscheln, Kisten, Geldbeutel und aufgeschlossene Schließkassetten in deinen Taschen für dich, sobald du mindestens %d freie Taschenplätze hast."
+L["AUTOMATED_OPENING_MIN_FREE_SLOTS"] = "Mindestens freie Taschenplätze"
+L["AUTOMATED_OPENING_MIN_FREE_SLOTS_DESCRIPTION"] = "Pausiert das Öffnen, wenn weniger allgemeine Taschenplätze frei sind."
 L["AUTOMATED_OPENING_ENABLE"] = "Automatisches Öffnen aktivieren"
 -- Also the tooltip of the same switch in the General panel's Features section. Argument: the game's own name for its Auto Loot setting.
 L["AUTOMATED_OPENING_SWITCH_DESCRIPTION"] =

@@ -6004,6 +6004,24 @@ test("opening pauses below the free-slot line and says so, then resumes", functi
 	checkEqual(1, #state.usedContainerItems, "and the clam opens")
 end)
 
+test("opening uses the configured free-slot threshold", function()
+	local ns, env = loadAddon()
+	local state = env.__state
+	ns.db.profile.autoOpenMinFreeSlots = 1
+	state.freeSlotsByBag = { [0] = 0, 0, 0, 0, 0 }
+	finishWorldLoad(ns, env)
+	putInBag(env, 0, 1, CLAM, "Big-mouth Clam")
+	scanAndTick(ns, env)
+	check(ns:IsAutomatedOpeningPaused(), "zero free slots pauses at a threshold of one")
+	checkEqual(0, #state.usedContainerItems, "nothing opens without space")
+	state.freeSlotsByBag[0] = 1
+	scanAndTick(ns, env)
+	check(not ns:IsAutomatedOpeningPaused(), "one free slot resumes opening")
+	checkEqual(1, #state.usedContainerItems, "the clam opens with one free slot")
+	ns.db.profile.autoOpenMinFreeSlots = 20
+	checkEqual(9, ns.GetOpeningMinFreeSlots(), "out-of-range saved values are capped")
+end)
+
 test("opening waits out the login delay, even when bag events fire first", function()
 	local ns, env = loadAddon()
 	putInBag(env, 0, 1, CLAM, "Big-mouth Clam")

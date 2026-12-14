@@ -876,6 +876,8 @@ L["LOOT_SOUNDS_PICK_POCKET_SOUND_DESCRIPTION"] = "Plays a bag sound when %s actu
 -- Argument: the number of free bag slots opening waits for.
 L["AUTOMATED_OPENING_DESCRIPTION"] =
 	"Opens clams, crates, coin purses, and unlocked lockboxes in your bags for you, whenever you have at least %d free bag slots."
+L["AUTOMATED_OPENING_MIN_FREE_SLOTS"] = "Minimum Free Bag Slots"
+L["AUTOMATED_OPENING_MIN_FREE_SLOTS_DESCRIPTION"] = "Pause opening when fewer than this many general bag slots are free."
 L["AUTOMATED_OPENING_ENABLE"] = "Enable Automated Opening"
 -- Also the tooltip of the same switch in the General panel's Features section. Argument: the game's own name for its Auto Loot setting.
 L["AUTOMATED_OPENING_SWITCH_DESCRIPTION"] =

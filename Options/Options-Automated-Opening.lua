@@ -15,12 +15,18 @@ local _, ns = ...
 local L = ns.L
 local Kit = ns.OptionsKit
 
+local freeSlotValues, freeSlotSorting = {}, {}
+for count = 1, 9 do
+	freeSlotValues[count] = tostring(count)
+	freeSlotSorting[count] = count
+end
+
 local function AutomatedOpeningOff()
 	return not ns.db.profile.autoOpen
 end
 
 local function PausedExample()
-	return ns.OptionsPrintedLine(L["MESSAGE_OPENING_PAUSED"]:format(ns.MIN_FREE_SLOTS))
+	return ns.OptionsPrintedLine(L["MESSAGE_OPENING_PAUSED"]:format(ns.GetOpeningMinFreeSlots()))
 end
 
 --------------------------------------------------------------------------------
@@ -33,9 +39,21 @@ function ns.BuildAutomatedOpeningOptions()
 		type = "group",
 		name = L["TAB_AUTOMATED_OPENING"],
 		args = {
-			description = Kit.Desc(L["AUTOMATED_OPENING_DESCRIPTION"]:format(ns.MIN_FREE_SLOTS), 1),
+			description = Kit.Desc(function()
+				return L["AUTOMATED_OPENING_DESCRIPTION"]:format(ns.GetOpeningMinFreeSlots())
+			end, 1),
 			spacerAfterDesc = Kit.Spacer(2),
 			autoOpen = ns.FeatureSwitch("autoOpen", 3),
+			freeSlotsRow = Kit.SubLabelRow(3.5, AutomatedOpeningOff, L["AUTOMATED_OPENING_MIN_FREE_SLOTS"], {
+				type = "select",
+				desc = L["AUTOMATED_OPENING_MIN_FREE_SLOTS_DESCRIPTION"],
+				values = freeSlotValues,
+				sorting = freeSlotSorting,
+				get = ns.GetOpeningMinFreeSlots,
+				set = Kit.Set("profile", "autoOpenMinFreeSlots", function()
+					ns.ScheduleOpeningScan(true)
+				end),
+			}),
 			outsideInstancesRow = Kit.SubToggleRow(4, AutomatedOpeningOff, {
 				type = "toggle",
 				name = L["AUTOMATED_OPENING_ONLY_OUTSIDE_INSTANCES"],

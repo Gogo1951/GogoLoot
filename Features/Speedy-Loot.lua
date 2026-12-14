@@ -226,8 +226,7 @@ local function RunSpeedyLoot()
         its OnHide), and the hide lands before the server has answered a single
         LootSlot. The free-slot count is only a guess until then: items from the
         previous corpse can still be arriving. So once this pass leaves fewer
-        than ns.MIN_FREE_SLOTS general slots free, the line Automated Opening
-        pauses at, the window stays up. It closes itself when the last item is
+        than ns.MIN_FREE_SLOTS general slots free, the window stays up. It closes itself when the last item is
         taken, and a pickup that bounces off full bags stays in it instead of on
         a corpse the player can no longer see.
     ]]

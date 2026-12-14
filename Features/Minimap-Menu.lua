@@ -486,7 +486,7 @@ end
 local function OpeningNote()
 	local hold = OpeningHold()
 	if hold == "BAGS" then
-		return L["MENU_OPENING_WAITING"]:format(ns.MIN_FREE_SLOTS)
+		return L["MENU_OPENING_WAITING"]:format(ns.GetOpeningMinFreeSlots())
 	end
 	return hold and L[OPENING_HOLD_NOTES[hold]] or nil
 end
