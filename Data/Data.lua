@@ -467,8 +467,15 @@ ns.LOOT_TOAST_FILTER_ROWS = {
 -- Automated Opening
 --------------------------------------------------------------------------------
 
--- Free general bag slots below which opening pauses and Speedy Loot keeps the window up: one line for both.
+--[[
+    Free general bag slots below which opening pauses and Speedy Loot keeps the
+    window up: one line for both, the player's pick from the Automated Opening
+    dropdown (ns.MinFreeSlots). MIN_FREE_SLOTS is its default, and the
+    dropdown's choices run from MIN_FREE_SLOTS_LOWEST to MIN_FREE_SLOTS_HIGHEST.
+]]
 ns.MIN_FREE_SLOTS = 4
+ns.MIN_FREE_SLOTS_LOWEST = 2
+ns.MIN_FREE_SLOTS_HIGHEST = 10
 
 -- The loot windows ElvUI and Tukui put in place of the game's (see ns.GetLootWindow).
 ns.LOOT_WINDOW_REPLACEMENTS = { "ElvLootFrame", "TukuiLootFrame" }

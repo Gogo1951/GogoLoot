@@ -42,7 +42,7 @@ local GetColor = ns.GetColor
 ---@return string
 function ns.BuildPrintMessage(text)
 	return GetColor("INFO")
-		.. L["ADDON_TITLE"]
+		.. L["ADDON_SHORT_NAME"]
 		.. "|r "
 		.. GetColor("SEPARATOR")
 		.. "//"

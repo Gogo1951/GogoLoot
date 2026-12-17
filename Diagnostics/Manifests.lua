@@ -1,4 +1,4 @@
-local _, ns = ...
+local ADDON_NAME, ns = ...
 
 local GetClientHeader = ns.GetDiagnosticClientHeader
 local CountKeys = ns.CountDiagnosticKeys
@@ -11,7 +11,8 @@ local CountKeys = ns.CountDiagnosticKeys
     Read-only, no protected calls. One row per API GogoLoot calls or guards,
     wherever it lives, plus the globals its core loop can't run without.
     Modern and legacy halves are separate rows, so a FAIL on one shows this
-    client's branch. Validate-Data.lua appends the readers its own export uses.
+    client's branch. Diagnostics-Kit appends its own rows and the readers
+    Validate Data's export uses.
 ]]
 local function GlobalIsType(globalName, expectedType)
 	return function()
@@ -29,15 +30,13 @@ end
 ns.DIAGNOSTIC_API_CHECKS = {
 	-- { label, testFunction }
 
-	-- Add-on metadata — version, flavor, the Other Add-ons report, the Open Sesame check
+	-- Add-on metadata — version, flavor, the Open Sesame check, Tradable Gear Tint's bag add-ons
 	{
 		"C_AddOns.GetAddOnMetadata",
 		function()
 			return type(C_AddOns) == "table" and type(C_AddOns.GetAddOnMetadata) == "function"
 		end,
 	},
-	{ "C_AddOns.GetAddOnInfo", MemberIsFunction("C_AddOns", "GetAddOnInfo") },
-	{ "C_AddOns.GetNumAddOns", MemberIsFunction("C_AddOns", "GetNumAddOns") },
 	{ "C_AddOns.IsAddOnLoaded", MemberIsFunction("C_AddOns", "IsAddOnLoaded") },
 
 	-- Handover-Kit: taking Open Sesame over (Features/Core.lua), its disable and its reload popup.
@@ -72,26 +71,21 @@ ns.DIAGNOSTIC_API_CHECKS = {
 	-- Loot Toasts' Show Bag Count
 	{ "C_Item.GetItemCount", MemberIsFunction("C_Item", "GetItemCount") },
 
-	-- Core.lua's default-list seeding, the item lists' Add Item, and Validate Data
+	-- Core.lua's default-list seeding and the item lists' Add Item
 	{
 		"C_Item.DoesItemExistByID",
 		function()
 			return type(C_Item) == "table" and type(C_Item.DoesItemExistByID) == "function"
 		end,
 	},
-	-- Validate Data's loads and the item spell it reads: Diagnostics/Validate-Data.lua
+	-- An uncached item's load: a group member's toast, the menu's item rows, the item lists' rows
 	{
 		"C_Item.RequestLoadItemDataByID",
 		function()
 			return type(C_Item) == "table" and type(C_Item.RequestLoadItemDataByID) == "function"
 		end,
 	},
-	{
-		"C_Item.GetItemSpell",
-		function()
-			return type(C_Item) == "table" and type(C_Item.GetItemSpell) == "function"
-		end,
-	},
+	-- Character Rules reads an Equip spell's stat off its description, loading the spell first.
 	{
 		"C_Spell.GetSpellDescription",
 		function()
@@ -104,7 +98,6 @@ ns.DIAGNOSTIC_API_CHECKS = {
 			return type(C_Spell) == "table" and type(C_Spell.RequestLoadSpellData) == "function"
 		end,
 	},
-	{ "C_Spell.IsSpellDataCached", MemberIsFunction("C_Spell", "IsSpellDataCached") },
 	-- ns.GetTooltipLines takes the data getters where the client ships both, else the hidden scan tooltip.
 	{ "C_TooltipInfo.GetItemByID", MemberIsFunction("C_TooltipInfo", "GetItemByID") },
 	{ "C_TooltipInfo.GetSpellByID", MemberIsFunction("C_TooltipInfo", "GetSpellByID") },
@@ -117,8 +110,7 @@ ns.DIAGNOSTIC_API_CHECKS = {
 				and type(GameTooltip.NumLines) == "function"
 		end,
 	},
-	-- Validate Data's other item reads; one a client lacks leaves its columns blank. ns.GetItemStats needs either half.
-	{ "C_Item.GetDetailedItemLevelInfo", MemberIsFunction("C_Item", "GetDetailedItemLevelInfo") },
+	-- Character Rules' item stats: ns.GetItemStats needs either half.
 	{ "C_Item.GetItemStats", MemberIsFunction("C_Item", "GetItemStats") },
 	{ "GetItemStats (legacy)", GlobalIsType("GetItemStats", "function") },
 	-- Character Rules: suffix stats off the tooltip by link, and Gear Stats' equipped rows.
@@ -375,7 +367,7 @@ ns.DIAGNOSTIC_API_CHECKS = {
 		end,
 	},
 
-	-- Auto-loot CVar — Auto-Loot.lua / Utilities.lua; SetCVar and GetCVar are Diagnostics' own
+	-- Auto-loot CVar — Auto-Loot.lua / Utilities.lua; GetCVar is the probes' raw CVar read
 	{
 		"C_CVar.GetCVarBool",
 		function()
@@ -386,12 +378,6 @@ ns.DIAGNOSTIC_API_CHECKS = {
 		"C_CVar.SetCVar",
 		function()
 			return type(C_CVar) == "table" and type(C_CVar.SetCVar) == "function"
-		end,
-	},
-	{
-		"SetCVar",
-		function()
-			return type(SetCVar) == "function"
 		end,
 	},
 	{
@@ -415,7 +401,7 @@ ns.DIAGNOSTIC_API_CHECKS = {
 	{ "RANDOM_ROLL_RESULT (string)", GlobalIsType("RANDOM_ROLL_RESULT", "string") },
 	{ "GetRaidRosterInfo", GlobalIsType("GetRaidRosterInfo", "function") },
 
-	-- Timers & events — Core.lua / Master-Looter.lua / Diagnostic Tools
+	-- Timers & events — Core.lua / Master-Looter.lua; the dispatcher skips an event this client lacks
 	{
 		"C_Timer.After",
 		function()
@@ -476,8 +462,20 @@ ns.DIAGNOSTIC_API_CHECKS = {
 	{ "SpellIsTargeting", GlobalIsType("SpellIsTargeting", "function") },
 	{ "CursorHasItem", GlobalIsType("CursorHasItem", "function") },
 	{ "GameTooltip.GetItem", MemberIsFunction("GameTooltip", "GetItem") },
-	-- The roll preview hooks through this where the client has it, else OnTooltipSetItem — Roll-Preview-Tooltip.lua
+	--[[
+	    Item tooltips are hooked through this where the client has it, else
+	    OnTooltipSetItem where the tooltip has that script — ns.HookItemTooltips
+	    in Utilities.lua. A FAIL on one half is expected; on both, no hook.
+	]]
 	{ "TooltipDataProcessor.AddTooltipPostCall", MemberIsFunction("TooltipDataProcessor", "AddTooltipPostCall") },
+	{
+		"GameTooltip has OnTooltipSetItem",
+		function()
+			return type(GameTooltip) == "table"
+				and type(GameTooltip.HasScript) == "function"
+				and GameTooltip:HasScript("OnTooltipSetItem")
+		end,
+	},
 	{
 		"Enum.TooltipDataType.Item",
 		function()
@@ -558,8 +556,13 @@ ns.DIAGNOSTIC_API_CHECKS = {
 	{ "ChatFrame1.ContainsMessageGroup", MemberIsFunction("ChatFrame1", "ContainsMessageGroup") },
 	{ "ChatFrame1.AddMessageGroup", MemberIsFunction("ChatFrame1", "AddMessageGroup") },
 	{ "ChatFrame1.RemoveMessageGroup", MemberIsFunction("ChatFrame1", "RemoveMessageGroup") },
-	-- Blizzard Roll Winner Window off stops the game's own alert listening for a won roll — Standard-Loot-Messages.lua
+	--[[
+	    The Loot Toasts pop-up switches stop the game's own frames listening —
+	    Blizzard-Roll-Won-Window.lua. The Classic clients don't load BossBanner,
+	    so a FAIL on it is expected there.
+	]]
 	{ "AlertFrame.IsEventRegistered", MemberIsFunction("AlertFrame", "IsEventRegistered") },
+	{ "BossBanner.IsEventRegistered", MemberIsFunction("BossBanner", "IsEventRegistered") },
 
 	--[[
 	    Tradable Gear Tint — Tint-Tradable-Gear.lua: the tooltip's trade clock
@@ -641,8 +644,9 @@ ns.DIAGNOSTIC_API_CHECKS = {
 	{ "ERR_INV_FULL (string)", GlobalIsType("ERR_INV_FULL", "string") },
 	{ "WHISPER (string)", GlobalIsType("WHISPER", "string") },
 	{ "MONEY (string)", GlobalIsType("MONEY", "string") },
-	-- The Rogue's class name in the Lockboxes text and the Locked reason
+	-- The Rogue's class name in the Lockboxes text and the Locked reason, and each character's class in Character Rules
 	{ "LOCALIZED_CLASS_NAMES_MALE (table)", GlobalIsType("LOCALIZED_CLASS_NAMES_MALE", "table") },
+	{ "LOCALIZED_CLASS_NAMES_FEMALE (table)", GlobalIsType("LOCALIZED_CLASS_NAMES_FEMALE", "table") },
 	--[[
 	    Proves bindType's return position rather than trusting it: the probe
 	    item is Bind on Pickup and in every bag, so a FAIL here with the
@@ -701,14 +705,66 @@ ns.DIAGNOSTIC_API_CHECKS = {
 }
 
 --------------------------------------------------------------------------------
+-- Event Log
+--------------------------------------------------------------------------------
+
+-- The add-on's own example reports, appended to the shared Event Log intro.
+ns.DIAGNOSTIC_EVENT_EXAMPLES =
+	"Best for 'nothing got looted' or 'it never opened' reports. Combat and UI message spam GogoLoot doesn't act on is counted, not listed."
+
+-- GogoLoot never hears whispers, so this replaces the kit's whisper warning.
+ns.DIAGNOSTIC_EVENT_PRIVACY =
+	"The log includes the loot, roll and system lines it catches, with the names of the players in them. Read it through before you paste it anywhere."
+
+--[[
+    No event is excluded: the add-on listens on the coalesced BAG_UPDATE_DELAYED
+    rather than raw BAG_UPDATE, hears UNIT_SPELLCAST_SUCCEEDED for the player
+    alone, and every registered event is potential signal in a bug report.
+    GET_ITEM_INFO_RECEIVED is the one candidate if a cache-warm burst (many
+    items resolving at once when an item list opens) ever buries the signal.
+
+    UI_ERROR_MESSAGE and UI_INFO_MESSAGE fire for every red error and yellow
+    info line, combat spam included, so each firing is classified by its
+    message id. The ids GogoLoot acts on are the allowlist: the master-loot
+    errors and the trade results, resolved through the same one walk the live
+    handlers use, and the pickups the bags refused (inventory full, which also
+    pauses Automated Opening, and a unique item already carried), through the
+    test Speedy Loot's warning uses. Built on first use, not at load, like the
+    live handlers' maps: the walk scans the client's whole message table, and
+    nothing needs it until a message fires while logging.
+]]
+local correlatedMessageIds
+
+local function IsCorrelatedMessageId(messageID)
+	if ns.IsLootBounceErrorID(messageID) then
+		return true
+	end
+	if not correlatedMessageIds then
+		local wantedConstants = {}
+		for constantName in pairs(ns.LOOT_ERROR_CONSTANTS) do
+			wantedConstants[constantName] = true
+		end
+		for constantName in pairs(ns.TRADE_RESULT_CONSTANTS) do
+			wantedConstants[constantName] = true
+		end
+		correlatedMessageIds = {}
+		for resolvedId in pairs(ns:ResolveGameMessageIds(wantedConstants)) do
+			correlatedMessageIds[resolvedId] = true
+		end
+	end
+	return correlatedMessageIds[messageID] == true
+end
+
+ns.DIAGNOSTIC_MESSAGE_EVENTS = {
+	UI_ERROR_MESSAGE = { id = 1, correlates = IsCorrelatedMessageId },
+	UI_INFO_MESSAGE = { id = 1, correlates = IsCorrelatedMessageId },
+}
+
+--------------------------------------------------------------------------------
 -- Add-on Context Probes
 --------------------------------------------------------------------------------
 
 -- Probes read through the features' own accessors; where a gate is private, they print its inputs.
-
--- The add-on's own example reports, appended to the shared Event Log intro.
-ns.DiagnosticsStrings.EVENT_LOG_EXAMPLES =
-	"Best for 'nothing got looted' or 'it never opened' reports. Combat and UI message spam GogoLoot doesn't act on is counted, not listed."
 
 local function OnOff(value)
 	return value and "on" or "off"
@@ -753,7 +809,7 @@ local function AppendFreeSlotsLine(lines)
 	lines[#lines + 1] = string.format(
 		"Free general bag slots: %d (opening pauses below %d, and Speedy Loot keeps the loot window up below it)",
 		ns.CountFreeBagSlots(),
-		ns.MIN_FREE_SLOTS
+		ns.MinFreeSlots()
 	)
 end
 
@@ -769,8 +825,6 @@ local function BagItemLinks()
 	end
 	return links
 end
-
-ns.DiagnosticBagItemLinks = BagItemLinks
 
 --------------------------------------------------------------------------------
 -- Loot Method
@@ -1186,16 +1240,11 @@ local function AppendBagSpaceLines(lines)
 		bags[#bags + 1] = string.format("bag %d %s free family %s", bagIndex, tostring(free), tostring(family))
 	end
 	lines[#lines + 1] = "Bag space by bag: " .. table.concat(bags, "; ")
-	local keyringEnabled = "unreadable"
-	if type(IsKeyRingEnabled) == "function" then
-		keyringEnabled = YesNo(IsKeyRingEnabled())
-	elseif type(C_ActionBar) == "table" and type(C_ActionBar.ShouldShowKeyring) == "function" then
-		keyringEnabled = YesNo(C_ActionBar.ShouldShowKeyring())
-	end
+	-- ns.HasKeyring is the read ReadBagSpace makes; the keyring's slots count only where it says yes.
 	lines[#lines + 1] = string.format(
-		"Keyring: KEYRING_CONTAINER %s, enabled %s, free %s",
+		"Keyring: KEYRING_CONTAINER %s, the player has one %s, free %s",
 		tostring(KEYRING_CONTAINER),
-		keyringEnabled,
+		YesNo(ns.HasKeyring()),
 		KEYRING_CONTAINER and tostring(C_Container.GetContainerNumFreeSlots(KEYRING_CONTAINER)) or "n/a"
 	)
 end
@@ -1222,7 +1271,7 @@ local function AppendSpeedyLootSlots(lines)
 			-- As TakeSpaceFor reads it: a bag or quiver, or a client without GetItemFamily, takes a general slot.
 			local classIdentifier = select(6, C_Item.GetItemInfoInstant(itemLink))
 			local isBag = classIdentifier == ns.ITEM_CLASS_BAG or classIdentifier == ns.ITEM_CLASS_QUIVER
-			family = not isBag and GetItemFamily and GetItemFamily(itemLink) or 0
+			family = not isBag and ns.GetItemFamily and ns.GetItemFamily(itemLink) or 0
 			carried = itemIdentifier and C_Item.GetItemCount(itemIdentifier)
 		end
 		lines[#lines + 1] = table.concat({
@@ -1700,17 +1749,27 @@ local function AppendRollSafetyLines(lines, profile)
 	)
 end
 
--- The same hook test Features/Roll-Preview-Tooltip.lua makes at load.
+-- The same hook tests ns.HookItemTooltips (Features/Utilities.lua) makes at load; "nothing" means no preview can show.
+local function ItemTooltipHook()
+	if TooltipDataProcessor and TooltipDataProcessor.AddTooltipPostCall and Enum and Enum.TooltipDataType then
+		return "TooltipDataProcessor"
+	end
+	local hooked = {}
+	for _, name in ipairs({ "GameTooltip", "ItemRefTooltip" }) do
+		local tooltip = _G[name]
+		if tooltip and tooltip.HookScript and tooltip.HasScript and tooltip:HasScript("OnTooltipSetItem") then
+			hooked[#hooked + 1] = name .. " OnTooltipSetItem"
+		end
+	end
+	return #hooked > 0 and table.concat(hooked, ", ") or "nothing"
+end
+
 local function AppendRollPreviewLine(lines, profile)
-	local hasPostCall = TooltipDataProcessor
-		and TooltipDataProcessor.AddTooltipPostCall
-		and Enum
-		and Enum.TooltipDataType
 	lines[#lines + 1] = string.format(
 		"Roll preview on item tooltips: %s, shows now %s (needs Automated Rolls), hooked through %s",
 		OnOff(profile.tooltipRollPreview),
 		YesNo(profile.autoGreed and profile.tooltipRollPreview),
-		hasPostCall and "TooltipDataProcessor" or "OnTooltipSetItem"
+		ItemTooltipHook()
 	)
 end
 
@@ -2083,19 +2142,28 @@ function ns:BuildLootToastsContextReport()
 		profile.lootToastMaxVisible == ns.LOOT_TOAST_UNLIMITED and "unlimited" or tostring(profile.lootToastMaxVisible)
 	)
 	lines[#lines + 1] = string.format(
-		"Tooltips %s; Blizzard Roll Winner Window %s%s; Bag Count %s; Winning Roll: Mine %s, Group %s",
+		"Tooltips %s; Bag Count %s; Winning Roll: Mine %s, Group %s",
 		OnOff(profile.lootToastTooltips),
-		OnOff(profile.lootToastBlizzardRollWon),
-		ns.HasBlizzardRollWonWindow() and "" or " (no window on this client)",
 		OnOff(profile.lootToastBagCount),
 		OnOff(profile.lootToastWinningRollMine),
 		OnOff(profile.lootToastWinningRollGroup)
 	)
-	-- The game's own won-roll window shows only while its alert listens; ns.SyncBlizzardRollWonWindow sets that at each loading screen.
-	lines[#lines + 1] = string.format(
-		"The game's won-roll alert listening now: %s",
-		ns.HasBlizzardRollWonWindow() and YesNo(AlertFrame:IsEventRegistered("LOOT_ITEM_ROLL_WON")) or "n/a"
-	)
+	-- The game's own loot pop-ups show only while their frames listen; ns.SyncBlizzardRollWonWindow sets that at each loading screen.
+	for _, splash in ipairs(ns.BLIZZARD_LOOT_SPLASHES) do
+		local frame = _G[splash.frame]
+		local listening = {}
+		if ns.HasBlizzardLootSplash(splash.key) then
+			for _, event in ipairs(splash.events) do
+				listening[#listening + 1] = event .. " " .. YesNo(frame:IsEventRegistered(event))
+			end
+		end
+		lines[#lines + 1] = string.format(
+			"Blizzard pop-up %s: option %s; listening now: %s",
+			splash.key,
+			OnOff(profile[splash.setting]),
+			#listening > 0 and table.concat(listening, ", ") or "n/a (none on this client)"
+		)
+	end
 
 	lines[#lines + 1] = ""
 	lines[#lines + 1] = "Filters (row: Mine // Group):"
@@ -2917,16 +2985,49 @@ do
 	end
 end
 
--- The Rogue's class name in the Lockboxes text and the Locked reason, and the Warrior's in the Character Rules example.
-for _, classToken in ipairs({ "ROGUE", "WARRIOR" }) do
-	AddNameLookup({
-		constant = "LOCALIZED_CLASS_NAMES_MALE." .. classToken,
-		kind = "class",
-		id = classToken,
-		lookup = function()
-			return LOCALIZED_CLASS_NAMES_MALE[classToken]
-		end,
-	})
+--[[
+    Every class this client's data starts Character Rules for, in both forms:
+    the Character Rules list names each character's class in the form for its
+    sex, the Rogue's name is in the Lockboxes text and the Locked reason, and
+    the Warrior's is in the Character Rules example.
+]]
+do
+	local classTokens = {}
+	for classToken in pairs(ns.CLASS_ARMOR_STARTER) do
+		classTokens[#classTokens + 1] = classToken
+	end
+	table.sort(classTokens)
+	for _, globalName in ipairs({ "LOCALIZED_CLASS_NAMES_MALE", "LOCALIZED_CLASS_NAMES_FEMALE" }) do
+		for _, classToken in ipairs(classTokens) do
+			AddNameLookup({
+				constant = globalName .. "." .. classToken,
+				kind = "class",
+				id = classToken,
+				lookup = function()
+					local names = _G[globalName]
+					return type(names) == "table" and names[classToken] or nil
+				end,
+			})
+		end
+	end
+end
+
+-- The real item at each quality the options panels' Example lines link, read as ns.OptionsExampleLink reads it.
+for quality = 0, 4 do
+	local itemIdentifier = ns.SAMPLE_ITEM_IDS[quality]
+	if itemIdentifier then
+		AddNameLookup({
+			constant = "SAMPLE_ITEM_IDS." .. quality,
+			kind = "item",
+			id = itemIdentifier,
+			lookup = function()
+				return (C_Item.GetItemInfo(itemIdentifier))
+			end,
+			request = function()
+				C_Item.RequestLoadItemDataByID(itemIdentifier)
+			end,
+		})
+	end
 end
 
 -- Pick Pocket captions the Loot Sounds row; Pick Lock names the spell in the mini-map tooltip's Locked Items list.
@@ -2978,14 +3079,526 @@ for _, row in ipairs(ns.LOOT_TOAST_FILTER_ROWS) do
 end
 
 --------------------------------------------------------------------------------
+-- Display Context
+--------------------------------------------------------------------------------
+
+--[[
+    Answers "the mini-map button is gone / off-screen", "hovering the button
+    shows nothing" and "my loot toasts are off the edge of the screen" reports:
+    screen size, UI scale, the button's saved placement, whether its menu
+    loaded and is wired to the button, and the toast anchor. Read-only.
+]]
+
+-- True when Escape's list of frames to close holds the menu (Features/Minimap-Menu.lua).
+local function MenuClosesOnEscape()
+	local menuName = ADDON_NAME .. "Menu"
+	for _, name in ipairs(type(UISpecialFrames) == "table" and UISpecialFrames or {}) do
+		if name == menuName then
+			return true
+		end
+	end
+	return false
+end
+
+function ns:BuildDisplayContextReport()
+	local lines = { GetClientHeader(), "" }
+
+	local width, height = GetPhysicalScreenSize()
+	lines[#lines + 1] = string.format("Physical screen size: %s x %s", tostring(width), tostring(height))
+	lines[#lines + 1] = string.format("UIParent scale: %s", tostring(UIParent and UIParent:GetScale()))
+	lines[#lines + 1] = string.format("uiScale CVar: %s", tostring(GetCVar("uiScale")))
+
+	lines[#lines + 1] = ""
+	local LibDBIcon = LibStub("LibDBIcon-1.0")
+	local button = LibDBIcon:GetMinimapButton(ADDON_NAME)
+	-- Without the data object, login never registers a button and every repaint returns early.
+	local brokerObject = LibStub("LibDataBroker-1.1"):GetDataObjectByName(ADDON_NAME)
+	lines[#lines + 1] = string.format("Data broker object: %s", brokerObject and "present" or "MISSING")
+	lines[#lines + 1] = string.format("Minimap button created: %s", button and "yes" or "no")
+	if button then
+		lines[#lines + 1] = string.format(
+			"Minimap button shown: %s, visible: %s",
+			tostring(button:IsShown() and true or false),
+			tostring(button:IsVisible() and true or false)
+		)
+	end
+
+	local minimap = ns.db and ns.db.profile.minimap
+	if type(minimap) == "table" then
+		lines[#lines + 1] = string.format("Minimap button hidden: %s", tostring(minimap.hide or false))
+		lines[#lines + 1] = string.format("Minimap saved angle: %s", tostring(minimap.minimapPos))
+	else
+		lines[#lines + 1] = "Minimap saved position: (none yet)"
+	end
+
+	--[[
+	    The menu opens from the data object's OnEnter through ns.ShowMenu, which
+	    returns early until the database is open; a TOC missing the menu's files
+	    leaves ns.ShowMenu nil and the hover does nothing.
+	]]
+	lines[#lines + 1] = ""
+	lines[#lines + 1] = string.format(
+		"Menu loaded: %s, database open: %s",
+		type(ns.ShowMenu) == "function" and "yes" or "MISSING",
+		ns.db and "yes" or "no"
+	)
+	lines[#lines + 1] = string.format(
+		"Button hover opens menu: %s, click runs menu clicks: %s",
+		tostring(type(brokerObject) == "table" and type(brokerObject.OnEnter) == "function"),
+		tostring(
+			type(brokerObject) == "table"
+				and type(brokerObject.OnClick) == "function"
+				and type(ns.RunButtonClick) == "function"
+		)
+	)
+	lines[#lines + 1] = string.format(
+		"Menu open now: %s, closes on Escape: %s",
+		tostring(type(ns.IsMenuShown) == "function" and ns.IsMenuShown() or false),
+		tostring(MenuClosesOnEscape())
+	)
+	if ns.db and type(ns.CountMoreFeatures) == "function" then
+		lines[#lines + 1] = string.format("More Features rows: %d on, %d off", ns.CountMoreFeatures())
+	end
+
+	--[[
+	    Where a dragged position lives, link by link: LibDBIcon's drag handler
+	    computes the angle with math.atan2 every frame and writes it into the
+	    button's db, which has to be the very table AceDB saves, and the raw
+	    SavedVariables value is what the client writes at logout.
+	]]
+	lines[#lines + 1] = ""
+	lines[#lines + 1] = string.format("math.atan2 present: %s", tostring(type(math.atan2) == "function"))
+	lines[#lines + 1] = string.format("LibDBIcon-1.0 minor: %s", tostring(LibStub.minors["LibDBIcon-1.0"]))
+	if button then
+		lines[#lines + 1] = string.format("Button db present: %s", tostring(button.db ~= nil))
+		lines[#lines + 1] = string.format(
+			"Button db is ns.db.profile.minimap: %s",
+			tostring(button.db ~= nil and minimap ~= nil and button.db == minimap)
+		)
+		lines[#lines + 1] = string.format("Button db.minimapPos: %s", tostring(button.db and button.db.minimapPos))
+	end
+	local saved = _G[ns.SAVED_VARIABLES_NAME]
+	local profileKey = ns.db and ns.db.keys and ns.db.keys.profile
+	local savedProfiles = type(saved) == "table" and saved.profiles
+	local savedProfile = type(savedProfiles) == "table" and profileKey and savedProfiles[profileKey]
+	local savedMinimap = type(savedProfile) == "table" and savedProfile.minimap
+	lines[#lines + 1] = string.format(
+		"%s.profiles[%s].minimap.minimapPos: %s",
+		ns.SAVED_VARIABLES_NAME,
+		tostring(profileKey),
+		tostring(type(savedMinimap) == "table" and savedMinimap.minimapPos or nil)
+	)
+
+	--[[
+	    The toast anchor, saved and live. The live frame is read through
+	    ns.GetLootToastAnchorFrame, which returns nil rather than creating it, so
+	    this report never makes a frame.
+	]]
+	lines[#lines + 1] = ""
+	local savedToast = ns.db and ns.db.global.lootToastPosition
+	if savedToast and savedToast.point then
+		lines[#lines + 1] = string.format(
+			"Saved toast anchor: point=%s relativePoint=%s x=%s y=%s",
+			tostring(savedToast.point),
+			tostring(savedToast.relativePoint),
+			tostring(savedToast.x),
+			tostring(savedToast.y)
+		)
+	else
+		lines[#lines + 1] = "Saved toast anchor: unset (the default position is in use)"
+	end
+	local anchorFrame = ns.GetLootToastAnchorFrame()
+	if anchorFrame then
+		local point, _, relativePoint, x, y = anchorFrame:GetPoint()
+		lines[#lines + 1] = string.format(
+			"Live toast anchor: point=%s relativePoint=%s x=%s y=%s shown=%s",
+			tostring(point),
+			tostring(relativePoint),
+			tostring(x),
+			tostring(y),
+			tostring(anchorFrame:IsShown())
+		)
+		local left, bottom = anchorFrame:GetLeft(), anchorFrame:GetBottom()
+		lines[#lines + 1] =
+			string.format("Live toast anchor on screen at: left=%s bottom=%s", tostring(left), tostring(bottom))
+	else
+		lines[#lines + 1] = "Live toast anchor: not created this session"
+	end
+
+	--[[
+	    The slash command that opens the options (Options/Options.lua): another
+	    add-on claiming the same word runs its own command instead.
+	]]
+	lines[#lines + 1] = ""
+	local command = type(SLASH_GOGOLOOT1) == "string" and SLASH_GOGOLOOT1 or nil
+	local others = {}
+	if command and type(SlashCmdList) == "table" then
+		for key in pairs(SlashCmdList) do
+			for index = 1, 9 do
+				local word = _G["SLASH_" .. tostring(key) .. index]
+				if key ~= "GOGOLOOT" and type(word) == "string" and strlower(word) == strlower(command) then
+					others[#others + 1] = tostring(key)
+				end
+			end
+		end
+	end
+	table.sort(others)
+	lines[#lines + 1] = string.format(
+		"Slash command: %s, handler %s, also claimed by: %s",
+		tostring(command),
+		type(SlashCmdList) == "table" and type(SlashCmdList.GOGOLOOT) == "function" and "present" or "MISSING",
+		#others > 0 and table.concat(others, ", ") or "nobody"
+	)
+
+	return table.concat(lines, "\n")
+end
+
+--------------------------------------------------------------------------------
+-- Message Length
+--------------------------------------------------------------------------------
+
+local ShownText = ns.DiagnosticShownText
+
+-- The stack size each traded item is counted at, and the coin on each side: 999g 99s 99c.
+local EXAMPLE_STACK = 20
+local EXAMPLE_MONEY = 9999999
+
+-- A macro's text tops out at 255, unit unconfirmed, so it is measured in bytes, which never undercount.
+local MACRO_TEXT_MAX_LENGTH = 255
+
+-- The longest distinct item links in the bags, longest first, up to count.
+local function LongestBagLinks(count)
+	local links, seen = {}, {}
+	for _, link in ipairs(BagItemLinks()) do
+		if not seen[link] then
+			seen[link] = true
+			links[#links + 1] = link
+		end
+	end
+	table.sort(links, function(a, b)
+		return #a > #b
+	end)
+	for index = #links, count + 1, -1 do
+		links[index] = nil
+	end
+	return links
+end
+
+-- The longest name in the group as GogoLoot writes it in chat, the player's own included.
+local function LongestGroupName()
+	local longest = ns:FormatPlayerName(ns:GetCleanUnitName("player"))
+	local unitPrefix = IsInRaid() and "raid" or "party"
+	for memberIndex = 1, GetNumGroupMembers() do
+		local name = ns:GetCleanUnitName(unitPrefix .. memberIndex)
+		local shown = name and ns:FormatPlayerName(name)
+		if shown and #shown > #longest then
+			longest = shown
+		end
+	end
+	return longest
+end
+
+-- The quality labels the destination lines name, longest first, and all of them as a leaver's line lists them.
+local function QualityLabels()
+	local longest, all = "", {}
+	for quality = 0, 4 do
+		local label = ns.QUALITY_DISPLAY_NAMES[ns.RARITY_TO_CONFIGURATION_KEY[quality]] or ""
+		all[#all + 1] = label
+		if #label > #longest then
+			longest = label
+		end
+	end
+	return longest, table.concat(all, ", ")
+end
+
+-- The master-loot failure reports, by locale key, in key order.
+local function LootErrorKeys()
+	local keys, seen = {}, {}
+	for _, localeKey in pairs(ns.LOOT_ERROR_CONSTANTS) do
+		if not seen[localeKey] then
+			seen[localeKey] = true
+			keys[#keys + 1] = localeKey
+		end
+	end
+	table.sort(keys)
+	return keys
+end
+
+-- One message against the chat limit: OVER past it, or the given status for a message that is split instead.
+local function AppendMessage(lines, key, message, note, overStatus)
+	if not message then
+		lines[#lines + 1] = string.format("[MISSING] %s: no template", key)
+		return
+	end
+	local over = #message > ns.CHAT_MESSAGE_MAX_LENGTH
+	lines[#lines + 1] = string.format(
+		"[%s] %s: %d bytes%s",
+		over and (overStatus or "OVER") or "OK",
+		key,
+		#message,
+		note and (", " .. note) or ""
+	)
+	lines[#lines + 1] = "    " .. ShownText(message)
+end
+
+-- The Message Length report's line when the bags are empty: only the Roll Macro is measured.
+local MESSAGES_NO_ITEMS = "No items in the bags: put something in them to measure with."
+
+--[[
+    Every message ns:Announce sends (Features/Announcements.lua), built through
+    ns:BuildAnnounceMessage and the trade summary's own builder with the longest
+    item links in the bags and the longest name in the group, and measured
+    against the chat limit. A trade summary that won't fit in one message is
+    sent as two item lists instead, SPLIT here. The lists and the failure
+    reports split at item boundaries, so only one item too long on its own can
+    go OVER, which is what their lines measure. The Roll Macro's text
+    (Features/Roll-Macro.lua) is measured first, against the macro limit, since
+    it needs no item. Builds strings only.
+]]
+function ns:BuildMessageLengthReport()
+	local lines = { GetClientHeader(), "" }
+	lines[#lines + 1] = string.format(
+		"[%s] ROLL_MACRO_BODY: %d bytes of the macro limit's %d",
+		#ns.ROLL_MACRO_BODY > MACRO_TEXT_MAX_LENGTH and "OVER" or "OK",
+		#ns.ROLL_MACRO_BODY,
+		MACRO_TEXT_MAX_LENGTH
+	)
+	lines[#lines + 1] = "    " .. ShownText(ns.ROLL_MACRO_BODY)
+	lines[#lines + 1] = ""
+
+	local links = LongestBagLinks(ns.TRADE_ITEM_SLOT_COUNT)
+	if #links == 0 then
+		lines[#lines + 1] = MESSAGES_NO_ITEMS
+		return table.concat(lines, "\n")
+	end
+	local link, name = links[1], LongestGroupName()
+	local longestLabel, allLabels = QualityLabels()
+	lines[#lines + 1] = string.format("Longest item link in your bags: %d bytes", #link)
+	lines[#lines + 1] = string.format("Longest name in your group: %s (%d bytes)", name, #name)
+	lines[#lines + 1] = string.format("Chat limit: %d bytes", ns.CHAT_MESSAGE_MAX_LENGTH)
+	lines[#lines + 1] = ""
+
+	AppendMessage(lines, "MESSAGE_GAVE", ns:BuildAnnounceMessage("MESSAGE_GAVE", link, name), "a master loot hand-out")
+	AppendMessage(
+		lines,
+		"MESSAGE_DESTINATION_SET",
+		ns:BuildAnnounceMessage("MESSAGE_DESTINATION_SET", name, longestLabel)
+	)
+	AppendMessage(lines, "MESSAGE_DESTINATION_SET_ALL", ns:BuildAnnounceMessage("MESSAGE_DESTINATION_SET_ALL", name))
+	AppendMessage(
+		lines,
+		"MESSAGE_DESTINATION_LEFT",
+		ns:BuildAnnounceMessage("MESSAGE_DESTINATION_LEFT", name, name, allLabels),
+		"every quality named"
+	)
+	AppendMessage(
+		lines,
+		"MESSAGE_DESTINATION_LEFT_ALL",
+		ns:BuildAnnounceMessage("MESSAGE_DESTINATION_LEFT_ALL", name, name)
+	)
+	-- Raid Roll Winner's Group Chat line (Features/Raid-Roll-Winner.lua), at the largest raid's roll.
+	local raidSize = tonumber(_G.MAX_RAID_MEMBERS) or 40
+	AppendMessage(
+		lines,
+		"MESSAGE_RAID_ROLL",
+		ns:BuildAnnounceMessage("MESSAGE_RAID_ROLL", name, raidSize, raidSize, name),
+		string.format("a %d-player raid roll", raidSize)
+	)
+
+	lines[#lines + 1] = ""
+	local tradeItems = {}
+	for slotIndex, tradeLink in ipairs(links) do
+		tradeItems[slotIndex] = { link = tradeLink, count = EXAMPLE_STACK }
+	end
+	local summary = ns.FormatTradeSummary(tradeItems, nil, EXAMPLE_MONEY)
+	AppendMessage(
+		lines,
+		"MESSAGE_TRADE_GAVE_RECEIVED",
+		ns:BuildAnnounceMessage("MESSAGE_TRADE_GAVE_RECEIVED", summary, name, summary),
+		string.format("%d items and coin each way", #links),
+		"SPLIT"
+	)
+	local onePart = ns.FormatTradeSummary({ { link = link, count = EXAMPLE_STACK } }, nil, 0)
+	AppendMessage(
+		lines,
+		"MESSAGE_GAVE",
+		ns:BuildAnnounceMessage("MESSAGE_GAVE", onePart, name),
+		"one traded item, the longest a split list's message gets"
+	)
+	AppendMessage(
+		lines,
+		"MESSAGE_TRADE_RECEIVED",
+		ns:BuildAnnounceMessage("MESSAGE_TRADE_RECEIVED", onePart, name),
+		"one traded item"
+	)
+
+	lines[#lines + 1] = ""
+	for _, localeKey in ipairs(LootErrorKeys()) do
+		AppendMessage(lines, localeKey, ns:BuildAnnounceMessage(localeKey, name, link), "one item")
+	end
+	return table.concat(lines, "\n")
+end
+
+--------------------------------------------------------------------------------
+-- Reports
+--------------------------------------------------------------------------------
+
+local TITLE = ns.L["ADDON_TITLE"]
+local D = ns.DiagnosticsStrings
+
+--[[
+    Message Length's status: the OVER count, then any message with no template
+    and any left unmeasured for want of an item. "All fit" only when every
+    message was built and measured.
+]]
+---@param text string
+---@return string
+local function MessageLengthNote(text)
+	local parts = {}
+	local _, over = string.gsub(text, "%[OVER%]", "")
+	if over > 0 then
+		parts[#parts + 1] = string.format(D.MESSAGES_SOME_OVER, over)
+	end
+	local _, missing = string.gsub(text, "%[MISSING%]", "")
+	if missing > 0 then
+		parts[#parts + 1] = string.format("%d missing", missing)
+	end
+	if string.find(text, MESSAGES_NO_ITEMS, 1, true) then
+		parts[#parts + 1] = "messages not measured"
+	end
+	if #parts == 0 then
+		return D.MESSAGES_ALL_FIT
+	end
+	return table.concat(parts, ", ")
+end
+
+-- A report that builds its text at once, through the named ns method above.
+local function Report(id, title, description, method)
+	return {
+		id = id,
+		title = title,
+		description = description,
+		build = function()
+			return ns[method](ns)
+		end,
+	}
+end
+
+ns.DIAGNOSTIC_REPORTS_OWN = {
+	settings = {
+		Report(
+			"loot",
+			"Loot Method",
+			"Shows what the game reports for your group's loot method and threshold, how "
+				.. TITLE
+				.. " reads it, the Automated Master Looting settings and destinations, whether every group member's name has loaded, what Tradable Gear Tint reads on your Bind on Pickup gear, why each slot in an open loot window would or wouldn't be handed out, and which message IDs resolved.",
+			"BuildLootMethodReport"
+		),
+		Report(
+			"looting",
+			"Speedy Loot Context",
+			"Shows whether Speedy Loot can take loot right now: its switch, the game's Auto Loot setting and modifier key, the master looter stand-down, free space in each bag and the keyring, which loot window it hides, and what it reads on each slot of an open one. Then what the Loot Sounds read: their switches, where the open loot came from, and the game's sound settings.",
+			"BuildSpeedyLootContextReport"
+		),
+		Report(
+			"opening",
+			"Automated Opening Context",
+			"Shows every check that can hold Automated Opening back right now: its switch and hold-offs, what Open Now would open, combat, stealth, open windows, casting, free bag space, the Openables List, the lockbox switches, whether Open Sesame is running too, and whether its settings carried over.",
+			"BuildOpeningContextReport"
+		),
+		Report(
+			"locked",
+			"Locked Boxes",
+			"Lists every openable item and lockbox in your bags with its action, the level it needs, whether "
+				.. TITLE
+				.. " reads it as locked, whether it would open, and the Lockpicking it needs. LOCKED false with 0 TOOLTIP_LINES means the tooltip read nothing.",
+			"BuildLockedBoxesReport"
+		),
+		Report(
+			"rolls",
+			"Automated Rolls Context",
+			"Shows the Automated Rolls switch, which group's roll setting applies right now, the Global Item Overrides list, the roll print and Hide Roll Messages settings, this character's Character Overrides with the stats this client offers, whether the Roll Safety Warning would fire here, whether item tooltips show the roll preview, what Roll Audit has listed in this instance, and any roll open now with what it would roll.",
+			"BuildRollsContextReport"
+		),
+		Report(
+			"verdicts",
+			"Roll Verdicts",
+			"Lists each item in your bags with what Automated Rolls would do if it dropped now, under your group's roll setting, and the check that decides it. Nothing rolls.",
+			"BuildRollVerdictsReport"
+		),
+		Report(
+			"gear",
+			"Gear Stats",
+			"Lists the armor and weapons in your bags and on your character with the stats Character Overrides reads on each, where each came from (ITEM, TOOLTIP or EQUIP), and whether this character wants each (Character Overrides' verdict).",
+			"BuildGearStatsReport"
+		),
+		Report(
+			"toasts",
+			"Loot Toasts Context",
+			"Shows the Loot Toasts switch and look, every Filters row for Mine and Group, whether each of the game's own loot pop-ups is listening, and whether the General chat tab still shows the game's own loot and money lines.",
+			"BuildLootToastsContextReport"
+		),
+		Report(
+			"lines",
+			"Loot Line Reading",
+			"Builds the game's own loot, money, currency and roll lines with an item from your bags and shows whether "
+				.. TITLE
+				.. " reads each one back, which every toast, loot sound, opening, winning roll, hidden roll message and Roll Audit entry depends on. Nothing is sent.",
+			"BuildLootLineReport"
+		),
+		Report(
+			"announce",
+			"Loot Announcements Context",
+			"Shows the Enable Loot Announcements switch, the trade and master loot announcement settings, and the chat channel "
+				.. TITLE
+				.. " would send to right now, whether the trade window's checkbox is up, and the welcome message switch.",
+			"BuildAnnouncementsContextReport"
+		),
+		Report(
+			"macro",
+			"Roll Macro & Raid Roll Context",
+			"Shows the Enable Roll Macro switch, whether the macro is in your General Macros as "
+				.. TITLE
+				.. " writes it, how full that tab is, combat, and what each mouse button would roll right now. Then whether Raid Roll Winner would count a roll in this group, who it reads at each roster place, which name wins a tied claim, where it would say the winner, and whether it reads the game's roll line back.",
+			"BuildRollMacroContextReport"
+		),
+		Report(
+			"player",
+			"Player & Spells",
+			"Shows your class, race, level and the Rogue spells " .. TITLE .. " watches.",
+			"BuildPlayerReport"
+		),
+		Report(
+			"display",
+			"Display Context",
+			"Shows your screen size, UI scale, the mini-map button's saved position, whether its menu can open, and the loot toast anchor, and whether another add-on claims the slash command.",
+			"BuildDisplayContextReport"
+		),
+	},
+	localization = {
+		{
+			id = "messages",
+			title = "Message Length",
+			description = "Builds each message "
+				.. TITLE
+				.. " can send to the group or a trade partner, with the longest item link in your bags and the longest name in your group, and the Roll Macro's text, and shows each one's length against its limit. Nothing is sent and no macro is written.",
+			build = function()
+				return ns:BuildMessageLengthReport()
+			end,
+			note = MessageLengthNote,
+		},
+	},
+}
+
+--------------------------------------------------------------------------------
 -- Saved Variables
 --------------------------------------------------------------------------------
 
 -- Dumped as a row count: a raid's worth runs to hundreds of item links, more than the output box shows.
-ns.DIAGNOSTIC_SAVED_SUMMARY_KEYS = {
-	awarded = true,
-	dropRaids = true,
-	pickedUp = true,
+ns.DIAGNOSTIC_SAVED_SUMMARIES = {
+	awarded = "hand-outs",
+	dropRaids = "raids",
+	pickedUp = "items",
 }
 
 --------------------------------------------------------------------------------

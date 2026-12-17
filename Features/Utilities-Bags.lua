@@ -27,6 +27,25 @@ function ns.CountFreeBagSlots()
 	return totalFree
 end
 
+--[[
+    The free bag slots opening waits for, and Speedy Loot's tight-bags line: the
+    player's pick, or the default when the saved value isn't one of the
+    dropdown's choices (no profile yet, or a value from elsewhere).
+]]
+---@return number
+function ns.MinFreeSlots()
+	local saved = ns.db and ns.db.profile and ns.db.profile.autoOpenMinFreeSlots
+	if
+		type(saved) == "number"
+		and saved == math.floor(saved)
+		and saved >= ns.MIN_FREE_SLOTS_LOWEST
+		and saved <= ns.MIN_FREE_SLOTS_HIGHEST
+	then
+		return saved
+	end
+	return ns.MIN_FREE_SLOTS
+end
+
 -- The ID call can come back empty for an uncached item while the slot's link already carries it.
 ---@param bagIndex number
 ---@param slotIndex number

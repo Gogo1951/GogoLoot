@@ -14,8 +14,8 @@ local ResolveSilentHandout
 --[[
     Items distributed manually via the standard ML candidate dropdown are
     announced whatever their quality, since a manual hand-out is a deliberate
-    act the group is owed a record of; announceMasterLootManual turns the
-    success line off, and a failure is still reported. The automated path
+    act the group is owed a record of; turning announceMasterLootManual off
+    silences the success line, and a failure is still reported. The automated path
     passes `true` as GiveMasterLoot's third argument (the client ignores it)
     so this hook can skip it. Never announce inline here: register a pending
     entry.

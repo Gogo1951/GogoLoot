@@ -186,6 +186,11 @@ L["MENU_OPEN_NOW_DESCRIPTION"] =
 	"Öffnet die Behälter, die in deinen Taschen warten, jetzt einzeln nacheinander. Danach hält sich Automatisches Öffnen wieder zurück."
 L["MINIMAP_ANNOUNCEMENTS_DESCRIPTION"] =
 	"Postet Handelszusammenfassungen, Beuteempfänger, Vergaben und Schlachtzugswürfe im Chat."
+-- The Loot Announcements flyout's switch labels, each its options caption without the leading Enable.
+L["MENU_ANNOUNCE_TRADE"] = "Handelsankündigungen"
+L["MENU_ANNOUNCE_DESTINATIONS"] = "Empfänger-Ankündigungen"
+L["MENU_ANNOUNCE_HAND_OUTS_AUTO"] = "Ankündigungen für automatische Vergaben"
+L["MENU_ANNOUNCE_HAND_OUTS_MANUAL"] = "Ankündigungen für manuelle Vergaben"
 --[[
     The menu's read-back of each group context's roll, on the right of its
     Party or Raid row. Arguments: the roll, then the highest quality it rolls
@@ -212,8 +217,6 @@ L["MENU_RECENT_ROLLS"] = "Letzte Würfe"
 -- How many rolls Recent Rolls holds, on its row's right. Argument: the count.
 L["MENU_RECENT_ROLLS_COUNT_ONE"] = "%d Wurf"
 L["MENU_RECENT_ROLLS_COUNT"] = "%d Würfe"
--- The row after Recent Rolls in Automated Rolls, which opens Options at the Loot Roll Sanity Check.
-L["MENU_SANITY_CHECK"] = "Plausibilitätsprüfung"
 -- The player, in Recent Rolls, in place of their own name.
 L["MENU_ROLL_AUDIT_YOU"] = "Du"
 -- An item's winner and their roll. Arguments: the winner's name, the game's word for the roll (Need, Greed).
@@ -748,6 +751,17 @@ L["LOOT_TOASTS_TOOLTIPS_DESCRIPTION"] =
 L["LOOT_TOASTS_BLIZZARD_ROLL_WON_ENABLE"] = "Blizzards Standardfenster für Würfelgewinner aktivieren"
 L["LOOT_TOASTS_BLIZZARD_ROLL_WON_DESCRIPTION"] =
 	"Zeigt das spieleigene Fenster, wenn du einen Wurf gewinnst, neben deinen Hinweisen. Aus melden nur die Hinweise, was du gewonnen hast."
+L["LOOT_TOASTS_BLIZZARD_ROLL_WON_MENU"] = "Würfelgewinner-Fenster"
+L["LOOT_TOASTS_BLIZZARD_LOOT_RECEIVED_ENABLE"] = "Blizzards Standardfenster für erhaltene Beute aktivieren"
+L["LOOT_TOASTS_BLIZZARD_LOOT_RECEIVED_DESCRIPTION"] =
+	'Zeigt das spieleigene Fenster "Erhalten" für Gegenstände, Geld und Währungen, die du bekommst, neben deinen Hinweisen. Aus melden nur die Hinweise, was du bekommen hast.'
+L["LOOT_TOASTS_BLIZZARD_LOOT_RECEIVED_MENU"] = "Fenster für erhaltene Beute"
+L["LOOT_TOASTS_BLIZZARD_BOSS_LOOT_ENABLE"] = "Blizzards Standard-Beutebanner bei Bosssiegen aktivieren"
+L["LOOT_TOASTS_BLIZZARD_BOSS_LOOT_DESCRIPTION"] =
+	"Listet unter dem Banner des Spiels jeden Gegenstand und seinen Empfänger auf, wenn ein Boss stirbt, neben deinen Hinweisen. Aus zeigt das Banner nur den Namen des Bosses."
+L["LOOT_TOASTS_BLIZZARD_BOSS_LOOT_MENU"] = "Boss-Beutebanner"
+-- The Roll Messages flyout's section of switches for the game's own loot windows.
+L["MENU_BLIZZARD_POPUPS"] = "Blizzard-Fenster"
 -- The dropdown beside Enable Loot Toasts: the game's Item Loot and Money Loot chat settings for the General tab.
 L["LOOT_TOASTS_STANDARD_MESSAGES_DISABLE"] = "Standard-Beutenachrichten deaktivieren"
 L["LOOT_TOASTS_STANDARD_MESSAGES_ENABLE"] = "Standard-Beutenachrichten aktivieren"
@@ -914,6 +928,9 @@ L["AUTOMATED_OPENING_ONLY_SOLO_DESCRIPTION"] = "Öffnet nichts, solange du in ei
 L["AUTOMATED_OPENING_WITH_FISHING_POLE"] = "Mit ausgerüsteter Angelrute"
 L["AUTOMATED_OPENING_WITH_FISHING_POLE_DESCRIPTION"] =
 	"Öffnet weiter, während du eine Angelrute ausgerüstet hast. Lass es aus, damit beim Angeln nichts geöffnet wird."
+L["AUTOMATED_OPENING_MIN_FREE_SLOTS"] = "Mindestzahl freier Taschenplätze"
+L["AUTOMATED_OPENING_MIN_FREE_SLOTS_DESCRIPTION"] =
+	"Öffnet nichts, solange du weniger freie Taschenplätze als diesen Wert hast, damit alles, was herauskommt, Platz findet. Darunter lässt auch Blitz-Plündern das Beutefenster offen."
 
 -- Lockboxes
 -- Arguments: the game's own name for the Rogue class, then for the Lockpicking skill.

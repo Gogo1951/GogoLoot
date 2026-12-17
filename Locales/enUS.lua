@@ -181,6 +181,11 @@ L["MENU_OPEN_NOW_COUNT"] = "%d Containers"
 L["MENU_OPEN_NOW_DESCRIPTION"] =
 	"Opens the containers waiting in your bags now, one at a time. Automated Opening goes back to holding off after."
 L["MINIMAP_ANNOUNCEMENTS_DESCRIPTION"] = "Posts trade summaries, loot destinations, hand-outs, and raid rolls to chat."
+-- The Loot Announcements flyout's switch labels, each its options caption without the leading Enable.
+L["MENU_ANNOUNCE_TRADE"] = "Trade Announcements"
+L["MENU_ANNOUNCE_DESTINATIONS"] = "Destination Announcements"
+L["MENU_ANNOUNCE_HAND_OUTS_AUTO"] = "Automated Hand-out Announcements"
+L["MENU_ANNOUNCE_HAND_OUTS_MANUAL"] = "Manual Hand-out Announcements"
 --[[
     The menu's read-back of each group context's roll, on the right of its
     Party or Raid row. Arguments: the roll, then the highest quality it rolls
@@ -207,8 +212,6 @@ L["MENU_RECENT_ROLLS"] = "Recent Rolls"
 -- How many rolls Recent Rolls holds, on its row's right. Argument: the count.
 L["MENU_RECENT_ROLLS_COUNT_ONE"] = "%d Roll"
 L["MENU_RECENT_ROLLS_COUNT"] = "%d Rolls"
--- The row after Recent Rolls in Automated Rolls, which opens Options at the Loot Roll Sanity Check.
-L["MENU_SANITY_CHECK"] = "Sanity Check"
 -- The player, in Recent Rolls, in place of their own name.
 L["MENU_ROLL_AUDIT_YOU"] = "You"
 -- An item's winner and their roll. Arguments: the winner's name, the game's word for the roll (Need, Greed).
@@ -722,10 +725,26 @@ L["LOOT_TOASTS_SWITCH_DESCRIPTION"] = "Shows a toast for the loot you pick under
 L["LOOT_TOASTS_TOOLTIPS_ENABLE"] = "Enable Tooltips on Loot Toast Items"
 L["LOOT_TOASTS_TOOLTIPS_DESCRIPTION"] =
 	"Shows an item's tooltip when you point at its toast. Off, the toasts ignore the mouse, so you can point at and click mobs and corpses behind them."
--- The checkbox under Enable Tooltips on Loot Toast Items: the game's own "You Won" window, shown only on clients that have one.
+--[[
+    The checkboxes under Enable Tooltips on Loot Toast Items, one per game loot
+    pop-up (the "You Won" window, the "You Received" window, the boss kill
+    banner's loot rows), shown only on clients that have them: each caption,
+    its tooltip, and its _MENU label in the Roll Messages flyout.
+]]
 L["LOOT_TOASTS_BLIZZARD_ROLL_WON_ENABLE"] = "Enable Blizzard Default Roll Winner Window"
 L["LOOT_TOASTS_BLIZZARD_ROLL_WON_DESCRIPTION"] =
 	"Shows the game's own window when you win a roll, alongside your toasts. Off, the toasts alone tell you what you won."
+L["LOOT_TOASTS_BLIZZARD_ROLL_WON_MENU"] = "Roll Winner Window"
+L["LOOT_TOASTS_BLIZZARD_LOOT_RECEIVED_ENABLE"] = "Enable Blizzard Default Loot Received Window"
+L["LOOT_TOASTS_BLIZZARD_LOOT_RECEIVED_DESCRIPTION"] =
+	'Shows the game\'s own "You Received" window for items, money, and currency you get, alongside your toasts. Off, the toasts alone tell you what you got.'
+L["LOOT_TOASTS_BLIZZARD_LOOT_RECEIVED_MENU"] = "Loot Received Window"
+L["LOOT_TOASTS_BLIZZARD_BOSS_LOOT_ENABLE"] = "Enable Blizzard Default Boss Loot Banner"
+L["LOOT_TOASTS_BLIZZARD_BOSS_LOOT_DESCRIPTION"] =
+	"Lists each item and who got it under the game's banner when a boss dies, alongside your toasts. Off, the banner shows only the boss's name."
+L["LOOT_TOASTS_BLIZZARD_BOSS_LOOT_MENU"] = "Boss Loot Banner"
+-- The Roll Messages flyout's section of switches for the game's own loot windows.
+L["MENU_BLIZZARD_POPUPS"] = "Blizzard Windows"
 -- The dropdown beside Enable Loot Toasts: the game's Item Loot and Money Loot chat settings for the General tab.
 L["LOOT_TOASTS_STANDARD_MESSAGES_DISABLE"] = "Disable Standard Loot Messages"
 L["LOOT_TOASTS_STANDARD_MESSAGES_ENABLE"] = "Enable Standard Loot Messages"
@@ -888,6 +907,9 @@ L["AUTOMATED_OPENING_ONLY_SOLO_DESCRIPTION"] = "Holds off opening anything while
 L["AUTOMATED_OPENING_WITH_FISHING_POLE"] = "With Fishing Pole Equipped"
 L["AUTOMATED_OPENING_WITH_FISHING_POLE_DESCRIPTION"] =
 	"Keeps opening while you have a fishing pole equipped. Leave it off to hold off opening while you fish."
+L["AUTOMATED_OPENING_MIN_FREE_SLOTS"] = "Minimum Free Bag Slots"
+L["AUTOMATED_OPENING_MIN_FREE_SLOTS_DESCRIPTION"] =
+	"Holds off opening while you have fewer free bag slots than this, so whatever comes out has room. Speedy Loot also keeps the loot window open below it."
 
 -- Lockboxes
 -- Arguments: the game's own name for the Rogue class, then for the Lockpicking skill.

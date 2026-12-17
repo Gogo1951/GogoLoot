@@ -31,21 +31,7 @@ end
 
 local KEY_FAMILY = 256
 
-local GetItemFamily = C_Item.GetItemFamily or GetItemFamily
-
--- MoP Classic still defines KEYRING_CONTAINER but has no keyring.
-local function HasKeyring()
-	if not KEYRING_CONTAINER then
-		return false
-	end
-	if C_ActionBar and C_ActionBar.ShouldShowKeyring then
-		return C_ActionBar.ShouldShowKeyring() and true or false
-	end
-	if IsKeyRingEnabled then
-		return IsKeyRingEnabled() and true or false
-	end
-	return false
-end
+local GetItemFamily = ns.GetItemFamily
 
 -- `incoming` counts what this pass already sent, so two stacks of one cloth are measured against each other.
 local function ReadBagSpace()
@@ -61,7 +47,7 @@ local function ReadBagSpace()
 		end
 	end
 	-- The keyring takes keys alone, whatever family it reports for itself.
-	if HasKeyring() then
+	if ns.HasKeyring() then
 		local free = C_Container.GetContainerNumFreeSlots(KEYRING_CONTAINER)
 		if free and free > 0 then
 			space.specialty[#space.specialty + 1] = { free = free, family = KEY_FAMILY }
@@ -226,12 +212,12 @@ local function RunSpeedyLoot()
         its OnHide), and the hide lands before the server has answered a single
         LootSlot. The free-slot count is only a guess until then: items from the
         previous corpse can still be arriving. So once this pass leaves fewer
-        than ns.MIN_FREE_SLOTS general slots free, the line Automated Opening
+        than ns.MinFreeSlots() general slots free, the line Automated Opening
         pauses at, the window stays up. It closes itself when the last item is
         taken, and a pickup that bounces off full bags stays in it instead of on
         a corpse the player can no longer see.
     ]]
-	local bagsTight = tookItem and space.general < ns.MIN_FREE_SLOTS
+	local bagsTight = tookItem and space.general < ns.MinFreeSlots()
 
 	suppressLootWindow = not leftBehind and not bagsTight
 	closedPassAt = (suppressLootWindow and tookItem) and currentTime or nil

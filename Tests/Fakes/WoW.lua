@@ -153,10 +153,6 @@ function Fake.newEnvironment()
 				for key, value in pairs(state.savedGlobal or {}) do
 					db.global[key] = value
 				end
-				-- MIGRATION (remove after 2026-12-16): what an earlier release left on the active profile (state.savedActiveProfile).
-				for key, value in pairs(state.savedActiveProfile or {}) do
-					db.profile[key] = value
-				end
 				copyDefaults(db.profile, defaults.profile or {})
 				copyDefaults(db.global, defaults.global or {})
 				copyDefaults(db.char, defaults.char or {})
@@ -1042,6 +1038,10 @@ function Fake.newEnvironment()
 	function frameMethods:HookScript(key, handler)
 		self.scriptHooks[key] = handler
 	end
+	-- Every fake frame answers for any script, as the game's tooltips do for the ones the add-on hooks.
+	function frameMethods:HasScript()
+		return true
+	end
 	function frameMethods:RegisterEvent(event)
 		self.events[event] = true
 	end
@@ -1308,8 +1308,9 @@ function Fake.newEnvironment()
 	env.UnitRace = function()
 		return "Human", "Human"
 	end
+	-- state.playerSex, else 2 (male), as UnitSex numbers it.
 	env.UnitSex = function()
-		return 2
+		return state.playerSex or 2
 	end
 	-- A unit's class from state.unitClasses, else the player's, as the tests that put no classes in a group expect.
 	env.UnitClass = function(unitIdentifier)
@@ -1439,6 +1440,8 @@ function Fake.newEnvironment()
 	env.INT_SPELL_DURATION_MIN = "%d min"
 	env.INT_SPELL_DURATION_SEC = "%d sec"
 	env.LOCALIZED_CLASS_NAMES_MALE = { ROGUE = "Rogue", WARRIOR = "Warrior" }
+	-- Distinct from the male names, so a test can tell which form was shown.
+	env.LOCALIZED_CLASS_NAMES_FEMALE = { ROGUE = "Rogue (Female)", WARRIOR = "Warrior (Female)" }
 	env.ITEM_QUALITY0_DESC = "Poor"
 	env.ITEM_QUALITY1_DESC = "Common"
 	env.ITEM_QUALITY2_DESC = "Uncommon"
@@ -1502,6 +1505,8 @@ function Fake.newEnvironment()
 	    silently disabling every class-based skip.
 	]]
 	local absentGlobals = {
+		-- The Classic clients have no boss kill banner; a test that wants one makes it.
+		BossBanner = true,
 		LE_ITEM_CLASS_RECIPE = true,
 		LE_ITEM_CLASS_QUESTITEM = true,
 		LE_ITEM_CLASS_MISCELLANEOUS = true,

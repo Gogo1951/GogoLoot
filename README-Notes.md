@@ -103,3 +103,4 @@
 - **A Bags Full sound on Loot Sounds.** Turned down: full bags stay a chat line only.
 - **A Watch List of wanted items with its own drop sound.** Turned down: the loot chime stays by quality only.
 - **Disenchant as a Party and Raid roll on Mists.** Turned down: Mists Classic's roll window offers only Need, Greed and Pass, so Party and Raid keep Manual, Pass, Greed and Need.
+- **Pause Automated Rolls from the menu until you leave the instance or group.** Turned down: Automated Rolls stays on or off by its Toggle alone.

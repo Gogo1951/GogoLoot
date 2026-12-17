@@ -269,7 +269,7 @@ local function RollSettingRows()
 		{ kind = "value", left = L["MENU_RECENT_ROLLS"], right = RecentRollsCount(), submenu = "rollAudit" }
 	rows[#rows + 1] = {
 		kind = "action",
-		left = L["MENU_SANITY_CHECK"],
+		left = L["TAB_SANITY_CHECK"],
 		closes = true,
 		onClick = function()
 			ns:OpenOptionsPanel("SanityCheck")
@@ -345,13 +345,11 @@ local function RollAuditFlyout()
 	return entries
 end
 
--- closes: the kit hides the menu before the refresh, so it isn't redrawn on its way out.
 local function ChoiceRow(label, selected, key, value)
 	return {
 		kind = "choice",
 		left = label,
 		selected = selected,
-		closes = true,
 		onClick = function()
 			ns.db.profile[key] = value
 		end,
@@ -434,7 +432,6 @@ local function RollMessageChoice(label, selected, hide, tooltip)
 		left = label,
 		selected = selected,
 		tooltip = tooltip,
-		closes = true,
 		onClick = function()
 			local profile = ns.db.profile
 			profile.hideRollMessages = hide
@@ -454,7 +451,41 @@ local function SummaryTooltip(tooltip)
 	tooltip:AddLine(WinnerSummaryExample(), 1, 1, 1, true)
 end
 
--- The picks alone; what each does is on hover, as every other menu row keeps it.
+--[[
+    The game's own loot pop-ups the toasts repeat, the Loot Toasts page's
+    switches, one row each: On shows the game's pop-up beside the toasts. Only
+    with the toasts on, since only then is anything muted, and only the
+    pop-ups this client has.
+]]
+---@param rows table[]
+local function BlizzardSplashRows(rows)
+	if not ns.db.profile.lootToasts then
+		return
+	end
+	local section
+	for _, splash in ipairs(ns.BLIZZARD_LOOT_SPLASHES) do
+		if ns.HasBlizzardLootSplash(splash.key) then
+			if not section then
+				section = true
+				rows[#rows + 1] = { kind = "spacer" }
+				rows[#rows + 1] = { kind = "section", left = L["MENU_BLIZZARD_POPUPS"] }
+			end
+			rows[#rows + 1] = {
+				kind = "toggle",
+				left = L[splash.label .. "_MENU"],
+				on = ns.db.profile[splash.setting] and true or false,
+				tooltip = Kit.OptionTooltip(L[splash.label .. "_ENABLE"], L[splash.label .. "_DESCRIPTION"]),
+				onClick = function()
+					local profile = ns.db.profile
+					profile[splash.setting] = not profile[splash.setting]
+					ns.SyncBlizzardRollWonWindow()
+				end,
+			}
+		end
+	end
+end
+
+-- The picks, then the game's own pop-ups; what each does is on hover, as every other menu row keeps it.
 ---@return table[]
 local function RollMessagesFlyout()
 	local rows = { { kind = "section", left = L["ROLLS_MESSAGES_HEADER"] } }
@@ -468,6 +499,7 @@ local function RollMessagesFlyout()
 			L["MENU_ROLL_MESSAGES_STANDARD_DESCRIPTION"]:format(NEED, GREED, PASS)
 		)
 	)
+	BlizzardSplashRows(rows)
 	return rows
 end
 
@@ -486,7 +518,7 @@ end
 local function OpeningNote()
 	local hold = OpeningHold()
 	if hold == "BAGS" then
-		return L["MENU_OPENING_WAITING"]:format(ns.MIN_FREE_SLOTS)
+		return L["MENU_OPENING_WAITING"]:format(ns.MinFreeSlots())
 	end
 	return hold and L[OPENING_HOLD_NOTES[hold]] or nil
 end
@@ -539,6 +571,7 @@ end
 local function AddFeature(entries, block)
 	local feature = ns.GetFeature(block.setting)
 	Kit.FeatureBlock(entries, {
+		key = block.key,
 		title = block.title,
 		state = block.right,
 		stateColor = block.rightColor,
@@ -555,6 +588,40 @@ local function AddFeature(entries, block)
 	})
 end
 
+--[[
+    Loot Announcements' switches, as its options page has them, each with the
+    same side effect as its switch there. Empty while the feature is off.
+]]
+local ANNOUNCEMENT_SWITCHES = {
+	{ setting = "announceTrade", label = "MENU_ANNOUNCE_TRADE", sync = true },
+	{ setting = "announceDestinations", label = "MENU_ANNOUNCE_DESTINATIONS" },
+	{ setting = "announceMasterLootAuto", label = "MENU_ANNOUNCE_HAND_OUTS_AUTO" },
+	{ setting = "announceMasterLootManual", label = "MENU_ANNOUNCE_HAND_OUTS_MANUAL" },
+}
+
+---@return table[]
+local function AnnouncementsFlyout()
+	local profile = ns.db.profile
+	local rows = {}
+	if not profile.lootNotifications then
+		return rows
+	end
+	for _, switch in ipairs(ANNOUNCEMENT_SWITCHES) do
+		rows[#rows + 1] = {
+			kind = "toggle",
+			left = L[switch.label],
+			on = profile[switch.setting] and true or false,
+			onClick = function()
+				profile[switch.setting] = not profile[switch.setting]
+				if switch.sync then
+					ns:SyncTradeCheckbox()
+				end
+			end,
+		}
+	end
+	return rows
+end
+
 --------------------------------------------------------------------------------
 -- More Features
 --------------------------------------------------------------------------------
@@ -568,6 +635,7 @@ for _, context in ipairs(ROLL_CONTEXTS) do
 end
 FLYOUTS.rollMessages = RollMessagesFlyout
 FLYOUTS.rollAudit = RollAuditFlyout
+FLYOUTS.announcements = AnnouncementsFlyout
 
 -- The flyout's switches, for the count Diagnostics and the tests read; the kit draws the row itself.
 local function MoreFeatures()
@@ -632,6 +700,8 @@ function ns.BuildMenuEntries()
 
 	right, rightColor = OnOff(profile.lootNotifications)
 	AddFeature(entries, {
+		-- Its flyout only while it's on, so the title has no arrow while there's nothing to show.
+		key = profile.lootNotifications and "announcements" or nil,
 		title = L["TAB_ANNOUNCEMENTS"],
 		right = right,
 		rightColor = rightColor,

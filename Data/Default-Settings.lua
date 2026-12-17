@@ -95,6 +95,8 @@ ns.DATABASE_DEFAULTS = {
 		autoOpenGroup = "ALWAYS",
 		-- Off holds opening back while a fishing pole is in the main hand, so a clam can't break the fishing rhythm.
 		autoOpenWithFishingPole = false,
+		-- Free bag slots opening waits for, from the Automated Opening dropdown; read through ns.MinFreeSlots.
+		autoOpenMinFreeSlots = ns.MIN_FREE_SLOTS,
 		openingIgnoreNotifications = true,
 		lockboxTooltips = true,
 		-- "ROGUES" | "ALL"
@@ -116,6 +118,10 @@ ns.DATABASE_DEFAULTS = {
 		lootToastTooltips = false,
 		-- Off, so with the toasts on the game's own "You Won" window isn't a second copy of the win.
 		lootToastBlizzardRollWon = false,
+		-- Off, so with the toasts on the game's own "You Received" window isn't a second copy of the loot (maintainer, 2026-12-17).
+		lootToastBlizzardLootReceived = false,
+		-- Off, so with the toasts on a boss kill's banner doesn't list the loot and its winners again (maintainer, 2026-12-17).
+		lootToastBlizzardBossLoot = false,
 		-- Per profile on purpose: a new or reset profile should be introduced to the drag handle.
 		lootToastsIntroSeen = false,
 		--[[

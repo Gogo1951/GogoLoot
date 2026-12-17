@@ -108,14 +108,8 @@ Features/Minimap-Menu.lua
 Features/Minimap-Button.lua
 
 # Diagnostics
-Diagnostics/Diagnostics-Core.lua
+Diagnostics/Diagnostics-Kit.lua
 Diagnostics/Manifests.lua
-Diagnostics/Event-Log.lua
-Diagnostics/Code-Reports.lua
-Diagnostics/Settings-Reports.lua
-Diagnostics/Validate-Data.lua
-Diagnostics/Localization-Reports.lua
-Diagnostics/Report-Runner.lua
 
 # Options
 Options/Options-Kit.lua
@@ -144,7 +138,6 @@ Options/Options-Loot-Sounds.lua
 Options/Options-Announcements.lua
 Options/Options-Profiles.lua
 Options/Options-Feedback-Support.lua
-Diagnostics/Options-Diagnostics.lua
 Options/Options.lua
 
 # Feedback Welcome! (=

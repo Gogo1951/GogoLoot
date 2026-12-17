@@ -130,14 +130,8 @@ local FILES = {
 	"Features/Quick-Settings-Window.lua",
 	"Features/Minimap-Menu.lua",
 	"Features/Minimap-Button.lua",
-	"Diagnostics/Diagnostics-Core.lua",
+	"Diagnostics/Diagnostics-Kit.lua",
 	"Diagnostics/Manifests.lua",
-	"Diagnostics/Event-Log.lua",
-	"Diagnostics/Code-Reports.lua",
-	"Diagnostics/Settings-Reports.lua",
-	"Diagnostics/Validate-Data.lua",
-	"Diagnostics/Localization-Reports.lua",
-	"Diagnostics/Report-Runner.lua",
 	"Options/Options-Kit.lua",
 	"Options/Options-Utilities.lua",
 	"Options/Options-Utilities-Dropdown-Watch.lua",
@@ -165,7 +159,6 @@ local FILES = {
 	"Options/Options-Announcements.lua",
 	"Options/Options-Profiles.lua",
 	"Options/Options-Feedback-Support.lua",
-	"Diagnostics/Options-Diagnostics.lua",
 	"Options/Options.lua",
 }
 
@@ -2213,7 +2206,14 @@ end)
 
 -- The gaps between sections leave too, so with the switch off the panel ends at it.
 test("a panel below its switch leaves with it, gaps included", function()
-	local ns = loadAddon()
+	-- A boss kill banner, as WoW Forever has, so every Blizzard pop-up's row is on the page.
+	local ns = loadAddon(nil, function(env)
+		env.BossBanner = env.CreateFrame("Frame")
+		function env.BossBanner:IsEventRegistered(event)
+			return self.events[event] ~= nil
+		end
+		env.BossBanner:RegisterEvent("ENCOUNTER_LOOT_RECEIVED")
+	end)
 	-- Whole Group, so Group Quality, which belongs to it, is on show with the rest.
 	ns.db.profile.lootToastSource = "GROUP"
 
@@ -4971,6 +4971,22 @@ local function checkboxLabels(list)
 	return table.concat(labels, ", "), placeOf
 end
 
+test("a female character's class line names her class in its female form", function()
+	local ns, env = loadFlavorAddon("Camelot")
+	env.__state.playerClassFile = "WARRIOR"
+	env.__state.playerSex = 3
+	ns.db.sv.char["Hippo - Realm"] = { classFile = "ROGUE", sex = 3 }
+	ns.db.sv.char["Nobody - Realm"] = { classFile = "ROGUE" }
+
+	local panel = ns.BuildCharacterRulesOptions()
+	local mine = panel.args["Aero - Realm"].args.classLine.name
+	check(mine:find("Warrior (Female)", 1, true) ~= nil, "the played character's own class, female")
+	local alt = panel.args["Hippo - Realm"].args.classLine.name
+	check(alt:find("Rogue (Female)", 1, true) ~= nil, "another character's, from the sex she saved")
+	local unknown = panel.args["Nobody - Realm"].args.classLine.name
+	check(unknown:find("Rogue|r", 1, true) ~= nil, "and the male form when no sex was saved")
+end)
+
 test("the Character Rules panel lists every character in its class color and edits the one picked", function()
 	local ns, env = loadFlavorAddon("Camelot")
 	env.__state.playerClassFile = "WARRIOR"
@@ -5285,30 +5301,6 @@ test("every folder's Sanity Check lists hold tagged item ids, each once, with ro
 			end
 		end
 	end
-end)
-
--- MIGRATION (remove after 2026-12-16)
-test("a load drops Everything Else's retired Character Rules rows", function()
-	local ns = loadAddon(nil, function(loadingEnv)
-		loadingEnv.__state.savedCharacters = {
-			["Hippo - Realm"] = {
-				classFile = "ROGUE",
-				characterRules = {
-					wanted = { ARMOR_4 = true },
-					unwanted = { bindOnPickup = false, greedBindOnEquipAtMaxLevel = true, threshold = 3 },
-				},
-			},
-			["Togo - Realm"] = { classFile = "SHAMAN", characterRules = { unwanted = { threshold = 2 } } },
-		}
-	end)
-	local rules = ns.db.sv.char["Hippo - Realm"].characterRules
-	checkEqual(true, rules.wanted.ARMOR_4, "a box stays")
-	checkEqual(
-		nil,
-		rules.unwanted,
-		"Everything Else's old Bind on Pickup, max-level and Up to Quality rows go, and their emptied table"
-	)
-	checkEqual(nil, ns.db.sv.char["Togo - Realm"].characterRules, "and a table left empty goes")
 end)
 
 test("Automated Rolls ships on, and says so once", function()
@@ -6614,15 +6606,17 @@ end)
 
 test("speedy loot asks C_ActionBar about the keyring before IsKeyRingEnabled", function()
 	-- Loots a key with only the keyring free, the two keyring questions answered as given.
+	-- The client's keyring calls are set before load, where the add-on picks one.
 	local function KeysLooted(actionBar)
-		local ns, env = loadAddon()
-		env.KEYRING_CONTAINER = -2
+		local ns, env = loadAddon(nil, function(loadingEnv)
+			loadingEnv.KEYRING_CONTAINER = -2
+			loadingEnv.C_ActionBar = actionBar
+			loadingEnv.IsKeyRingEnabled = function()
+				return true
+			end
+		end)
 		env.__state.freeSlotsByBag = { [0] = 0, [1] = 0, [2] = 0, [3] = 0, [4] = 0, [-2] = 4 }
 		env.__state.itemNames[5396] = { name = "Key to Searing Gorge", quality = 1, stackCount = 1, family = 256 }
-		env.C_ActionBar = actionBar
-		env.IsKeyRingEnabled = function()
-			return true
-		end
 		openLootWindow(env, { { link = itemLink(5396, "Key to Searing Gorge"), quantity = 1 } })
 		fire(ns, "LOOT_READY")
 		return #env.__state.lootedSlots
@@ -7625,8 +7619,10 @@ local function withAlertFrame(listens)
 		end
 		if listens then
 			env.AlertFrame:RegisterEvent("LOOT_ITEM_ROLL_WON")
+			env.AlertFrame:RegisterEvent("SHOW_LOOT_TOAST")
+			env.AlertFrame:RegisterEvent("SHOW_LOOT_TOAST_UPGRADE")
 		end
-		env.AlertFrame:RegisterEvent("SHOW_LOOT_TOAST")
+		env.AlertFrame:RegisterEvent("ACHIEVEMENT_EARNED")
 	end
 end
 
@@ -7639,7 +7635,7 @@ test("Loot Toasts takes Blizzard's roll-won window away unless the player keeps 
 	check(alertFrame:IsEventRegistered("LOOT_ITEM_ROLL_WON"), "but with the toasts off, the game keeps it")
 	ns.FeatureSwitch("lootToasts").set(nil, true)
 	check(not alertFrame:IsEventRegistered("LOOT_ITEM_ROLL_WON"), "turning the toasts on takes it away")
-	check(alertFrame:IsEventRegistered("SHOW_LOOT_TOAST"), "and leaves the game's other loot alerts")
+	check(alertFrame:IsEventRegistered("ACHIEVEMENT_EARNED"), "and leaves the game's other alerts")
 	check(not toggle.hidden(), "the option shows on this client")
 
 	toggle.set(nil, true)
@@ -7657,8 +7653,93 @@ test("a client with no roll-won window gets none, and no option", function()
 	ns.FeatureSwitch("lootToasts").set(nil, true)
 	ns.db.profile.lootToastBlizzardRollWon = true
 	ns.SyncBlizzardRollWonWindow()
+	ns.db.profile.lootToastBlizzardLootReceived = true
+	ns.SyncBlizzardRollWonWindow()
 	check(not env.AlertFrame:IsEventRegistered("LOOT_ITEM_ROLL_WON"), "GogoLoot never registers it")
-	check(ns.BuildLootToastOptions().args.blizzardRollWonToggle.hidden(), "and the option stays off the panel")
+	check(not env.AlertFrame:IsEventRegistered("SHOW_LOOT_TOAST"), "nor the loot received window's")
+	local args = ns.BuildLootToastOptions().args
+	check(args.blizzardRollWonToggle.hidden(), "and the options stay off the panel")
+	check(args.blizzardLootReceivedToggle.hidden(), "every one of them")
+	check(args.blizzardBossLootToggle.hidden(), "the boss banner's too")
+	for _, row in ipairs(ns.BuildMenuFlyout("rollMessages")) do
+		check(row.kind ~= "toggle", "and the menu offers no switch for them")
+	end
+end)
+
+test("Loot Toasts takes Blizzard's loot received window away unless the player keeps it", function()
+	local ns, env = loadAddon(nil, withAlertFrame(true))
+	local alertFrame = env.AlertFrame
+	local toggle = ns.BuildLootToastOptions().args.blizzardLootReceivedToggle
+
+	checkEqual(false, ns.db.profile.lootToastBlizzardLootReceived, "the window ships off")
+	check(alertFrame:IsEventRegistered("SHOW_LOOT_TOAST"), "but with the toasts off, the game keeps it")
+	ns.FeatureSwitch("lootToasts").set(nil, true)
+	check(not alertFrame:IsEventRegistered("SHOW_LOOT_TOAST"), "turning the toasts on takes it away")
+	check(not alertFrame:IsEventRegistered("SHOW_LOOT_TOAST_UPGRADE"), "with its upgraded item window")
+	check(
+		not alertFrame:IsEventRegistered("SHOW_LOOT_TOAST_LEGENDARY_LOOTED"),
+		"and never adds one the client didn't listen for"
+	)
+	check(not toggle.hidden(), "the option shows on this client")
+
+	toggle.set(nil, true)
+	check(alertFrame:IsEventRegistered("SHOW_LOOT_TOAST"), "ticking the option brings it back")
+	check(alertFrame:IsEventRegistered("SHOW_LOOT_TOAST_UPGRADE"), "with its upgraded item window")
+	check(not alertFrame:IsEventRegistered("SHOW_LOOT_TOAST_LEGENDARY_LOOTED"), "and still nothing new")
+	check(not alertFrame:IsEventRegistered("LOOT_ITEM_ROLL_WON"), "the roll winner window keeps its own switch")
+end)
+
+test("the Roll Messages menu switches the game's loot windows while the toasts are on", function()
+	local ns, env = loadAddon(nil, withAlertFrame(true))
+	local function SwitchRows()
+		local switches = {}
+		for _, row in ipairs(ns.BuildMenuFlyout("rollMessages")) do
+			if row.kind == "toggle" then
+				switches[#switches + 1] = row
+			end
+		end
+		return switches
+	end
+
+	checkEqual(0, #SwitchRows(), "with the toasts off, nothing is muted, so no switches")
+	ns.FeatureSwitch("lootToasts").set(nil, true)
+	local switches = SwitchRows()
+	checkEqual(2, #switches, "the two windows this client has, and no boss banner")
+	checkEqual(false, switches[1].on, "each shown off")
+	switches[1].onClick()
+	checkEqual(true, ns.db.profile.lootToastBlizzardRollWon, "a click keeps the game's window")
+	check(env.AlertFrame:IsEventRegistered("LOOT_ITEM_ROLL_WON"), "and puts it back on screen")
+end)
+
+-- WoW Forever's boss kill banner lists each item and who got it; its own switch keeps or mutes that list.
+local function withBossBanner(env)
+	withAlertFrame(true)(env)
+	env.BossBanner = env.CreateFrame("Frame")
+	function env.BossBanner:IsEventRegistered(event)
+		return self.events[event] ~= nil
+	end
+	env.BossBanner:RegisterEvent("BOSS_KILL")
+	env.BossBanner:RegisterEvent("ENCOUNTER_LOOT_RECEIVED")
+end
+
+test("Loot Toasts takes the boss banner's loot winners away unless the player keeps them", function()
+	local ns, env = loadAddon(nil, withBossBanner)
+	local banner = env.BossBanner
+	local toggle = ns.BuildLootToastOptions().args.blizzardBossLootToggle
+
+	checkEqual(false, ns.db.profile.lootToastBlizzardBossLoot, "the loot list ships off")
+	check(banner:IsEventRegistered("ENCOUNTER_LOOT_RECEIVED"), "with the toasts off, the banner keeps its loot list")
+	ns.FeatureSwitch("lootToasts").set(nil, true)
+	check(not banner:IsEventRegistered("ENCOUNTER_LOOT_RECEIVED"), "turning the toasts on takes the loot list away")
+	check(banner:IsEventRegistered("BOSS_KILL"), "and the boss defeated banner itself stays")
+
+	toggle.set(nil, true)
+	check(banner:IsEventRegistered("ENCOUNTER_LOOT_RECEIVED"), "ticking the option brings the loot list back")
+	toggle.set(nil, false)
+	check(not banner:IsEventRegistered("ENCOUNTER_LOOT_RECEIVED"), "and unticking takes it away again")
+
+	ns.FeatureSwitch("lootToasts").set(nil, false)
+	check(banner:IsEventRegistered("ENCOUNTER_LOOT_RECEIVED"), "turning the toasts off gives it back")
 end)
 
 -- Print Winner Summary reads the roll lines whether or not they are drawn. It needs Hide Roll Messages, not the toasts.
@@ -8415,7 +8496,7 @@ test("the mini-map menu reads back what Automated Rolls rolls in each context", 
 	checkEqual("rollsRaid", raid and raid.submenu, "and opens the raid flyout")
 end)
 
-test("a pick in the roll flyout closes the menu, and the flyout links the Sanity Check", function()
+test("a pick in the roll flyout keeps the menu open, and the flyout links the Sanity Check", function()
 	local ns = loadAddon()
 	local L = ns.L
 	local rows = ns.BuildMenuFlyout("rollsParty")
@@ -8429,9 +8510,50 @@ test("a pick in the roll flyout closes the menu, and the flyout links the Sanity
 		end
 	end
 	check(pick ~= nil, "the flyout has picks")
-	checkEqual(true, pick.closes, "a pick closes the menu")
+	checkEqual(nil, pick.closes, "a pick keeps the menu open and redraws it")
 	check(link ~= nil and link.kind == "action" and link.closes, "the Loot Roll Sanity Check link is in the flyout")
 	checkEqual(L["TAB_SANITY_CHECK"], rows[#rows].left, "last, after the other pages")
+end)
+
+test("Loot Announcements opens a flyout of its four switches, only while it's on", function()
+	local ns = loadAddon()
+	local L = ns.L
+	local profile = ns.db.profile
+	local function Title()
+		for _, entry in ipairs(ns.BuildMenuEntries()) do
+			if entry.left == L["TAB_ANNOUNCEMENTS"] then
+				return entry
+			end
+		end
+	end
+
+	profile.lootNotifications = true
+	checkEqual("announcements", Title().submenu, "on, its title opens the flyout")
+	local rows = ns.BuildMenuFlyout("announcements")
+	local labels = {
+		L["MENU_ANNOUNCE_TRADE"],
+		L["MENU_ANNOUNCE_DESTINATIONS"],
+		L["MENU_ANNOUNCE_HAND_OUTS_AUTO"],
+		L["MENU_ANNOUNCE_HAND_OUTS_MANUAL"],
+	}
+	checkEqual(#labels, #rows, "the flyout holds the four switches")
+	for index, label in ipairs(labels) do
+		checkEqual("toggle", rows[index].kind, "each a switch")
+		checkEqual(label, rows[index].left, "in the options page's order")
+	end
+
+	local synced = 0
+	ns.SyncTradeCheckbox = function()
+		synced = synced + 1
+	end
+	local before = profile.announceTrade and true or false
+	rows[1].onClick()
+	checkEqual(not before, profile.announceTrade and true or false, "Trade Announcements flips its setting")
+	checkEqual(1, synced, "and syncs the trade window's box, as its options switch does")
+
+	profile.lootNotifications = false
+	checkEqual(nil, Title().submenu, "off, its title has no flyout")
+	checkEqual(0, #ns.BuildMenuFlyout("announcements"), "and the flyout is empty")
 end)
 
 test("a roll context's flyout sets its roll, quality and Bind on Pickup, and links both override pages", function()
@@ -8529,21 +8651,6 @@ test("Include Bind on Pickup is set per group context", function()
 	checkEqual(false, ns.RollsBindOnPickup(false), "the party reads its own")
 	env.__state.inRaid = true
 	checkEqual(true, ns.RollsBindOnPickup(true), "and the raid its own")
-end)
-
--- MIGRATION (remove after 2026-12-16)
-test("a saved Include Bind on Pickup carries into both group contexts", function()
-	local ns, env = loadAddon(nil, function(loadingEnv)
-		loadingEnv.__state.savedActiveProfile = { rollBindOnPickup = true }
-		loadingEnv.__state.savedProfiles = { Old = { rollBindOnPickup = true } }
-	end)
-	local profiles = env.__state.savedProfiles
-	checkEqual(true, profiles.Old.rollBindOnPickupParty, "the party gets the old value")
-	checkEqual(true, profiles.Old.rollBindOnPickupRaid, "and the raid")
-	checkEqual(nil, profiles.Old.rollBindOnPickup, "and the old key is gone")
-	checkEqual(true, ns.db.profile.rollBindOnPickupParty, "the active profile's party gets it over the default")
-	checkEqual(true, ns.db.profile.rollBindOnPickupRaid, "and its raid")
-	checkEqual(nil, rawget(ns.db.profile, "rollBindOnPickup"), "and its old key is gone")
 end)
 
 test("Automated Opening reads On, Paused or Off in the menu", function()
@@ -8671,7 +8778,7 @@ test(
 		local row, after, last = rows()
 		checkEqual("rollMessages", row and row.submenu, "Roll Messages opens its submenu")
 		checkEqual(L["MENU_RECENT_ROLLS"], after and after.left, "with Recent Rolls right below it")
-		checkEqual(L["MENU_SANITY_CHECK"], last and last.left, "then Sanity Check")
+		checkEqual(L["TAB_SANITY_CHECK"], last and last.left, "then Loot Roll Sanity Check")
 		checkEqual("action", last and last.kind, "a link")
 		ns.OpenOptionsPanel = function(_, key)
 			ns.openedPanel = key
@@ -8888,21 +8995,9 @@ test("the roll preview reads the hovered link's random suffix, as the real roll 
 	checkEqual("WANTED", reason, "and keeps its roll window")
 end)
 
---[[
-    The button's position and its Enable Mini-map Button preference live on
-    the profile (Simple save model). A position saved account-wide before
-    moves once to every profile, so no button jumps.
-]]
--- MIGRATION (remove after 2026-12-16)
-test("the mini-map button's position moves from the account to every profile, once", function()
-	local ns, env = loadAddon(nil, function(env)
-		env.__state.savedGlobal = { minimap = { minimapPos = 123, hide = true } }
-		env.__state.savedProfiles = { Other = { autoGreed = false } }
-	end)
-	checkEqual(123, ns.db.profile.minimap.minimapPos, "the current profile takes the saved angle")
-	checkEqual(true, ns.db.profile.minimap.hide, "and the hidden preference")
-	checkEqual(123, ns.db.sv.profiles.Other.minimap.minimapPos, "so does every other saved profile")
-	checkEqual(nil, ns.db.sv.global.minimap, "and the account-wide table goes")
+-- The button's position and its Enable Mini-map Button preference live on the profile (Simple save model).
+test("the mini-map button reads and writes the profile's table", function()
+	local ns, env = loadAddon()
 	checkEqual(ns.db.profile.minimap, env.__state.minimapButtons.GogoLoot.db, "the button reads the profile's table")
 
 	local generalArgs = ns.BuildGeneralOptions().args
@@ -9363,7 +9458,7 @@ test("the diagnostic tabs are left out of the panel until it is enabled", functi
 	ns:SetDiagnosticsEnabled(true)
 	local on = ns.BuildDiagnosticsOptions()
 	check(on.args.runTests ~= nil, "Run Tests appears once enabled")
-	for _, section in ipairs(ns.DIAGNOSTIC_SECTIONS) do
+	for _, section in ipairs(ns:GetDiagnosticSections()) do
 		check(on.args[section.key] ~= nil, section.key .. " appears too")
 	end
 	checkEqual(#ns.DIAGNOSTIC_DATA_SOURCES, #ns:GetDiagnosticSection("data").reports, "one Data row per data file")

@@ -20,7 +20,9 @@ local ADDON_NAME, ns = ...
     rest. It never expires: a player can install the old add-on years from now,
     so neither side carries a removal date or a MIGRATION tag.
 
-    New add-on side, called on the line after PruneOtherClientCharacters():
+    New add-on side, called once the database is open and on the character's
+    own profile: on the line after PruneOtherClientCharacters(), or after any
+    later step that switches the profile (Good to Go's UseOwnProfileWhenUnnamed()):
 
       Kit.TakeOver({
           folder = "Open-Sesame",          the old add-on's folder
@@ -28,6 +30,8 @@ local ADDON_NAME, ns = ...
           savedVariables = "OpenSesameDB", the old add-on's SavedVariables global
           db = ns.db,                      this add-on's AceDB
           defaults = { ... },              optional: the old add-on's AceDB defaults
+          charKey = "Name - Realm",        optional: this character's real profile key, in
+                                           place of db.keys.char (an unnamed login's placeholder)
           applyAccount = function(data, oldProfileName) end,
           applyProfile = function(data, oldProfileName) end,
       })
@@ -40,7 +44,7 @@ local ADDON_NAME, ns = ...
         every key AceDB stripped on save filled from defaults (the old
         add-on's, never this one's), and write old values over this add-on's
         own: old values win, once. oldProfileName is the copy's profileKeys
-        entry for this character, else "Default".
+        entry for this character (charKey when given), else "Default".
       - While the old add-on is loaded, it is disabled for every character.
         After the first PLAYER_ENTERING_WORLD, following the welcome line,
         popup A shows in the session that made the copy, popup B otherwise.
@@ -197,7 +201,10 @@ local function FillDefaults(target, defaults)
 	end
 end
 
-local function CharacterKey(db)
+local function CharacterKey(db, charKey)
+	if charKey then
+		return charKey
+	end
 	if db.keys and db.keys.char then
 		return db.keys.char
 	end
@@ -380,7 +387,7 @@ function Kit.TakeOver(spec)
 	end
 
 	if type(record.copy) == "table" then
-		local charKey = CharacterKey(db)
+		local charKey = CharacterKey(db, spec.charKey)
 		local profileKeys = record.copy.profileKeys
 		local oldProfileName = type(profileKeys) == "table" and profileKeys[charKey] or "Default"
 		local profile = db:GetCurrentProfile()

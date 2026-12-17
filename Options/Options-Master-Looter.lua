@@ -273,7 +273,7 @@ local function AddDestinationRows(args, order)
 			get = function()
 				return ns:GetDestinationChoice(qualityKey)
 			end,
-			-- Every pick is announced, back to yourself included, or the group's last notice would stand.
+			-- Every player pick is announced, yourself included, or the group's last notice would stand; Loot Window clears silently, as Send All Loot To does.
 			set = function(_, value)
 				if value == ns.DESTINATION_LOOT_WINDOW then
 					ns.db.profile.destinations[qualityKey] = nil
