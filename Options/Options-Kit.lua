@@ -958,14 +958,15 @@ end
     Asks the server for items the client hasn't cached and repaints as they
     land: one bounded poll per registry name, watching every cold ID handed in
     while it runs, repainting only when one arrives, and giving up on an ID the
-    server never answers for.
+    server never answers for. Does nothing while Diagnostics builds the panel
+    only to validate it (ns.validatingOptions).
 ]]
 local WARM_RETRY_SECONDS = 0.5
 local WARM_MAX_ATTEMPTS = 10
 local warming, attempts = {}, {}
 
 function Kit.WarmItems(itemIds, registryName)
-	if not (itemIds and itemIds[1] and registryName) then
+	if ns.validatingOptions or not (itemIds and itemIds[1] and registryName) then
 		return
 	end
 	local outstanding = warming[registryName]
