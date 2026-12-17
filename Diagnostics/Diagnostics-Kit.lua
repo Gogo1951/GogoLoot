@@ -202,7 +202,7 @@ ns.DiagnosticsStrings = {
 	OPTIONS_TABLES_TITLE = "Options Tables",
 	OPTIONS_TABLES_DESCRIPTION = "Builds every "
 		.. TITLE
-		.. " options panel and checks it with AceConfig's validator, so a dropdown with no choices or another bad setting shows here instead of stopping the panel from opening.",
+		.. " options panel and checks it with AceConfig's validator, so a missing or wrongly typed setting shows here instead of stopping the panel from opening.",
 	OPTIONS_TABLES_ALL_PASS = "all validate",
 	OPTIONS_TABLES_SOME_FAIL = "%d failed to validate",
 	VALIDATE_TITLE = "Validate Data: %s",
@@ -787,10 +787,14 @@ do
 	--[[
 	    Builds every options panel in ns.OPTIONS_REGISTRY as the Settings window
 	    would and runs AceConfigRegistry:ValidateOptionsTable over it, so a
-	    select with no values, or any other bad member, shows here instead of
-	    stopping the panel from opening. Validation runs directly, not through
-	    the getter's once-per-session cache, so a rerun checks the table as it is
-	    now. A panel this flavor never registers is skipped.
+	    missing or wrongly typed member shows here instead of stopping the panel
+	    from opening. The validator checks types only: it never calls a values
+	    function, and an empty values table passes. Validation runs directly,
+	    not through the getter's once-per-session cache, so a rerun checks the
+	    table as it is now. A panel this flavor never registers is skipped.
+	    ns.validatingOptions is true while a builder runs here, so it starts
+	    none of a panel's live behavior (Options-Kit's item warming, or a
+	    builder's own watchers) for a panel the player never opened.
 	]]
 	function ns:RunOptionsValidation()
 		local lines = { GetClientHeader(), "" }
@@ -806,10 +810,12 @@ do
 			if not getter then
 				lines[#lines + 1] = string.format("[SKIP] %s (not registered on this client)", appName)
 			else
+				ns.validatingOptions = true
 				local ok, problem = pcall(function()
 					local options = getter("dialog", VALIDATION_UI_NAME)
 					AceConfigRegistry:ValidateOptionsTable(options, appName)
 				end)
+				ns.validatingOptions = nil
 				if ok then
 					lines[#lines + 1] = "[PASS] " .. appName
 				else
@@ -869,6 +875,11 @@ end
 do
 	local MAX_DEPTH = 8
 
+	-- Pipes doubled, so a stored link or color code pastes as text.
+	local function Escaped(value)
+		return (tostring(value):gsub("|", "||"))
+	end
+
 	local function DumpTable(value, indent, depth, lines)
 		if depth > MAX_DEPTH then
 			lines[#lines + 1] = indent .. "<max depth>"
@@ -886,13 +897,13 @@ do
 			local entry = value[key]
 			if type(entry) == "table" and summaries[key] then
 				lines[#lines + 1] =
-					string.format("%s%s = <%d %s>", indent, tostring(key), CountKeys(entry), summaries[key])
+					string.format("%s%s = <%d %s>", indent, Escaped(key), CountKeys(entry), summaries[key])
 			elseif type(entry) == "table" then
-				lines[#lines + 1] = indent .. tostring(key) .. " = {"
+				lines[#lines + 1] = indent .. Escaped(key) .. " = {"
 				DumpTable(entry, indent .. "    ", depth + 1, lines)
 				lines[#lines + 1] = indent .. "}"
 			else
-				lines[#lines + 1] = indent .. tostring(key) .. " = " .. tostring(entry)
+				lines[#lines + 1] = indent .. Escaped(key) .. " = " .. Escaped(entry)
 			end
 		end
 	end
