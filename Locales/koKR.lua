@@ -192,6 +192,11 @@ L["MENU_OPEN_NOW_DESCRIPTION"] =
 	"가방에서 기다리는 보관함을 지금 하나씩 엽니다. 그 후 자동 열기는 다시 대기합니다."
 L["MINIMAP_ANNOUNCEMENTS_DESCRIPTION"] =
 	"거래 요약, 전리품 받을 사람, 분배 내역, 공격대 주사위를 대화창에 게시합니다."
+-- The Loot Announcements flyout's switch labels, each its options caption without the leading Enable.
+L["MENU_ANNOUNCE_TRADE"] = "거래 공지"
+L["MENU_ANNOUNCE_DESTINATIONS"] = "받을 사람 공지"
+L["MENU_ANNOUNCE_HAND_OUTS_AUTO"] = "자동 분배 공지"
+L["MENU_ANNOUNCE_HAND_OUTS_MANUAL"] = "수동 분배 공지"
 --[[
     The menu's read-back of each group context's roll, on the right of its
     Party or Raid row. Arguments: the roll, then the highest quality it rolls
@@ -218,8 +223,6 @@ L["MENU_RECENT_ROLLS"] = "최근 주사위"
 -- How many rolls Recent Rolls holds, on its row's right. Argument: the count.
 L["MENU_RECENT_ROLLS_COUNT_ONE"] = "주사위 %d개"
 L["MENU_RECENT_ROLLS_COUNT"] = "주사위 %d개"
--- The row after Recent Rolls in Automated Rolls, which opens Options at the Loot Roll Sanity Check.
-L["MENU_SANITY_CHECK"] = "점검"
 -- The player, in Recent Rolls, in place of their own name.
 L["MENU_ROLL_AUDIT_YOU"] = "나"
 -- An item's winner and their roll. Arguments: the winner's name, the game's word for the roll (Need, Greed).
@@ -757,6 +760,17 @@ L["LOOT_TOASTS_TOOLTIPS_DESCRIPTION"] =
 L["LOOT_TOASTS_BLIZZARD_ROLL_WON_ENABLE"] = "블리자드 기본 주사위 승자 창 사용"
 L["LOOT_TOASTS_BLIZZARD_ROLL_WON_DESCRIPTION"] =
 	"주사위에서 이기면 알림 옆에 게임 자체 창을 보여줍니다. 끄면 획득 알림만 무엇을 얻었는지 알려줍니다."
+L["LOOT_TOASTS_BLIZZARD_ROLL_WON_MENU"] = "주사위 승자 창"
+L["LOOT_TOASTS_BLIZZARD_LOOT_RECEIVED_ENABLE"] = "블리자드 기본 전리품 획득 창 사용"
+L["LOOT_TOASTS_BLIZZARD_LOOT_RECEIVED_DESCRIPTION"] =
+	'아이템, 골드, 화폐를 얻으면 알림 옆에 게임 자체 "획득" 창을 보여줍니다. 끄면 획득 알림만 무엇을 얻었는지 알려줍니다.'
+L["LOOT_TOASTS_BLIZZARD_LOOT_RECEIVED_MENU"] = "전리품 획득 창"
+L["LOOT_TOASTS_BLIZZARD_BOSS_LOOT_ENABLE"] = "블리자드 기본 우두머리 전리품 배너 사용"
+L["LOOT_TOASTS_BLIZZARD_BOSS_LOOT_DESCRIPTION"] =
+	"우두머리가 죽으면 알림 옆에 게임 배너 아래로 각 아이템과 획득자를 보여줍니다. 끄면 배너에 우두머리 이름만 표시됩니다."
+L["LOOT_TOASTS_BLIZZARD_BOSS_LOOT_MENU"] = "우두머리 전리품 배너"
+-- The Roll Messages flyout's section of switches for the game's own loot windows.
+L["MENU_BLIZZARD_POPUPS"] = "블리자드 창"
 -- The dropdown beside Enable Loot Toasts: the game's Item Loot and Money Loot chat settings for the General tab.
 L["LOOT_TOASTS_STANDARD_MESSAGES_DISABLE"] = "기본 획득 메시지 사용 안 함"
 L["LOOT_TOASTS_STANDARD_MESSAGES_ENABLE"] = "기본 획득 메시지 사용"
@@ -928,6 +942,9 @@ L["AUTOMATED_OPENING_ONLY_SOLO_DESCRIPTION"] =
 L["AUTOMATED_OPENING_WITH_FISHING_POLE"] = "낚싯대 장착 시"
 L["AUTOMATED_OPENING_WITH_FISHING_POLE_DESCRIPTION"] =
 	"낚싯대를 장착한 동안에도 계속 엽니다. 꺼 두면 낚시하는 동안에는 열지 않습니다."
+L["AUTOMATED_OPENING_MIN_FREE_SLOTS"] = "최소 가방 빈 칸"
+L["AUTOMATED_OPENING_MIN_FREE_SLOTS_DESCRIPTION"] =
+	"가방 빈 칸이 이 수보다 적으면 열지 않아서, 나오는 물건이 들어갈 자리를 남겨 둡니다. 그보다 적을 때는 빠른 획득도 전리품 창을 열어 둡니다."
 
 -- Lockboxes
 -- Arguments: the game's own name for the Rogue class, then for the Lockpicking skill.

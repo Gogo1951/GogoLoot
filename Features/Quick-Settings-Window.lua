@@ -13,7 +13,7 @@ local L = ns.L
 local Kit = ns.MenuKit
 
 local FRAME_NAME = ADDON_NAME .. "QuickSettings"
-local FLYOUT_CLOSE_DELAY = 0.5 -- As a menu's own: forgiving for a cursor that slips off the edge
+local FLYOUT_CLOSE_DELAY = 0.4 -- As a menu's own: forgiving for a cursor that slips off the edge
 
 -- Room on the title's line for the close button, so a long title never runs under it.
 local CLOSE_ROOM = Kit.CHECK_BLANK .. Kit.CHECK_BLANK
@@ -267,6 +267,7 @@ local function CreateWindow()
 	-- A window stays open; only its flyouts close once the cursor has left them.
 	local idle = 0
 	frame:SetScript("OnUpdate", function(_, elapsed)
+		menu:SettleRow()
 		if menu:IsCursorOver() then
 			idle = 0
 			return

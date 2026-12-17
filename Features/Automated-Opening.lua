@@ -181,11 +181,11 @@ local function IsSafeToOpen()
 	end
 	-- A cast doesn't stop opening here: no event reports one ending, so OpenTick waits it out.
 
-	return ns.CountFreeBagSlots() >= ns.MIN_FREE_SLOTS
+	return ns.CountFreeBagSlots() >= ns.MinFreeSlots()
 end
 
 --[[
-    Pause and resume share ns.MIN_FREE_SLOTS, so the message names the count
+    Pause and resume share ns.MinFreeSlots(), so the message names the count
     that resumes opening. It is held while an interaction window is open, or
     "Resumed" is lost in the player's vendoring; the window's close flushes it.
 ]]
@@ -195,7 +195,7 @@ local function AnnounceStatus()
 	end
 	local told
 	if isPaused then
-		told = ns:StatusPrint(L["MESSAGE_OPENING_PAUSED"]:format(ns.MIN_FREE_SLOTS))
+		told = ns:StatusPrint(L["MESSAGE_OPENING_PAUSED"]:format(ns.MinFreeSlots()))
 	else
 		told = ns:StatusPrint(L["MESSAGE_OPENING_RESUMED"])
 	end
@@ -421,7 +421,7 @@ end
 local function RunScan()
 	scanPending = false
 	if IsAutomatedOpeningOn() then
-		local shouldPause = ns.CountFreeBagSlots() < ns.MIN_FREE_SLOTS
+		local shouldPause = ns.CountFreeBagSlots() < ns.MinFreeSlots()
 		if shouldPause ~= isPaused then
 			isPaused = shouldPause
 		end
@@ -514,7 +514,7 @@ end
 local function OnWorldLoaded()
 	worldReady = true
 	if IsAutomatedOpeningOn() then
-		isPaused = ns.CountFreeBagSlots() < ns.MIN_FREE_SLOTS
+		isPaused = ns.CountFreeBagSlots() < ns.MinFreeSlots()
 		announcedPaused = isPaused
 		ns.ScheduleOpeningScan(true)
 	end

@@ -47,12 +47,4 @@ local function AddRollPreview(tooltip)
 	tooltip:Show()
 end
 
-if TooltipDataProcessor and TooltipDataProcessor.AddTooltipPostCall and Enum and Enum.TooltipDataType then
-	TooltipDataProcessor.AddTooltipPostCall(Enum.TooltipDataType.Item, AddRollPreview)
-else
-	for _, tooltip in ipairs({ GameTooltip, ItemRefTooltip }) do
-		if tooltip and tooltip.HookScript then
-			tooltip:HookScript("OnTooltipSetItem", AddRollPreview)
-		end
-	end
-end
+ns.HookItemTooltips(AddRollPreview)

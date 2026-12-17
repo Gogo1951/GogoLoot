@@ -146,30 +146,32 @@ function ns.BuildLootToastOptions()
 		end,
 	})
 
-	local blizzardRollWonSpacer = Kit.Spacer(0)
-	blizzardRollWonSpacer.hidden = function()
-		return not ns.HasBlizzardRollWonWindow()
+	-- The game's own loot pop-ups the toasts repeat, one switch each, only on a client that has that pop-up.
+	for _, splash in ipairs(ns.BLIZZARD_LOOT_SPLASHES) do
+		local function NoSplash()
+			return not ns.HasBlizzardLootSplash(splash.key)
+		end
+		local spacer = Kit.Spacer(0)
+		spacer.hidden = NoSplash
+		Add("spacerBefore_" .. splash.option, spacer)
+		Add(splash.option, {
+			type = "toggle",
+			name = L[splash.label .. "_ENABLE"],
+			desc = L[splash.label .. "_DESCRIPTION"],
+			width = "full",
+			hidden = NoSplash,
+			get = Kit.Get("profile", splash.setting),
+			set = function(_, value)
+				ns.db.profile[splash.setting] = value and true or false
+				ns.SyncBlizzardRollWonWindow()
+				ns.RefreshSettings()
+			end,
+		})
 	end
-	Add("spacerBeforeBlizzardRollWon", blizzardRollWonSpacer)
-	Add("blizzardRollWonToggle", {
-		type = "toggle",
-		name = L["LOOT_TOASTS_BLIZZARD_ROLL_WON_ENABLE"],
-		desc = L["LOOT_TOASTS_BLIZZARD_ROLL_WON_DESCRIPTION"],
-		width = "full",
-		hidden = function()
-			return not ns.HasBlizzardRollWonWindow()
-		end,
-		get = Kit.Get("profile", "lootToastBlizzardRollWon"),
-		set = function(_, value)
-			ns.db.profile.lootToastBlizzardRollWon = value and true or false
-			ns.SyncBlizzardRollWonWindow()
-			ns.RefreshSettings()
-		end,
-	})
 
 	--[[
         The position controls come next, after the switch's tooltips and the
-        Blizzard Roll Won toggle, since where the toasts sit is the first thing
+        Blizzard pop-up toggles, since where the toasts sit is the first thing
         a player sets. They hide with the rest rather than graying out: dead
         buttons under a switched-off toggle read as the feature being unfinished.
     ]]

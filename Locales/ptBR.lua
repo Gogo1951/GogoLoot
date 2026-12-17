@@ -186,6 +186,11 @@ L["MENU_OPEN_NOW_DESCRIPTION"] =
 	"Abre agora, um de cada vez, os recipientes que esperam nas suas bolsas. Depois, Abertura Automática volta a aguardar."
 L["MINIMAP_ANNOUNCEMENTS_DESCRIPTION"] =
 	"Publica no chat os resumos de trocas, os destinos do saque, as entregas e as rolagens de raide."
+-- The Loot Announcements flyout's switch labels, each its options caption without the leading Enable.
+L["MENU_ANNOUNCE_TRADE"] = "Anúncios de Troca"
+L["MENU_ANNOUNCE_DESTINATIONS"] = "Anúncios de Destino"
+L["MENU_ANNOUNCE_HAND_OUTS_AUTO"] = "Anúncios de Entrega Automática"
+L["MENU_ANNOUNCE_HAND_OUTS_MANUAL"] = "Anúncios de Entrega Manual"
 --[[
     The menu's read-back of each group context's roll, on the right of its
     Party or Raid row. Arguments: the roll, then the highest quality it rolls
@@ -212,8 +217,6 @@ L["MENU_RECENT_ROLLS"] = "Rolagens recentes"
 -- How many rolls Recent Rolls holds, on its row's right. Argument: the count.
 L["MENU_RECENT_ROLLS_COUNT_ONE"] = "%d rolagem"
 L["MENU_RECENT_ROLLS_COUNT"] = "%d rolagens"
--- The row after Recent Rolls in Automated Rolls, which opens Options at the Loot Roll Sanity Check.
-L["MENU_SANITY_CHECK"] = "Verificação"
 -- The player, in Recent Rolls, in place of their own name.
 L["MENU_ROLL_AUDIT_YOU"] = "Você"
 -- An item's winner and their roll. Arguments: the winner's name, the game's word for the roll (Need, Greed).
@@ -739,6 +742,17 @@ L["LOOT_TOASTS_TOOLTIPS_DESCRIPTION"] =
 L["LOOT_TOASTS_BLIZZARD_ROLL_WON_ENABLE"] = "Ativar Janela Padrão da Blizzard de Vencedor da Rolagem"
 L["LOOT_TOASTS_BLIZZARD_ROLL_WON_DESCRIPTION"] =
 	"Mostra a janela do próprio jogo quando você vence uma rolagem, ao lado dos seus avisos. Desativado, só os avisos dizem o que você ganhou."
+L["LOOT_TOASTS_BLIZZARD_ROLL_WON_MENU"] = "Janela de Vencedor da Rolagem"
+L["LOOT_TOASTS_BLIZZARD_LOOT_RECEIVED_ENABLE"] = "Ativar Janela Padrão da Blizzard de Saque Recebido"
+L["LOOT_TOASTS_BLIZZARD_LOOT_RECEIVED_DESCRIPTION"] =
+	'Mostra a janela "Você recebeu" do próprio jogo para itens, dinheiro e moedas que você obtém, ao lado dos seus avisos. Desativado, só os avisos dizem o que você obteve.'
+L["LOOT_TOASTS_BLIZZARD_LOOT_RECEIVED_MENU"] = "Janela de Saque Recebido"
+L["LOOT_TOASTS_BLIZZARD_BOSS_LOOT_ENABLE"] = "Ativar Estandarte Padrão da Blizzard de Saque de Chefe"
+L["LOOT_TOASTS_BLIZZARD_BOSS_LOOT_DESCRIPTION"] =
+	"Lista cada item e quem o obteve sob o estandarte do jogo quando um chefe morre, ao lado dos seus avisos. Desativado, o estandarte mostra só o nome do chefe."
+L["LOOT_TOASTS_BLIZZARD_BOSS_LOOT_MENU"] = "Estandarte de Saque de Chefe"
+-- The Roll Messages flyout's section of switches for the game's own loot windows.
+L["MENU_BLIZZARD_POPUPS"] = "Janelas da Blizzard"
 -- The dropdown beside Enable Loot Toasts: the game's Item Loot and Money Loot chat settings for the General tab.
 L["LOOT_TOASTS_STANDARD_MESSAGES_DISABLE"] = "Desativar Mensagens de Saque Padrão"
 L["LOOT_TOASTS_STANDARD_MESSAGES_ENABLE"] = "Ativar Mensagens de Saque Padrão"
@@ -905,6 +919,9 @@ L["AUTOMATED_OPENING_ONLY_SOLO_DESCRIPTION"] = "Não abre nada enquanto você es
 L["AUTOMATED_OPENING_WITH_FISHING_POLE"] = "Com Vara de Pescar Equipada"
 L["AUTOMATED_OPENING_WITH_FISHING_POLE_DESCRIPTION"] =
 	"Continua abrindo enquanto você tiver uma vara de pescar equipada. Deixe desligado para não abrir nada enquanto pesca."
+L["AUTOMATED_OPENING_MIN_FREE_SLOTS"] = "Mínimo de Espaços Livres nas Bolsas"
+L["AUTOMATED_OPENING_MIN_FREE_SLOTS_DESCRIPTION"] =
+	"Não abre nada enquanto você tiver menos espaços livres nas bolsas que este número, para que o que sair tenha espaço. Abaixo dele, o Saque Rápido também mantém a janela de saque aberta."
 
 -- Lockboxes
 -- Arguments: the game's own name for the Rogue class, then for the Lockpicking skill.

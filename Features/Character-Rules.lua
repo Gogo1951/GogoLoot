@@ -231,32 +231,3 @@ function ns.CharacterRuleVerdict(itemInformation, itemLink, rules, classFile)
 	end
 	return deciding and ns.CHARACTER_RULE_UNWANTED or ns.CHARACTER_RULE_WANTED, group, row
 end
-
---------------------------------------------------------------------------------
--- Saved Rules From Before the Checkbox Lists
---------------------------------------------------------------------------------
-
---[[
-    MIGRATION (remove after 2026-12-16): Include Bind on Pickup moved to the
-    Automated Rolls panel, for every character at once, and the max-level box
-    became Automatically Greed on Low-Level Gear. Everything Else's own Up to
-    Quality went too: it fought the In Party and In Raid quality, which now
-    caps Character Rules as well (maintainer, 2026-11-15). Every character's
-    retired keys go.
-]]
-function ns.DropRetiredCharacterRuleKeys()
-	for _, data in pairs((ns.db and ns.db.sv and ns.db.sv.char) or {}) do
-		local rules = type(data) == "table" and data.characterRules
-		if type(rules) == "table" and type(rules.unwanted) == "table" then
-			rules.unwanted.bindOnPickup = nil
-			rules.unwanted.greedBindOnEquipAtMaxLevel = nil
-			rules.unwanted.threshold = nil
-			if next(rules.unwanted) == nil then
-				rules.unwanted = nil
-			end
-			if next(rules) == nil then
-				data.characterRules = nil
-			end
-		end
-	end
-end

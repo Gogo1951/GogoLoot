@@ -198,6 +198,11 @@ L["MENU_OPEN_NOW_DESCRIPTION"] =
 	"Открывает контейнеры, ждущие в сумках, прямо сейчас, по одному. Потом Автооткрытие снова ждёт."
 L["MINIMAP_ANNOUNCEMENTS_DESCRIPTION"] =
 	"Публикует в чате итоги обменов, получателей добычи, раздачу и рейдовые броски."
+-- The Loot Announcements flyout's switch labels, each its options caption without the leading Enable.
+L["MENU_ANNOUNCE_TRADE"] = "Оповещения об обмене"
+L["MENU_ANNOUNCE_DESTINATIONS"] = "Оповещения о получателях"
+L["MENU_ANNOUNCE_HAND_OUTS_AUTO"] = "Оповещения об автоматической раздаче"
+L["MENU_ANNOUNCE_HAND_OUTS_MANUAL"] = "Оповещения о ручной раздаче"
 --[[
     The menu's read-back of each group context's roll, on the right of its
     Party or Raid row. Arguments: the roll, then the highest quality it rolls
@@ -224,8 +229,6 @@ L["MENU_RECENT_ROLLS"] = "Недавние броски"
 -- How many rolls Recent Rolls holds, on its row's right. Argument: the count.
 L["MENU_RECENT_ROLLS_COUNT_ONE"] = "Броски: %d"
 L["MENU_RECENT_ROLLS_COUNT"] = "Броски: %d"
--- The row after Recent Rolls in Automated Rolls, which opens Options at the Loot Roll Sanity Check.
-L["MENU_SANITY_CHECK"] = "Проверка"
 -- The player, in Recent Rolls, in place of their own name.
 L["MENU_ROLL_AUDIT_YOU"] = "Вы"
 -- An item's winner and their roll. Arguments: the winner's name, the game's word for the roll (Need, Greed).
@@ -785,6 +788,19 @@ L["LOOT_TOASTS_BLIZZARD_ROLL_WON_ENABLE"] =
 	"Включить стандартное окно Blizzard о победе в розыгрыше"
 L["LOOT_TOASTS_BLIZZARD_ROLL_WON_DESCRIPTION"] =
 	"Показывает собственное окно игры, когда вы выигрываете розыгрыш, рядом с уведомлениями. Если выключено, о выигрыше сообщают только уведомления."
+L["LOOT_TOASTS_BLIZZARD_ROLL_WON_MENU"] = "Окно победы в розыгрыше"
+L["LOOT_TOASTS_BLIZZARD_LOOT_RECEIVED_ENABLE"] =
+	"Включить стандартное окно Blizzard о полученной добыче"
+L["LOOT_TOASTS_BLIZZARD_LOOT_RECEIVED_DESCRIPTION"] =
+	'Показывает собственное окно игры "Получено" для предметов, денег и валюты, которые вы получаете, рядом с уведомлениями. Если выключено, о полученном сообщают только уведомления.'
+L["LOOT_TOASTS_BLIZZARD_LOOT_RECEIVED_MENU"] = "Окно полученной добычи"
+L["LOOT_TOASTS_BLIZZARD_BOSS_LOOT_ENABLE"] =
+	"Включить стандартный баннер Blizzard с добычей босса"
+L["LOOT_TOASTS_BLIZZARD_BOSS_LOOT_DESCRIPTION"] =
+	"Перечисляет каждый предмет и того, кто его получил, под баннером игры, когда босс погибает, рядом с уведомлениями. Если выключено, баннер показывает только имя босса."
+L["LOOT_TOASTS_BLIZZARD_BOSS_LOOT_MENU"] = "Баннер добычи босса"
+-- The Roll Messages flyout's section of switches for the game's own loot windows.
+L["MENU_BLIZZARD_POPUPS"] = "Окна Blizzard"
 -- The dropdown beside Enable Loot Toasts: the game's Item Loot and Money Loot chat settings for the General tab.
 L["LOOT_TOASTS_STANDARD_MESSAGES_DISABLE"] =
 	"Отключить стандартные сообщения о добыче"
@@ -964,6 +980,9 @@ L["AUTOMATED_OPENING_ONLY_SOLO_DESCRIPTION"] =
 L["AUTOMATED_OPENING_WITH_FISHING_POLE"] = "С экипированной удочкой"
 L["AUTOMATED_OPENING_WITH_FISHING_POLE_DESCRIPTION"] =
 	"Продолжает открывать, пока у вас экипирована удочка. Оставьте выключенным, чтобы ничего не открывалось во время рыбалки."
+L["AUTOMATED_OPENING_MIN_FREE_SLOTS"] = "Минимум свободных ячеек"
+L["AUTOMATED_OPENING_MIN_FREE_SLOTS_DESCRIPTION"] =
+	"Ничего не открывает, пока свободных ячеек в сумках меньше этого числа, чтобы всему содержимому хватило места. Ниже этого порога Быстрый сбор тоже оставляет окно добычи открытым."
 
 -- Lockboxes
 -- Arguments: the game's own name for the Rogue class, then for the Lockpicking skill.
@@ -1221,11 +1240,11 @@ L["LOOT_MASTER_EMPTY"] =
 L["LOOT_MASTER_STATE_PAUSED"] = "Пауза."
 L["LOOT_MASTER_STATE_ROLL_ALL"] = "Разыгрываем все: осталось %d."
 L["LOOT_MASTER_STATE_ONE_AT_A_TIME"] = "По одному розыгрышу за раз."
-L["LOOT_MASTER_STATE_WAITING"] = "Ждут розыгрыша: %d."
+L["LOOT_MASTER_STATE_WAITING"] = "%d шт. в ожидании розыгрыша."
 -- The foot of the Roll List. Arguments: how many items, then the time left on the soonest trade clock.
-L["LOOT_MASTER_FOOTER"] = "Раздать: %d."
+L["LOOT_MASTER_FOOTER"] = "%d шт. к раздаче."
 L["LOOT_MASTER_FOOTER_CLOCK"] =
-	"Раздать: %d, ближайший срок обмена истекает через %s."
+	"%d шт. к раздаче, ближайший срок обмена истекает через %s."
 L["LOOT_MASTER_ALT_CLICK_HINT"] =
 	"Alt + левый клик по предмету в сумке, чтобы добавить его."
 

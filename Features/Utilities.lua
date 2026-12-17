@@ -96,6 +96,53 @@ end
 -- Classic Era and TBC Anniversary have only the legacy global, which returns the same table.
 ns.GetItemStats = C_Item.GetItemStats or GetItemStats
 
+-- An item's bag-family bit field; nil on a client with neither call.
+ns.GetItemFamily = C_Item.GetItemFamily or GetItemFamily
+
+--[[
+    Whether the player has a keyring, its call picked once at load, C_ActionBar
+    first. MoP Classic still defines KEYRING_CONTAINER but has no keyring.
+]]
+if not KEYRING_CONTAINER then
+	ns.HasKeyring = function()
+		return false
+	end
+elseif C_ActionBar and C_ActionBar.ShouldShowKeyring then
+	ns.HasKeyring = function()
+		return C_ActionBar.ShouldShowKeyring() and true or false
+	end
+elseif IsKeyRingEnabled then
+	ns.HasKeyring = function()
+		return IsKeyRingEnabled() and true or false
+	end
+else
+	ns.HasKeyring = function()
+		return false
+	end
+end
+
+-- Adds a chat filter; nil on a client with neither the ChatFrameUtil table nor the legacy global.
+ns.AddMessageEventFilter = (ChatFrameUtil and ChatFrameUtil.AddMessageEventFilter) or ChatFrame_AddMessageEventFilter
+
+--[[
+    Runs callback(tooltip) after the game fills an item tooltip. WoW Forever
+    has TooltipDataProcessor; the Classic engines hook OnTooltipSetItem on the
+    game's two item tooltips, each only where it has that script.
+]]
+---@param callback function
+---@return nil
+function ns.HookItemTooltips(callback)
+	if TooltipDataProcessor and TooltipDataProcessor.AddTooltipPostCall and Enum and Enum.TooltipDataType then
+		TooltipDataProcessor.AddTooltipPostCall(Enum.TooltipDataType.Item, callback)
+		return
+	end
+	for _, tooltip in ipairs({ GameTooltip, ItemRefTooltip }) do
+		if tooltip and tooltip.HookScript and tooltip.HasScript and tooltip:HasScript("OnTooltipSetItem") then
+			tooltip:HookScript("OnTooltipSetItem", callback)
+		end
+	end
+end
+
 -- WoW Forever can hand over a unit's identity as a secret in combat: it can't be compared or matched.
 ns.IsSecretValue = issecretvalue or function()
 	return false

@@ -125,7 +125,7 @@ ns.eventHandlers = {}
 --[[
     The exported single source of truth for every event the add-on registers.
     Core's dispatcher fans out from ns.eventHandlers, and the diagnostics Event
-    Registration probe (Diagnostics/Code-Reports.lua) reads THIS list, so the probe
+    Registration probe (Diagnostics/Diagnostics-Kit.lua) reads THIS list, so the probe
     can never drift from the events the add-on actually uses — including
     on-demand, self-unregistering ones like the item lists'
     GET_ITEM_INFO_RECEIVED watcher, which would be absent from the live handler
@@ -288,13 +288,18 @@ end)
 
 --[[
     Character Rules lists the account's characters from their char sections and
-    colors each by the class saved here. It also keeps a character with no rules
-    in that list: AceDB drops an empty char section at logout.
+    colors each by the class saved here, naming it in the form for the sex saved
+    beside it. It also keeps a character with no rules in that list: AceDB drops
+    an empty char section at logout.
 ]]
 local function RecordCharacterClass()
 	local _, classFile = UnitClass("player")
 	if classFile then
 		ns.db.char.classFile = classFile
+	end
+	local sex = UnitSex("player")
+	if type(sex) == "number" then
+		ns.db.char.sex = sex
 	end
 end
 
@@ -361,64 +366,6 @@ local function PruneOtherClientCharacters()
 	for _, namespace in pairs(sv.namespaces or {}) do
 		if type(namespace) == "table" then
 			PruneSavedTable(namespace, realmClient, profilesInUse)
-		end
-	end
-end
-
---[[
-    MIGRATION (remove after 2026-12-16): the mini-map button's position and
-    its Enable Mini-map Button preference moved from ns.db.global.minimap to
-    ns.db.profile.minimap, since GogoLoot keeps the Simple save model (Style
-    Guide → MINIMAP BUTTON → Building the Button). The old table is copied to
-    every saved profile that has none of its own, so no button moves, then
-    dropped; with it gone, this does nothing on later loads.
-]]
----@return nil
-local function MoveMinimapPositionToProfile()
-	local sv = ns.db.sv
-	local old = sv and type(sv.global) == "table" and sv.global.minimap
-	if type(old) ~= "table" then
-		return
-	end
-	local current = ns.db.profile.minimap
-	if next(current) == nil then
-		for key, value in pairs(old) do
-			current[key] = value
-		end
-	end
-	for _, profile in pairs(sv.profiles or {}) do
-		if type(profile) == "table" and profile.minimap == nil then
-			local copy = {}
-			for key, value in pairs(old) do
-				copy[key] = value
-			end
-			profile.minimap = copy
-		end
-	end
-	sv.global.minimap = nil
-end
-
---[[
-    MIGRATION (remove after 2026-12-16): Include Bind on Pickup split from one
-    switch, rollBindOnPickup, into one per group context, rollBindOnPickupParty
-    and rollBindOnPickupRaid. Every saved profile that set the old switch gets
-    its value in both, so nothing rolls differently, and the old key is
-    dropped; with it gone, this does nothing on later loads.
-]]
----@return nil
-local function SplitBindOnPickupByContext()
-	local sv = ns.db.sv
-	for _, profile in pairs(sv and sv.profiles or {}) do
-		--[[
-		    The old key survives only on a profile never split, so the new keys
-		    hold nothing the player chose: on the active profile they are
-		    AceDB's defaults, already written into the table by the time this
-		    runs. Copy unconditionally.
-		]]
-		if type(profile) == "table" and profile.rollBindOnPickup ~= nil then
-			profile.rollBindOnPickupParty = profile.rollBindOnPickup
-			profile.rollBindOnPickupRaid = profile.rollBindOnPickup
-			profile.rollBindOnPickup = nil
 		end
 	end
 end
@@ -547,9 +494,6 @@ local function OnAddonLoaded(loadedAddonName)
 	TakeOverOpenSesame()
 	RebuildEmptyItemLists()
 	RecordCharacterClass()
-	ns.DropRetiredCharacterRuleKeys() -- MIGRATION (remove after 2026-12-16)
-	MoveMinimapPositionToProfile() -- MIGRATION (remove after 2026-12-16)
-	SplitBindOnPickupByContext() -- MIGRATION (remove after 2026-12-16)
 	for _, msg in ipairs({ "OnProfileChanged", "OnProfileReset", "OnProfileCopied" }) do
 		ns.db.RegisterCallback(ns, msg, "ApplyProfile")
 	end

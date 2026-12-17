@@ -56,9 +56,11 @@ Kit.REMOVE_ICON_WIDTH = 0.25 -- a list row's remove column, sized to its icon
 Kit.TAG_WIDTH = 0.55 -- a list row's one-word silver tag
 Kit.SPEAKER_WIDTH = 0.15 -- a sound preview, past the row's end
 Kit.TREE_PIXELS = 176 -- a tree group's sidebar, in points (Spacing Scale: past 128, a multiple of 16)
+Kit.TREE_ROW_HEIGHT = 32 -- a tree row, in points: the body's row pitch, a 26-point control, 3 in its row group and 3 between rows
 Kit.TREE_ROW_WIDTH = 2.5 -- what a tree group's pane has left beside its sidebar
 Kit.TREE_LABEL_WIDTH = 1.2
 Kit.TREE_CONTROL_WIDTH = Kit.TREE_ROW_WIDTH - Kit.TREE_LABEL_WIDTH
+Kit.NUMBER_WIDTH = 0.4 -- a number field, 68 points: three digits and the check mark, never stretched to its column
 
 ns.OPTIONS_ROW_WIDTH = Kit.ROW_WIDTH
 ns.OPTIONS_LABEL_WIDTH = Kit.LABEL_WIDTH
@@ -1072,6 +1074,59 @@ do
 	AceGUI:RegisterWidgetType(Kit.ITEM_LINK_WIDGET, Constructor, 1)
 end
 
+--[[
+    The number field: AceGUI's EditBox with the number right-aligned 8 points in
+    from the border on both sides, the inset of a window's text field. AceGUI's
+    40-point OKAY button, which pops up inside the box and covers what's typed,
+    is replaced by a 16-point check mark 4 points in from the right edge, shown
+    only while typing, with the right inset grown to 28 while it shows. Enter or
+    the check mark saves. An input whose dialogControl is this type gets it, at
+    width Kit.NUMBER_WIDTH.
+
+    Its own type, built on AceGUI's EditBox constructor: created fresh and only
+    ever recycled under this type, so the EditBox every add-on shares is never
+    touched.
+]]
+Kit.NUMBER_BOX_WIDGET = ADDON_NAME .. "_NumberBox"
+
+do
+	local INSET = 8
+	local INSET_TYPING = 28 -- the check mark's 16, its 4 from the edge, and 8 to the number
+	local CHECK = "Interface/Buttons/UI-CheckBox-Check"
+
+	local function Save(check)
+		local editbox = check.obj.editbox
+		editbox:ClearFocus()
+		editbox:GetScript("OnEnterPressed")(editbox)
+	end
+
+	local function Constructor()
+		local widget = AceGUI.WidgetRegistry.EditBox()
+		widget.type = Kit.NUMBER_BOX_WIDGET
+		local editbox = widget.editbox
+		editbox:SetJustifyH("RIGHT")
+		local check = CreateFrame("Button", nil, editbox)
+		check:SetSize(16, 16)
+		check:SetPoint("RIGHT", -4, 0)
+		check:SetNormalTexture(CHECK)
+		check:SetHighlightTexture(CHECK, "ADD")
+		check:SetScript("OnClick", Save)
+		check:Hide()
+		check.obj = widget
+		-- AceGUI shows and hides widget.button as typing starts and saves, then sets the insets: both land here.
+		widget.button:Hide()
+		widget.button = check
+		local setInsets = editbox.SetTextInsets
+		function editbox.SetTextInsets(box)
+			setInsets(box, INSET, check:IsShown() and INSET_TYPING or INSET, 3, 3)
+		end
+		editbox:SetTextInsets()
+		return widget
+	end
+
+	AceGUI:RegisterWidgetType(Kit.NUMBER_BOX_WIDGET, Constructor, 1)
+end
+
 local REMOVE_ICON = "Interface/Buttons/UI-GroupLoot-Pass-Up"
 
 local function CarriedItemChoices(sourceTable)
@@ -1329,13 +1384,97 @@ function Kit.SubPanelTitle(parentName, name)
 end
 
 --[[
-    A tree group's sidebar width, and the pane it opens on: home() returns the
-    group key to select (the current character), at registration and again
-    every time the panel closes, so it always reopens there.
+    Tree rows are the body's own row pitch, Kit.TREE_ROW_HEIGHT, name and icon
+    centered; AceGUI's are 18 tall, the name 2 above the middle. AceGUI fits
+    floor((height - 20) / 18) rows in the sidebar and scrolls by that count, so
+    a list too long to fit at our height keeps AceGUI's 18.
+
+    Post-hooked on AceConfigDialog:FeedGroup, which builds every tree: only the
+    TreeGroup it just added for this add-on's panel gets its RefreshTree
+    wrapped, never AceGUI's shared widget type or the library. AceGUI pools its
+    widgets across add-ons, so the wrapper checks the tree's appName on every
+    call, and any other add-on's tree gets its stock height back. Every add-on
+    with the kit embeds its own copy, and a pooled tree can carry one wrapper
+    from each, so each copy lists its trees on the widget under one shared key
+    and every wrapper reads the whole list: the outermost never resets a tree
+    another copy owns.
+]]
+local ACE_TREE_ROW_HEIGHT = 18
+local TREE_WRAPPED = ADDON_NAME .. "_TreeRows" -- marks a tree this copy of the kit has wrapped
+local TREE_OWNERS = "OptionsKit_TreeRowOwners" -- on the widget, shared by every copy: registry name → its status table
+local treeStatus = {} -- registry name → its tree's status table
+
+local function CenterVertically(region)
+	for i = 1, region:GetNumPoints() do
+		local point, relativeTo, relativePoint, x = region:GetPoint(i)
+		if point == "LEFT" then
+			region:SetPoint(point, relativeTo, relativePoint, x, 0)
+		end
+	end
+end
+
+local function OurTree(tree)
+	local appName = tree:GetUserData("appName")
+	return appName and treeStatus[appName] == tree.status
+end
+
+-- Whether any copy of the kit owns the tree as it's drawn now.
+local function KitTree(tree)
+	local appName, owners = tree:GetUserData("appName"), tree[TREE_OWNERS]
+	return appName and owners and owners[appName] == tree.status
+end
+
+-- Whether every line fits the sidebar at our height; AceGUI re-points name and icon on every refresh.
+local function TallRowsFit(tree)
+	local height = (tree.treeframe:GetHeight() or 0) - 20
+	return #tree.lines * Kit.TREE_ROW_HEIGHT <= height
+end
+
+local function WrapRefresh(tree)
+	local refresh = tree.RefreshTree
+	tree[TREE_WRAPPED] = true
+	tree.RefreshTree = function(self, ...)
+		refresh(self, ...)
+		local tall = KitTree(self) and TallRowsFit(self)
+		for _, button in ipairs(self.buttons) do
+			button:SetHeight(tall and Kit.TREE_ROW_HEIGHT or ACE_TREE_ROW_HEIGHT)
+			if tall then
+				CenterVertically(button.text)
+				CenterVertically(button.icon)
+			end
+		end
+	end
+end
+
+local function StyleTree(_, appName, _, container)
+	if not treeStatus[appName] or type(container) ~= "table" then
+		return
+	end
+	for _, child in ipairs(container.children or {}) do
+		if child.type == "TreeGroup" and OurTree(child) then
+			child[TREE_OWNERS] = child[TREE_OWNERS] or {}
+			child[TREE_OWNERS][appName] = treeStatus[appName]
+			if not child[TREE_WRAPPED] then
+				WrapRefresh(child)
+				child:RefreshTree()
+			end
+		end
+	end
+end
+
+--[[
+    A tree group's sidebar width, its rows, and the pane it opens on: home()
+    returns the group key to select (the current character), at registration
+    and again every time the panel closes, so it always reopens there.
 ]]
 function Kit.PrepareTree(key, home)
-	local status = AceConfigDialog:GetStatusTable(ns.OPTIONS_REGISTRY[key])
+	local registryName = ns.OPTIONS_REGISTRY[key]
+	local status = AceConfigDialog:GetStatusTable(registryName)
 	status.groups = status.groups or {}
+	if not next(treeStatus) then
+		hooksecurefunc(AceConfigDialog, "FeedGroup", StyleTree)
+	end
+	treeStatus[registryName] = status.groups
 	status.groups.treewidth = Kit.TREE_PIXELS
 	status.groups.selected = home()
 	local panel = panels[key]

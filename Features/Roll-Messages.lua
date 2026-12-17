@@ -59,7 +59,6 @@ function ns.OnRollWon(winnerName, itemLink, rollText)
 	end
 end
 
-local AddMessageEventFilter = (ChatFrameUtil and ChatFrameUtil.AddMessageEventFilter) or ChatFrame_AddMessageEventFilter
-if AddMessageEventFilter then
-	AddMessageEventFilter("CHAT_MSG_LOOT", FilterRollChatter)
+if ns.AddMessageEventFilter then
+	ns.AddMessageEventFilter("CHAT_MSG_LOOT", FilterRollChatter)
 end

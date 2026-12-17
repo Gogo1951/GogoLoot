@@ -181,6 +181,11 @@ L["MENU_OPEN_NOW_COUNT"] = "%d 個容器"
 L["MENU_OPEN_NOW_DESCRIPTION"] = "立即逐一開啟背包中等待的容器。之後自動開啟會恢復暫停。"
 L["MINIMAP_ANNOUNCEMENTS_DESCRIPTION"] =
 	"將交易摘要、戰利品去向、分配結果和團隊擲骰發送到聊天頻道。"
+-- The Loot Announcements flyout's switch labels, each its options caption without the leading Enable.
+L["MENU_ANNOUNCE_TRADE"] = "交易通報"
+L["MENU_ANNOUNCE_DESTINATIONS"] = "戰利品去向通報"
+L["MENU_ANNOUNCE_HAND_OUTS_AUTO"] = "自動分配通報"
+L["MENU_ANNOUNCE_HAND_OUTS_MANUAL"] = "手動分配通報"
 --[[
     The menu's read-back of each group context's roll, on the right of its
     Party or Raid row. Arguments: the roll, then the highest quality it rolls
@@ -207,8 +212,6 @@ L["MENU_RECENT_ROLLS"] = "最近擲骰"
 -- How many rolls Recent Rolls holds, on its row's right. Argument: the count.
 L["MENU_RECENT_ROLLS_COUNT_ONE"] = "%d 次擲骰"
 L["MENU_RECENT_ROLLS_COUNT"] = "%d 次擲骰"
--- The row after Recent Rolls in Automated Rolls, which opens Options at the Loot Roll Sanity Check.
-L["MENU_SANITY_CHECK"] = "擲骰檢查"
 -- The player, in Recent Rolls, in place of their own name.
 L["MENU_ROLL_AUDIT_YOU"] = "你"
 -- An item's winner and their roll. Arguments: the winner's name, the game's word for the roll (Need, Greed).
@@ -723,6 +726,17 @@ L["LOOT_TOASTS_TOOLTIPS_DESCRIPTION"] =
 L["LOOT_TOASTS_BLIZZARD_ROLL_WON_ENABLE"] = "啟用暴雪預設擲骰獲勝視窗"
 L["LOOT_TOASTS_BLIZZARD_ROLL_WON_DESCRIPTION"] =
 	"擲骰獲勝時，在拾取提示旁顯示遊戲內建的視窗。關閉時只有拾取提示會告訴你贏得了什麼。"
+L["LOOT_TOASTS_BLIZZARD_ROLL_WON_MENU"] = "擲骰獲勝視窗"
+L["LOOT_TOASTS_BLIZZARD_LOOT_RECEIVED_ENABLE"] = "啟用暴雪預設獲得物品視窗"
+L["LOOT_TOASTS_BLIZZARD_LOOT_RECEIVED_DESCRIPTION"] =
+	'獲得物品、金錢和貨幣時，在拾取提示旁顯示遊戲內建的"你獲得了"視窗。關閉時只有拾取提示會告訴你獲得了什麼。'
+L["LOOT_TOASTS_BLIZZARD_LOOT_RECEIVED_MENU"] = "獲得物品視窗"
+L["LOOT_TOASTS_BLIZZARD_BOSS_LOOT_ENABLE"] = "啟用暴雪預設首領戰利品橫幅"
+L["LOOT_TOASTS_BLIZZARD_BOSS_LOOT_DESCRIPTION"] =
+	"首領死亡時，在拾取提示旁於遊戲橫幅下列出每件物品及獲得者。關閉時橫幅只顯示首領名字。"
+L["LOOT_TOASTS_BLIZZARD_BOSS_LOOT_MENU"] = "首領戰利品橫幅"
+-- The Roll Messages flyout's section of switches for the game's own loot windows.
+L["MENU_BLIZZARD_POPUPS"] = "暴雪視窗"
 -- The dropdown beside Enable Loot Toasts: the game's Item Loot and Money Loot chat settings for the General tab.
 L["LOOT_TOASTS_STANDARD_MESSAGES_DISABLE"] = "停用標準拾取訊息"
 L["LOOT_TOASTS_STANDARD_MESSAGES_ENABLE"] = "啟用標準拾取訊息"
@@ -887,6 +901,9 @@ L["AUTOMATED_OPENING_ONLY_SOLO_DESCRIPTION"] = "在隊伍或團隊中時不開�
 L["AUTOMATED_OPENING_WITH_FISHING_POLE"] = "裝備釣竿時"
 L["AUTOMATED_OPENING_WITH_FISHING_POLE_DESCRIPTION"] =
 	"裝備釣竿時也繼續開啟。保持關閉則在釣魚時暫停開啟。"
+L["AUTOMATED_OPENING_MIN_FREE_SLOTS"] = "最少空背包欄位"
+L["AUTOMATED_OPENING_MIN_FREE_SLOTS_DESCRIPTION"] =
+	"空背包欄位少於此數量時暫停開啟，好讓開出的物品有地方放。低於此數量時，快速拾取也會讓拾取視窗保持開啟。"
 
 -- Lockboxes
 -- Arguments: the game's own name for the Rogue class, then for the Lockpicking skill.

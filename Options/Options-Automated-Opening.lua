@@ -20,7 +20,19 @@ local function AutomatedOpeningOff()
 end
 
 local function PausedExample()
-	return ns.OptionsPrintedLine(L["MESSAGE_OPENING_PAUSED"]:format(ns.MIN_FREE_SLOTS))
+	return ns.OptionsPrintedLine(L["MESSAGE_OPENING_PAUSED"]:format(ns.MinFreeSlots()))
+end
+
+-- A function, so the description names the count the dropdown holds now.
+local function Description()
+	return L["AUTOMATED_OPENING_DESCRIPTION"]:format(ns.MinFreeSlots())
+end
+
+-- The dropdown's choices: each count from MIN_FREE_SLOTS_LOWEST to MIN_FREE_SLOTS_HIGHEST, in order.
+local freeSlotValues, freeSlotSorting = {}, {}
+for count = ns.MIN_FREE_SLOTS_LOWEST, ns.MIN_FREE_SLOTS_HIGHEST do
+	freeSlotValues[count] = tostring(count)
+	freeSlotSorting[#freeSlotSorting + 1] = count
 end
 
 --------------------------------------------------------------------------------
@@ -33,7 +45,7 @@ function ns.BuildAutomatedOpeningOptions()
 		type = "group",
 		name = L["TAB_AUTOMATED_OPENING"],
 		args = {
-			description = Kit.Desc(L["AUTOMATED_OPENING_DESCRIPTION"]:format(ns.MIN_FREE_SLOTS), 1),
+			description = Kit.Desc(Description, 1),
 			spacerAfterDesc = Kit.Spacer(2),
 			autoOpen = ns.FeatureSwitch("autoOpen", 3),
 			outsideInstancesRow = Kit.SubToggleRow(4, AutomatedOpeningOff, {
@@ -75,7 +87,18 @@ function ns.BuildAutomatedOpeningOptions()
 					ns.RefreshSettings()
 				end,
 			}),
-			pausedExampleRow = Kit.Example(7, AutomatedOpeningOff, PausedExample),
+			minFreeSlotsRow = Kit.SubLabelRow(7, AutomatedOpeningOff, L["AUTOMATED_OPENING_MIN_FREE_SLOTS"], {
+				type = "select",
+				desc = L["AUTOMATED_OPENING_MIN_FREE_SLOTS_DESCRIPTION"],
+				style = "dropdown",
+				values = freeSlotValues,
+				sorting = freeSlotSorting,
+				get = ns.MinFreeSlots,
+				set = Kit.Set("profile", "autoOpenMinFreeSlots", function()
+					ns.ScheduleOpeningScan(true)
+				end),
+			}),
+			pausedExampleRow = Kit.Example(8, AutomatedOpeningOff, PausedExample),
 		},
 	}
 end

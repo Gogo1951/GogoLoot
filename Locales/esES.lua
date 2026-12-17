@@ -187,6 +187,11 @@ L["MENU_OPEN_NOW_DESCRIPTION"] =
 	"Abre ahora, de uno en uno, los contenedores que esperan en tus bolsas. Después, Apertura automática vuelve a esperar."
 L["MINIMAP_ANNOUNCEMENTS_DESCRIPTION"] =
 	"Publica en el chat los resúmenes de comercio, los destinos del botín, los repartos y las tiradas de banda."
+-- The Loot Announcements flyout's switch labels, each its options caption without the leading Enable.
+L["MENU_ANNOUNCE_TRADE"] = "Anuncios de comercio"
+L["MENU_ANNOUNCE_DESTINATIONS"] = "Anuncios de destino"
+L["MENU_ANNOUNCE_HAND_OUTS_AUTO"] = "Anuncios de reparto automático"
+L["MENU_ANNOUNCE_HAND_OUTS_MANUAL"] = "Anuncios de reparto manual"
 --[[
     The menu's read-back of each group context's roll, on the right of its
     Party or Raid row. Arguments: the roll, then the highest quality it rolls
@@ -213,8 +218,6 @@ L["MENU_RECENT_ROLLS"] = "Tiradas recientes"
 -- How many rolls Recent Rolls holds, on its row's right. Argument: the count.
 L["MENU_RECENT_ROLLS_COUNT_ONE"] = "%d tirada"
 L["MENU_RECENT_ROLLS_COUNT"] = "%d tiradas"
--- The row after Recent Rolls in Automated Rolls, which opens Options at the Loot Roll Sanity Check.
-L["MENU_SANITY_CHECK"] = "Comprobación"
 -- The player, in Recent Rolls, in place of their own name.
 L["MENU_ROLL_AUDIT_YOU"] = "Tú"
 -- An item's winner and their roll. Arguments: the winner's name, the game's word for the roll (Need, Greed).
@@ -688,7 +691,7 @@ L["ANNOUNCEMENTS_ENABLE_DESCRIPTION"] =
 
 -- Trade Announcements
 L["TRADE_DESCRIPTION"] = "Publica un resumen de cada comercio completado, con sus objetos, encantamientos y oro."
-L["TRADE_ENABLE"] = "Activar Anuncios de comercio"
+L["TRADE_ENABLE"] = "Activar anuncios de comercio"
 L["TRADE_ENABLE_DESCRIPTION"] =
 	"Publica un resumen al completar un comercio. La casilla Anunciar de la ventana de comercio es este mismo interruptor."
 L["TRADE_CONDITION_DESCRIPTION"] =
@@ -743,6 +746,17 @@ L["LOOT_TOASTS_TOOLTIPS_DESCRIPTION"] =
 L["LOOT_TOASTS_BLIZZARD_ROLL_WON_ENABLE"] = "Activar la ventana predeterminada de Blizzard del ganador de la tirada"
 L["LOOT_TOASTS_BLIZZARD_ROLL_WON_DESCRIPTION"] =
 	"Muestra la ventana propia del juego cuando ganas una tirada, junto a tus avisos. Desactivado, solo los avisos te dicen qué ganaste."
+L["LOOT_TOASTS_BLIZZARD_ROLL_WON_MENU"] = "Ventana del ganador de la tirada"
+L["LOOT_TOASTS_BLIZZARD_LOOT_RECEIVED_ENABLE"] = "Activar la ventana predeterminada de Blizzard de botín recibido"
+L["LOOT_TOASTS_BLIZZARD_LOOT_RECEIVED_DESCRIPTION"] =
+	'Muestra la ventana "Has recibido" del juego para los objetos, el dinero y las monedas que obtienes, junto a tus avisos. Desactivado, solo los avisos te dicen qué obtuviste.'
+L["LOOT_TOASTS_BLIZZARD_LOOT_RECEIVED_MENU"] = "Ventana de botín recibido"
+L["LOOT_TOASTS_BLIZZARD_BOSS_LOOT_ENABLE"] = "Activar el estandarte de botín de jefe predeterminado de Blizzard"
+L["LOOT_TOASTS_BLIZZARD_BOSS_LOOT_DESCRIPTION"] =
+	"Muestra cada objeto y quién lo obtuvo bajo el estandarte del juego cuando muere un jefe, junto a tus avisos. Desactivado, el estandarte solo muestra el nombre del jefe."
+L["LOOT_TOASTS_BLIZZARD_BOSS_LOOT_MENU"] = "Estandarte de botín de jefe"
+-- The Roll Messages flyout's section of switches for the game's own loot windows.
+L["MENU_BLIZZARD_POPUPS"] = "Ventanas de Blizzard"
 -- The dropdown beside Enable Loot Toasts: the game's Item Loot and Money Loot chat settings for the General tab.
 L["LOOT_TOASTS_STANDARD_MESSAGES_DISABLE"] = "Desactivar mensajes de botín estándar"
 L["LOOT_TOASTS_STANDARD_MESSAGES_ENABLE"] = "Activar mensajes de botín estándar"
@@ -912,6 +926,9 @@ L["AUTOMATED_OPENING_ONLY_SOLO_DESCRIPTION"] = "No abre nada mientras estás en 
 L["AUTOMATED_OPENING_WITH_FISHING_POLE"] = "Con caña de pescar equipada"
 L["AUTOMATED_OPENING_WITH_FISHING_POLE_DESCRIPTION"] =
 	"Sigue abriendo mientras tienes una caña de pescar equipada. Déjalo desactivado para no abrir nada mientras pescas."
+L["AUTOMATED_OPENING_MIN_FREE_SLOTS"] = "Mínimo de huecos libres en las bolsas"
+L["AUTOMATED_OPENING_MIN_FREE_SLOTS_DESCRIPTION"] =
+	"No abre nada mientras te queden menos huecos libres en las bolsas que este número, para que lo que salga tenga sitio. Por debajo, Despojo rápido también deja abierta la ventana de botín."
 
 -- Lockboxes
 -- Arguments: the game's own name for the Rogue class, then for the Lockpicking skill.

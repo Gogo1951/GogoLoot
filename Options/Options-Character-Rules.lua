@@ -56,6 +56,30 @@ local function GetCharacterClassFile(characterKey)
 	return type(data) == "table" and data.classFile or nil
 end
 
+-- UnitSex's number (3 is female); nil for a character not logged in since that was recorded.
+---@param characterKey string
+---@return number|nil
+local function GetCharacterSex(characterKey)
+	if characterKey == ns.db.keys.char then
+		return UnitSex("player")
+	end
+	local characters = ns.db.sv.char
+	local data = characters and characters[characterKey]
+	return type(data) == "table" and data.sex or nil
+end
+
+-- Class names change with sex in several locales (Krieger, Kriegerin); with none saved, the male form.
+---@param classFile string|nil
+---@param sex number|nil
+---@return string|nil
+local function GetClassName(classFile, sex)
+	if not classFile then
+		return nil
+	end
+	local female = sex == 3 and LOCALIZED_CLASS_NAMES_FEMALE and LOCALIZED_CLASS_NAMES_FEMALE[classFile]
+	return female or (LOCALIZED_CLASS_NAMES_MALE and LOCALIZED_CLASS_NAMES_MALE[classFile])
+end
+
 ---@param characterKey string
 ---@return string
 local function GetCharacterDisplayName(characterKey)
@@ -144,7 +168,7 @@ local function BuildCharacterArgs(characterKey)
 	local order = 1
 
 	local classFile = ClassFile()
-	local className = classFile and LOCALIZED_CLASS_NAMES_MALE and LOCALIZED_CLASS_NAMES_MALE[classFile]
+	local className = GetClassName(classFile, GetCharacterSex(characterKey))
 	if className then
 		args.classLine =
 			Kit.Header(L["CHARACTER_RULES_CLASS"]:format((ns.GetClassColor(classFile) or "") .. className .. "|r"), 0)

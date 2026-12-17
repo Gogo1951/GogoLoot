@@ -69,9 +69,9 @@ Sample Messages
 
 | Action | Effect |
 | --- | --- |
-| Hover or Left-Click | Opens the mini-map menu |
+| Left-Click, or rest your cursor on it | Opens the mini-map menu |
 
-The menu switches each feature on or off, shows what Automated Rolls rolls in a party and in a raid, sets how roll messages show in chat, shows Recent Rolls: who rolled what in this instance, and lists any lockboxes still waiting on a Rogue.
+The menu switches each feature on or off, shows what Automated Rolls rolls in a party and in a raid, sets how roll messages show in chat, shows Recent Rolls: who rolled what in this instance, opens waiting containers on demand, and lists any lockboxes still waiting on a Rogue.
 
 ### Game Settings
 
