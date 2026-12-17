@@ -3188,13 +3188,6 @@ function ns:BuildDisplayContextReport()
 		tostring(profileKey),
 		tostring(type(savedMinimap) == "table" and savedMinimap.minimapPos or nil)
 	)
-	-- Login moves a pre-profile global.minimap into the profiles (Features/Core.lua), so "yes" means it never ran.
-	local savedGlobal = type(saved) == "table" and saved.global
-	lines[#lines + 1] = string.format(
-		"%s.global.minimap still present: %s",
-		ns.SAVED_VARIABLES_NAME,
-		tostring(type(savedGlobal) == "table" and savedGlobal.minimap ~= nil)
-	)
 
 	--[[
 	    The toast anchor, saved and live. The live frame is read through
@@ -3348,6 +3341,9 @@ local function AppendMessage(lines, key, message, note, overStatus)
 	lines[#lines + 1] = "    " .. ShownText(message)
 end
 
+-- The Message Length report's line when the bags are empty: only the Roll Macro is measured.
+local MESSAGES_NO_ITEMS = "No items in the bags: put something in them to measure with."
+
 --[[
     Every message ns:Announce sends (Features/Announcements.lua), built through
     ns:BuildAnnounceMessage and the trade summary's own builder with the longest
@@ -3372,7 +3368,7 @@ function ns:BuildMessageLengthReport()
 
 	local links = LongestBagLinks(ns.TRADE_ITEM_SLOT_COUNT)
 	if #links == 0 then
-		lines[#lines + 1] = "No items in the bags: put something in them to measure with."
+		lines[#lines + 1] = MESSAGES_NO_ITEMS
 		return table.concat(lines, "\n")
 	end
 	local link, name = links[1], LongestGroupName()
@@ -3449,6 +3445,32 @@ end
 
 local TITLE = ns.L["ADDON_TITLE"]
 local D = ns.DiagnosticsStrings
+
+--[[
+    Message Length's status: the OVER count, then any message with no template
+    and any left unmeasured for want of an item. "All fit" only when every
+    message was built and measured.
+]]
+---@param text string
+---@return string
+local function MessageLengthNote(text)
+	local parts = {}
+	local _, over = string.gsub(text, "%[OVER%]", "")
+	if over > 0 then
+		parts[#parts + 1] = string.format(D.MESSAGES_SOME_OVER, over)
+	end
+	local _, missing = string.gsub(text, "%[MISSING%]", "")
+	if missing > 0 then
+		parts[#parts + 1] = string.format("%d missing", missing)
+	end
+	if string.find(text, MESSAGES_NO_ITEMS, 1, true) then
+		parts[#parts + 1] = "messages not measured"
+	end
+	if #parts == 0 then
+		return D.MESSAGES_ALL_FIT
+	end
+	return table.concat(parts, ", ")
+end
 
 -- A report that builds its text at once, through the named ns method above.
 local function Report(id, title, description, method)
@@ -3563,7 +3585,7 @@ ns.DIAGNOSTIC_REPORTS_OWN = {
 			build = function()
 				return ns:BuildMessageLengthReport()
 			end,
-			count = { "OVER", D.MESSAGES_ALL_FIT, D.MESSAGES_SOME_OVER },
+			note = MessageLengthNote,
 		},
 	},
 }
