@@ -5,15 +5,15 @@
 -- luacheck: read globals OPTIONS
 
 --[[
-    A kit menu whose panel stays put: only its flyouts close when the cursor
-    leaves. Nothing here is protected, so opening it in combat is safe.
+    A kit menu whose panel stays put (stayOpen): a click elsewhere or the cursor
+    leaving closes only its flyouts. Nothing here is protected, so opening it in
+    combat is safe.
 ]]
 local ADDON_NAME, ns = ...
 local L = ns.L
 local Kit = ns.MenuKit
 
 local FRAME_NAME = ADDON_NAME .. "QuickSettings"
-local FLYOUT_CLOSE_DELAY = 0.4 -- As a menu's own: forgiving for a cursor that slips off the edge
 
 -- Room on the title's line for the close button, so a long title never runs under it.
 local CLOSE_ROOM = Kit.CHECK_BLANK .. Kit.CHECK_BLANK
@@ -259,25 +259,11 @@ local function CreateWindow()
 		afterChange = function()
 			ns.RefreshSettings()
 		end,
+		stayOpen = true,
 	})
 	local frame = menu.frame
 	frame:SetFrameStrata("HIGH")
 	frame:SetMovable(true)
-
-	-- A window stays open; only its flyouts close once the cursor has left them.
-	local idle = 0
-	frame:SetScript("OnUpdate", function(_, elapsed)
-		menu:SettleRow()
-		if menu:IsCursorOver() then
-			idle = 0
-			return
-		end
-		idle = idle + elapsed
-		if idle >= FLYOUT_CLOSE_DELAY then
-			idle = 0
-			menu:CloseFrom(2)
-		end
-	end)
 
 	-- The title's line is the handle.
 	local handle = CreateFrame("Frame", nil, frame)
