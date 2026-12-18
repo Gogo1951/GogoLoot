@@ -17,9 +17,9 @@ end
 -- Add-on Identity
 --------------------------------------------------------------------------------
 
--- The Full Name: leads every printed line, and names the options panels, window titles and the mini-map header. A proper noun; keep it untranslated.
+-- The Full Name: names the options panels, the mini-map button and the mini-map menu's header. A proper noun; keep it untranslated.
 L["ADDON_TITLE"] = "GogoLoot"
--- The Short Name: closes every sent message and names the add-on on tooltip lines other than the mini-map header. A proper noun; keep it untranslated.
+-- The Short Name: leads every printed line, closes every sent message, and follows every window title and the tooltip lines that name the add-on. A proper noun; keep it untranslated.
 L["ADDON_SHORT_NAME"] = "GogoLoot"
 
 --------------------------------------------------------------------------------
@@ -368,7 +368,7 @@ L["WELCOME_MESSAGE_DESCRIPTION"] =
 	"При каждом входе в игру показывает версию GogoLoot и где найти эти настройки."
 L["MINIMAP_BUTTON_ENABLE"] = "Включить кнопку у миникарты"
 L["MINIMAP_BUTTON_CLICKS_DESCRIPTION"] =
-	"Показывает кнопку GogoLoot у миникарты. Наведите на неё курсор, чтобы открыть меню GogoLoot, или нажмите левой кнопкой, чтобы меню оставалось открытым чуть дольше. Повторное нажатие левой кнопкой закрывает его."
+	"Показывает кнопку GogoLoot у миникарты. Наведите на неё курсор или нажмите левой кнопкой, чтобы открыть меню GogoLoot. Повторное нажатие левой кнопкой закрывает его."
 
 L["OPTIONS_COMMANDS_HEADER"] = "/Команды"
 L["OPTIONS_COMMAND"] = "/gogo"
@@ -592,7 +592,7 @@ L["ROLLS_WINNER_SUMMARY_PRINT"] = "Выводить итоги розыгрыш�
 L["ROLLS_WINNER_SUMMARY_NONE"] = "Не выводить итоги розыгрыша"
 L["ROLLS_WINNER_SUMMARY_DESCRIPTION"] =
 	'"Выводить итоги розыгрыша" выводит в чат одну строку на каждую победу с победителем, предметом и победным броском вместо игровой строки. "Не выводить итоги розыгрыша" оставляет игровую строку о том, кто выиграл.'
-L["ROLLS_SAFETY_HEADER"] = "Предупреждения"
+L["ROLLS_SAFETY_HEADER"] = "Безопасность"
 -- Arguments: the game's own words for Need and Pass, in both.
 L["ROLLS_SAFETY_WARNING"] =
 	'Предупреждать при входе в подземелье или рейд с "%s" или "%s"'
@@ -601,6 +601,16 @@ L["ROLLS_SAFETY_WARNING_DESCRIPTION"] =
 L["ROLLS_SAFETY_WARNING_SOUND"] = "Проигрывать звук"
 L["ROLLS_SAFETY_WARNING_SOUND_DESCRIPTION"] =
 	"Проигрывает сигнал вместе с предупреждением, на случай если в чате много сообщений."
+L["ROLLS_EMPTY_SLOTS_MANUAL"] = "Всегда бросать вручную, если ячейки пусты"
+L["ROLLS_EMPTY_SLOTS_MANUAL_DESCRIPTION"] =
+	"Оставляет бросок вам на снаряжение для ячейки, в которой ничего не надето, чтобы вы сами бросили на улучшение. Считается любая из двух ячеек колец или аксессуаров. На глобальные особые предметы бросок по-прежнему делается автоматически."
+L["ROLLS_LOW_SLOTS_MANUAL"] = "Предметы в ячейках ниже"
+L["ROLLS_LOW_SLOTS_MANUAL_DESCRIPTION"] =
+	"Также оставляет бросок вам, если предмет в этой ячейке ниже выбранного качества."
+-- Argument: the game's own word for a quality, e.g. Uncommon.
+L["ROLLS_LOW_SLOTS_QUALITY"] = 'Качество "%s"'
+L["ROLLS_LOW_SLOTS_QUALITY_CHOOSE"] =
+	"Надетый предмет ниже этого качества считается пустой ячейкой."
 
 -- Global Item Overrides, under Automated Rolls: items with a roll action of their own.
 L["ITEM_OVERRIDES_DESCRIPTION"] =
@@ -641,6 +651,12 @@ L["CHARACTER_RULES_PRIMARY"] = "Основные характеристики"
 L["CHARACTER_RULES_SECONDARY"] = "Вторичные характеристики"
 -- The armor and weapon sections above the stats; each box is named by the game.
 L["CHARACTER_RULES_ARMOR"] = "Типы брони"
+L["CHARACTER_RULES_ITEMS"] = "Типы предметов"
+-- Item Types rows the game has no type name for, told apart by slot; every class starts with them ticked.
+L["CHARACTER_RULES_AMULETS"] = "Амулеты"
+L["CHARACTER_RULES_CLOAKS"] = "Плащи"
+L["CHARACTER_RULES_RINGS"] = "Кольца"
+L["CHARACTER_RULES_TRINKETS"] = "Аксессуары"
 L["CHARACTER_RULES_WEAPONS"] = "Типы оружия"
 -- The catch-all row at the bottom, under the game's own "Other": any armor or weapon no row above names.
 L["CHARACTER_RULES_OTHER_GEAR"] = "Прочая броня и оружие"
@@ -660,7 +676,7 @@ L["CHARACTER_RULES_LOW_LEVEL"] =
 	'Автоматически "Не откажусь" на низкоуровневое снаряжение'
 L["CHARACTER_RULES_LOW_LEVEL_DESCRIPTION"] =
 	'Выбирает "Не откажусь" для брони и оружия, требуемый уровень которых хотя бы настолько ниже вашего, подходят они или нет, до качества, заданного в "В группе" или "В рейде", чтобы при прокачке переросшее снаряжение вас не задерживало.'
--- The dropdown beside it: Off, then a level gap. Argument: how many levels below the character's own, 1 to 5.
+-- The dropdown beside it: Off, then a level gap. Argument: how many levels below the character's own, 1 to 15.
 L["CHARACTER_RULES_LOW_LEVEL_OFF"] = "Выкл."
 L["CHARACTER_RULES_LOW_LEVEL_BELOW"] = "Ваш уровень - %d"
 -- Printed once per account, at the first login where Automated Rolls is on by default.
@@ -707,6 +723,7 @@ L["SANITY_CHECK_CONTEXT"] = 'Броски по настройкам "%s".'
 L["SANITY_CHECK_MANUAL_ROLL"] = "Ручной бросок"
 L["SANITY_CHECK_AUTOMATIC"] = 'Автоматически "%s"'
 L["SANITY_CHECK_LOW_LEVEL"] = "Низкоуровневое снаряжение"
+L["SANITY_CHECK_OPEN_SLOT"] = "Пустая ячейка или низкое качество"
 L["SANITY_CHECK_ROLLS_OFF"] = "Автоброски выключены"
 L["SANITY_CHECK_QUALITY"] = "Броски в группе и рейде"
 L["SANITY_CHECK_NEVER"] = "Никогда автоматически"
@@ -783,7 +800,12 @@ L["LOOT_TOASTS_TOOLTIPS_ENABLE"] =
 	"Включить подсказки предметов в уведомлениях о добыче"
 L["LOOT_TOASTS_TOOLTIPS_DESCRIPTION"] =
 	"Показывает подсказку предмета при наведении на его уведомление. Если выключено, уведомления не реагируют на мышь, и можно наводить курсор и щёлкать по существам и трупам за ними."
--- The checkbox under Enable Tooltips on Loot Toast Items: the game's own "You Won" window, shown only on clients that have one.
+--[[
+    The checkboxes under Enable Tooltips on Loot Toast Items, one per game loot
+    pop-up (the "You Won" window, the "You Received" window, the boss kill
+    banner's loot rows), shown only on clients that have them: each caption,
+    its tooltip, and its _MENU label in the Roll Messages flyout.
+]]
 L["LOOT_TOASTS_BLIZZARD_ROLL_WON_ENABLE"] =
 	"Включить стандартное окно Blizzard о победе в розыгрыше"
 L["LOOT_TOASTS_BLIZZARD_ROLL_WON_DESCRIPTION"] =

@@ -387,8 +387,12 @@ OpenTick = function()
 
 	local bagIndex, slotIndex, queuedIdentifier = QueuePop()
 
-	-- The bags may have moved since the scan; only open what is still where it was.
-	if ns.GetBagItemIdentifier(bagIndex, slotIndex) == queuedIdentifier and not refusedItems[queuedIdentifier] then
+	-- The bags may have moved since the scan, and the player may have set the item to something else; only open what is still where it was and still set to Open.
+	if
+		ns.GetBagItemIdentifier(bagIndex, slotIndex) == queuedIdentifier
+		and ns:GetOpeningAction(queuedIdentifier) == ns.OPENING_OPEN
+		and not refusedItems[queuedIdentifier]
+	then
 		local stackBefore = GetSlotStackCount(bagIndex, slotIndex)
 		pendingOpenItem, pendingOpenAt = queuedIdentifier, GetTime()
 		pendingOpenSlot = { bagIndex = bagIndex, slotIndex = slotIndex, stackBefore = stackBefore }

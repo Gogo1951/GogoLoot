@@ -17,9 +17,9 @@ end
 -- Add-on Identity
 --------------------------------------------------------------------------------
 
--- The Full Name: leads every printed line, and names the options panels, window titles and the mini-map header. A proper noun; keep it untranslated.
+-- The Full Name: names the options panels, the mini-map button and the mini-map menu's header. A proper noun; keep it untranslated.
 L["ADDON_TITLE"] = "GogoLoot"
--- The Short Name: closes every sent message and names the add-on on tooltip lines other than the mini-map header. A proper noun; keep it untranslated.
+-- The Short Name: leads every printed line, closes every sent message, and follows every window title and the tooltip lines that name the add-on. A proper noun; keep it untranslated.
 L["ADDON_SHORT_NAME"] = "GogoLoot"
 
 --------------------------------------------------------------------------------
@@ -343,7 +343,7 @@ L["WELCOME_MESSAGE"] = "Enable Welcome Message"
 L["WELCOME_MESSAGE_DESCRIPTION"] = "Shows GogoLoot's version and where to find these settings each time you log in."
 L["MINIMAP_BUTTON_ENABLE"] = "Enable Mini-map Button"
 L["MINIMAP_BUTTON_CLICKS_DESCRIPTION"] =
-	"Shows the GogoLoot button on the mini-map. Hover it for GogoLoot's menu, or Left-Click to keep the menu open a little longer. Left-Click again to close it."
+	"Shows the GogoLoot button on the mini-map. Rest on it or Left-Click it to open GogoLoot's menu. Left-Click again to close it."
 
 L["OPTIONS_COMMANDS_HEADER"] = "/Commands"
 L["OPTIONS_COMMAND"] = "/gogo"
@@ -553,13 +553,22 @@ L["ROLLS_WINNER_SUMMARY_PRINT"] = "Print Winner Summary"
 L["ROLLS_WINNER_SUMMARY_NONE"] = "Don't Print Winner Summary"
 L["ROLLS_WINNER_SUMMARY_DESCRIPTION"] =
 	"Print Winner Summary puts one line in chat for each win, naming the winner, the item, and the winning roll, in place of the game's own line. Don't Print Winner Summary leaves the game's line saying who won."
-L["ROLLS_SAFETY_HEADER"] = "Safety Warnings"
+L["ROLLS_SAFETY_HEADER"] = "Safety"
 -- Arguments: the game's own words for Need and Pass, in both.
 L["ROLLS_SAFETY_WARNING"] = "Warn Me When I Enter a Dungeon or Raid Set to %s or %s"
 L["ROLLS_SAFETY_WARNING_DESCRIPTION"] =
 	"When you enter a dungeon or raid where GogoLoot will roll %s or %s for you, prints a reminder in chat, so you can change it before the first drop."
 L["ROLLS_SAFETY_WARNING_SOUND"] = "Play Sound"
 L["ROLLS_SAFETY_WARNING_SOUND_DESCRIPTION"] = "Plays an alert alongside the warning, for when chat is busy."
+L["ROLLS_EMPTY_SLOTS_MANUAL"] = "Always Manual Roll When Item Slots Are Empty"
+L["ROLLS_EMPTY_SLOTS_MANUAL_DESCRIPTION"] =
+	"Leaves the roll to you on gear for a slot you have nothing in, so you can roll on the upgrade yourself. Either ring or trinket slot counts. Global Item Overrides still roll."
+L["ROLLS_LOW_SLOTS_MANUAL"] = "Items in Slots Are Below"
+L["ROLLS_LOW_SLOTS_MANUAL_DESCRIPTION"] =
+	"Also leaves the roll to you when the item in that slot is below the quality you pick."
+-- Argument: the game's own word for a quality, e.g. Uncommon.
+L["ROLLS_LOW_SLOTS_QUALITY"] = "%s Quality"
+L["ROLLS_LOW_SLOTS_QUALITY_CHOOSE"] = "An equipped item below this quality counts as an empty slot."
 
 -- Global Item Overrides, under Automated Rolls: items with a roll action of their own.
 L["ITEM_OVERRIDES_DESCRIPTION"] =
@@ -594,6 +603,12 @@ L["CHARACTER_RULES_PRIMARY"] = "Primary Attributes"
 L["CHARACTER_RULES_SECONDARY"] = "Secondary Attributes"
 -- The armor and weapon sections above the stats; each box is named by the game.
 L["CHARACTER_RULES_ARMOR"] = "Armor Types"
+L["CHARACTER_RULES_ITEMS"] = "Item Types"
+-- Item Types rows the game has no type name for, told apart by slot; every class starts with them ticked.
+L["CHARACTER_RULES_AMULETS"] = "Amulets"
+L["CHARACTER_RULES_CLOAKS"] = "Cloaks"
+L["CHARACTER_RULES_RINGS"] = "Rings"
+L["CHARACTER_RULES_TRINKETS"] = "Trinkets"
 L["CHARACTER_RULES_WEAPONS"] = "Weapon Types"
 -- The catch-all row at the bottom, under the game's own "Other": any armor or weapon no row above names.
 L["CHARACTER_RULES_OTHER_GEAR"] = "Other Armor and Weapons"
@@ -611,7 +626,7 @@ L["CHARACTER_RULES_CLASS"] = "Class: %s"
 L["CHARACTER_RULES_LOW_LEVEL"] = "Automatically Greed on Low-Level Gear"
 L["CHARACTER_RULES_LOW_LEVEL_DESCRIPTION"] =
 	"Greeds armor and weapons whose required level is at least this far below yours, matching or not, up to your In Party or In Raid quality, so gear you've outgrown never waits on you while leveling."
--- The dropdown beside it: Off, then a level gap. Argument: how many levels below the character's own, 1 to 5.
+-- The dropdown beside it: Off, then a level gap. Argument: how many levels below the character's own, 1 to 15.
 L["CHARACTER_RULES_LOW_LEVEL_OFF"] = "Off"
 L["CHARACTER_RULES_LOW_LEVEL_BELOW"] = "Your Level - %d"
 -- Printed once per account, at the first login where Automated Rolls is on by default.
@@ -656,6 +671,7 @@ L["SANITY_CHECK_CONTEXT"] = "Rolled with your %s settings."
 L["SANITY_CHECK_MANUAL_ROLL"] = "Manual Roll"
 L["SANITY_CHECK_AUTOMATIC"] = "Automatic %s"
 L["SANITY_CHECK_LOW_LEVEL"] = "Low-Level Gear"
+L["SANITY_CHECK_OPEN_SLOT"] = "Empty or Low-Quality Slot"
 L["SANITY_CHECK_ROLLS_OFF"] = "Automated Rolls Off"
 L["SANITY_CHECK_QUALITY"] = "Party and Raid Rolls"
 L["SANITY_CHECK_NEVER"] = "Never Automated"

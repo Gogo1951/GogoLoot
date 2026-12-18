@@ -321,7 +321,7 @@ end
 
 ---@return table[]
 local function RollAuditFlyout()
-	local entries = { { kind = "section", left = L["MENU_RECENT_ROLLS"] } }
+	local entries = {}
 	local audit = ns.GetRollAudit()
 	if #audit == 0 then
 		entries[#entries + 1] = { kind = "note", left = L["MENU_ROLL_AUDIT_EMPTY"] }
@@ -406,6 +406,7 @@ local function RollContextFlyout(context)
 	}
 
 	rows[#rows + 1] = { kind = "spacer" }
+	rows[#rows + 1] = { kind = "separator" }
 	rows[#rows + 1] = { kind = "note", left = OverridesNote() }
 	rows[#rows + 1] =
 		PageLink(L["TAB_ITEM_OVERRIDES"], "ItemOverrides", not profile.customRollList and L["MENU_OFF"] or nil)
@@ -488,7 +489,7 @@ end
 -- The picks, then the game's own pop-ups; what each does is on hover, as every other menu row keeps it.
 ---@return table[]
 local function RollMessagesFlyout()
-	local rows = { { kind = "section", left = L["ROLLS_MESSAGES_HEADER"] } }
+	local rows = {}
 	rows[#rows + 1] = RollMessageChoice(L["MENU_ROLL_MESSAGES_SUMMARY"], ShowingWinnerSummary(), true, SummaryTooltip)
 	rows[#rows + 1] = RollMessageChoice(
 		L["MENU_ROLL_MESSAGES_STANDARD"],

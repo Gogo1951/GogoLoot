@@ -17,9 +17,9 @@ end
 -- Add-on Identity
 --------------------------------------------------------------------------------
 
--- The Full Name: leads every printed line, and names the options panels, window titles and the mini-map header. A proper noun; keep it untranslated.
+-- The Full Name: names the options panels, the mini-map button and the mini-map menu's header. A proper noun; keep it untranslated.
 L["ADDON_TITLE"] = "GogoLoot"
--- The Short Name: closes every sent message and names the add-on on tooltip lines other than the mini-map header. A proper noun; keep it untranslated.
+-- The Short Name: leads every printed line, closes every sent message, and follows every window title and the tooltip lines that name the add-on. A proper noun; keep it untranslated.
 L["ADDON_SHORT_NAME"] = "GogoLoot"
 
 --------------------------------------------------------------------------------
@@ -350,7 +350,7 @@ L["WELCOME_MESSAGE_DESCRIPTION"] =
 	"Muestra la versión de GogoLoot y dónde encontrar esta configuración cada vez que inicias sesión."
 L["MINIMAP_BUTTON_ENABLE"] = "Activar botón del minimapa"
 L["MINIMAP_BUTTON_CLICKS_DESCRIPTION"] =
-	"Muestra el botón de GogoLoot en el minimapa. Pasa el cursor por encima para abrir el menú de GogoLoot, o haz clic izquierdo para mantenerlo abierto un poco más. Otro clic izquierdo lo cierra."
+	"Muestra el botón de GogoLoot en el minimapa. Pasa el cursor por encima o haz clic izquierdo para abrir el menú de GogoLoot. Otro clic izquierdo lo cierra."
 
 L["OPTIONS_COMMANDS_HEADER"] = "/Comandos"
 L["OPTIONS_COMMAND"] = "/gogo"
@@ -564,7 +564,7 @@ L["ROLLS_WINNER_SUMMARY_PRINT"] = "Mostrar resumen del ganador"
 L["ROLLS_WINNER_SUMMARY_NONE"] = "No mostrar resumen del ganador"
 L["ROLLS_WINNER_SUMMARY_DESCRIPTION"] =
 	"Mostrar resumen del ganador pone una línea en el chat por cada victoria, con el ganador, el objeto y la tirada ganadora, en lugar de la línea del propio juego. No mostrar resumen del ganador deja la línea del juego que dice quién ganó."
-L["ROLLS_SAFETY_HEADER"] = "Avisos de seguridad"
+L["ROLLS_SAFETY_HEADER"] = "Seguridad"
 -- Arguments: the game's own words for Need and Pass, in both.
 L["ROLLS_SAFETY_WARNING"] = "Avisarme al entrar a un calabozo o banda con %s o %s"
 L["ROLLS_SAFETY_WARNING_DESCRIPTION"] =
@@ -572,6 +572,15 @@ L["ROLLS_SAFETY_WARNING_DESCRIPTION"] =
 L["ROLLS_SAFETY_WARNING_SOUND"] = "Reproducir sonido"
 L["ROLLS_SAFETY_WARNING_SOUND_DESCRIPTION"] =
 	"Reproduce un aviso junto al mensaje, para cuando el chat está muy movido."
+L["ROLLS_EMPTY_SLOTS_MANUAL"] = "Tirar siempre a mano si hay ranuras vacías"
+L["ROLLS_EMPTY_SLOTS_MANUAL_DESCRIPTION"] =
+	"Te deja la tirada del equipo para una ranura en la que no llevas nada, para que tires tú mismo por la mejora. Cuenta cualquiera de las dos ranuras de anillo o abalorio. Las Excepciones globales de objetos siguen tirando."
+L["ROLLS_LOW_SLOTS_MANUAL"] = "Objetos en ranuras por debajo de"
+L["ROLLS_LOW_SLOTS_MANUAL_DESCRIPTION"] =
+	"También te deja la tirada cuando el objeto de esa ranura está por debajo de la calidad elegida."
+-- Argument: the game's own word for a quality, e.g. Uncommon.
+L["ROLLS_LOW_SLOTS_QUALITY"] = "Calidad %s"
+L["ROLLS_LOW_SLOTS_QUALITY_CHOOSE"] = "Un objeto equipado por debajo de esta calidad cuenta como ranura vacía."
 
 -- Global Item Overrides, under Automated Rolls: items with a roll action of their own.
 L["ITEM_OVERRIDES_DESCRIPTION"] =
@@ -609,6 +618,12 @@ L["CHARACTER_RULES_PRIMARY"] = "Atributos principales"
 L["CHARACTER_RULES_SECONDARY"] = "Atributos secundarios"
 -- The armor and weapon sections above the stats; each box is named by the game.
 L["CHARACTER_RULES_ARMOR"] = "Tipos de armadura"
+L["CHARACTER_RULES_ITEMS"] = "Tipos de objeto"
+-- Item Types rows the game has no type name for, told apart by slot; every class starts with them ticked.
+L["CHARACTER_RULES_AMULETS"] = "Amuletos"
+L["CHARACTER_RULES_CLOAKS"] = "Capas"
+L["CHARACTER_RULES_RINGS"] = "Anillos"
+L["CHARACTER_RULES_TRINKETS"] = "Abalorios"
 L["CHARACTER_RULES_WEAPONS"] = "Tipos de arma"
 -- The catch-all row at the bottom, under the game's own "Other": any armor or weapon no row above names.
 L["CHARACTER_RULES_OTHER_GEAR"] = "Otras armaduras y armas"
@@ -627,7 +642,7 @@ L["CHARACTER_RULES_CLASS"] = "Clase: %s"
 L["CHARACTER_RULES_LOW_LEVEL"] = "Codicia automática en equipo de nivel bajo"
 L["CHARACTER_RULES_LOW_LEVEL_DESCRIPTION"] =
 	"Tira Codicia en armaduras y armas cuyo nivel requerido esté al menos así de por debajo del tuyo, coincidan o no, hasta tu calidad de En grupo o En banda, para que el equipo que ya superaste no te frene mientras subes de nivel."
--- The dropdown beside it: Off, then a level gap. Argument: how many levels below the character's own, 1 to 5.
+-- The dropdown beside it: Off, then a level gap. Argument: how many levels below the character's own, 1 to 15.
 L["CHARACTER_RULES_LOW_LEVEL_OFF"] = "Desactivado"
 L["CHARACTER_RULES_LOW_LEVEL_BELOW"] = "Tu nivel - %d"
 -- Printed once per account, at the first login where Automated Rolls is on by default.
@@ -672,6 +687,7 @@ L["SANITY_CHECK_CONTEXT"] = 'Se tira con tus ajustes de "%s".'
 L["SANITY_CHECK_MANUAL_ROLL"] = "Tirada manual"
 L["SANITY_CHECK_AUTOMATIC"] = "Automático: %s"
 L["SANITY_CHECK_LOW_LEVEL"] = "Equipo de nivel bajo"
+L["SANITY_CHECK_OPEN_SLOT"] = "Ranura vacía o de baja calidad"
 L["SANITY_CHECK_ROLLS_OFF"] = "Tiradas automáticas desactivadas"
 L["SANITY_CHECK_QUALITY"] = "Tiradas en grupo y banda"
 L["SANITY_CHECK_NEVER"] = "Nunca automático"
@@ -742,7 +758,12 @@ L["LOOT_TOASTS_SWITCH_DESCRIPTION"] = "Muestra un aviso para el botín que elija
 L["LOOT_TOASTS_TOOLTIPS_ENABLE"] = "Activar descripciones de objetos en Avisos de botín"
 L["LOOT_TOASTS_TOOLTIPS_DESCRIPTION"] =
 	"Muestra la descripción de un objeto al señalar su aviso. Desactivado, los avisos ignoran el mouse, así que puedes señalar y hacer clic en enemigos y cadáveres detrás de ellos."
--- The checkbox under Enable Tooltips on Loot Toast Items: the game's own "You Won" window, shown only on clients that have one.
+--[[
+    The checkboxes under Enable Tooltips on Loot Toast Items, one per game loot
+    pop-up (the "You Won" window, the "You Received" window, the boss kill
+    banner's loot rows), shown only on clients that have them: each caption,
+    its tooltip, and its _MENU label in the Roll Messages flyout.
+]]
 L["LOOT_TOASTS_BLIZZARD_ROLL_WON_ENABLE"] = "Activar la ventana predeterminada de Blizzard del ganador de la tirada"
 L["LOOT_TOASTS_BLIZZARD_ROLL_WON_DESCRIPTION"] =
 	"Muestra la ventana propia del juego cuando ganas una tirada, junto a tus avisos. Desactivado, solo los avisos te dicen qué ganaste."

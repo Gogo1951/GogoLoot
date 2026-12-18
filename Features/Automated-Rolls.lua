@@ -98,6 +98,80 @@ local function ExecuteRollOverride(rollIdentifier, rollItemLink, rollOverride, r
 end
 
 --------------------------------------------------------------------------------
+-- Open Gear Slots
+--------------------------------------------------------------------------------
+
+-- A two-hander, or a bow, gun or crossbow, which Mists puts in the main hand; a wand leaves the off hand free.
+---@param slot number
+---@return boolean
+local function IsTwoHanderIn(slot)
+	local itemLink = GetInventoryItemLink("player", slot)
+	if not itemLink then
+		return false
+	end
+	local _, _, _, equipLocation, _, _, subclassIdentifier = C_Item.GetItemInfoInstant(itemLink)
+	if equipLocation == "INVTYPE_2HWEAPON" or equipLocation == "INVTYPE_RANGED" then
+		return true
+	end
+	if equipLocation ~= "INVTYPE_RANGEDRIGHT" then
+		return false
+	end
+	local wand = Enum and Enum.ItemWeaponSubclass and Enum.ItemWeaponSubclass.Wand
+	return subclassIdentifier ~= wand
+end
+
+--[[
+    Automated Rolls' Safety options: the inventory slots each equip location
+    fills (ns.OPEN_SLOT_INVENTORY_SLOTS, in each flavor folder's Game-IDs
+    file), so a drop for a slot that is empty, or holds an item below the
+    chosen quality, keeps its roll window. Rings and trinkets name both slots:
+    either one open counts. A one-hander names the main hand only, so a
+    single-weapon player isn't asked about every one-hander. A ranged weapon
+    names the ranged slot, or the main hand on Mists, which has no ranged
+    slot. An empty off hand behind a two-hander, bow, gun or crossbow counts as
+    filled. Shirts, tabards, bags and ammo aren't listed, so they never count.
+]]
+-- Empty, or (with Items in Slots Are Below on) holding an item below the chosen quality.
+---@param slot number
+---@param profile table
+---@return boolean
+local function IsSlotOpen(slot, profile)
+	if not GetInventoryItemLink("player", slot) then
+		if slot == ns.OPEN_SLOT_OFF_HAND and IsTwoHanderIn(ns.INVENTORY_SLOT_MAIN_HAND) then
+			return false
+		end
+		return true
+	end
+	if not profile.rollLowSlotsManually then
+		return false
+	end
+	local quality = GetInventoryItemQuality("player", slot)
+	return quality ~= nil and quality < profile.rollLowSlotsQuality
+end
+
+--[[
+    True when Always Manual Roll When Item Slots Are Empty is on and an item
+    for this equip location would go in a slot that counts as open
+    (ns.OPEN_SLOT_INVENTORY_SLOTS). Reads the played character's gear, so
+    callers pass the answer to ns.DecideRoll.
+]]
+---@param equipLocation string|nil
+---@return boolean
+function ns.HasOpenGearSlot(equipLocation)
+	local profile = ns.db.profile
+	local slots = equipLocation and ns.OPEN_SLOT_INVENTORY_SLOTS[equipLocation]
+	if not (slots and profile.rollEmptySlotsManually) then
+		return false
+	end
+	for _, slot in ipairs(slots) do
+		if IsSlotOpen(slot, profile) then
+			return true
+		end
+	end
+	return false
+end
+
+--------------------------------------------------------------------------------
 -- Roll Evaluation
 --------------------------------------------------------------------------------
 
@@ -105,12 +179,13 @@ end
     What Automated Rolls does with one item, for a character's rules and
     class: the roll to make (ns.NEED, ns.GREED or ns.PASS), or nil to leave
     the roll window to the player, then why ("OFF", "NEVER", "OVERRIDE",
-    "QUEST", "LOW_LEVEL", "WANTED", "EVERYTHING_ELSE", "BIND_ON_PICKUP",
-    "MANUAL", "QUALITY" or "ABOVE_QUALITY"). EvaluateRoll makes the roll it
-    returns; the Loot Roll Sanity Check shows it, passing inRaid to read the In
-    Party or In Raid settings whatever group the player is in. The gates run
-    in a fixed order, and the order is the design (README-Technical.md, Roll
-    Decision).
+    "QUEST", "OPEN_SLOT", "LOW_LEVEL", "WANTED", "EVERYTHING_ELSE",
+    "BIND_ON_PICKUP", "MANUAL", "QUALITY" or "ABOVE_QUALITY"). EvaluateRoll
+    makes the roll it returns; the Loot Roll Sanity Check shows it, passing
+    inRaid to read the In Party or In Raid settings whatever group the player
+    is in. openSlot is ns.HasOpenGearSlot's answer for the item, from the
+    caller, since this reads no character state. The gates run in a fixed
+    order, and the order is the design (README-Technical.md, Roll Decision).
 ]]
 ---@param itemIdentifier number
 ---@param itemInformation table
@@ -120,9 +195,10 @@ end
 ---@param classFile string|nil
 ---@param level number|nil
 ---@param inRaid boolean|nil # nil reads the group the player is in
+---@param openSlot boolean|nil # ns.HasOpenGearSlot's answer for the item
 ---@return string|nil rollAction
 ---@return string reason
-function ns.DecideRoll(itemIdentifier, itemInformation, itemLink, quality, rules, classFile, level, inRaid)
+function ns.DecideRoll(itemIdentifier, itemInformation, itemLink, quality, rules, classFile, level, inRaid, openSlot)
 	if not ns.db.profile.autoGreed then
 		return nil, "OFF"
 	end
@@ -149,6 +225,11 @@ function ns.DecideRoll(itemIdentifier, itemInformation, itemLink, quality, rules
 	-- Unlisted quest items are never picked up by the threshold path on their own
 	if ns:IsQuestClassItem(itemInformation) then
 		return nil, "QUEST"
+	end
+
+	-- Ahead of Character Rules: an open slot is the player's to roll, wanted or not (maintainer, 2026-12-18).
+	if openSlot then
+		return nil, "OPEN_SLOT"
 	end
 
 	local contextRollAction, contextRollThreshold, contextBindOnPickup = GetContextRollSettings(inRaid)
@@ -219,7 +300,8 @@ function ns.DecidePlayerRoll(itemIdentifier, inRaid, exactLink)
 		ns.db.char.characterRules,
 		classFile,
 		UnitLevel("player"),
-		inRaid
+		inRaid,
+		ns.HasOpenGearSlot(itemInformation.equipLocation)
 	)
 end
 
@@ -274,7 +356,9 @@ local function EvaluateRoll(rollIdentifier)
 		rollQuality,
 		ns.db.char.characterRules,
 		playerClassFile,
-		UnitLevel("player")
+		UnitLevel("player"),
+		nil,
+		ns.HasOpenGearSlot(itemInformation.equipLocation)
 	)
 	if rollAction then
 		ExecuteRollOverride(rollIdentifier, rollItemLink, rollAction, rollGreedAllowed, rollNeedAllowed)

@@ -61,6 +61,10 @@ ns.DATABASE_DEFAULTS = {
 		-- On: a Need or Pass roll in a dungeon or raid gives away loot the player may have wanted.
 		rollSafetyWarning = true,
 		rollSafetyWarningSound = true,
+		-- On (maintainer, 2026-12-18): gear for an empty slot, or one below Uncommon, is the player's to roll.
+		rollEmptySlotsManually = true,
+		rollLowSlotsManually = true,
+		rollLowSlotsQuality = 2,
 		-- On: it reads anyone's raid roll, so it doesn't wait on the Roll Macro.
 		raidRollWinner = true,
 		raidRollOutput = "SELF",

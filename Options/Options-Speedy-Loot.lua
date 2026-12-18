@@ -7,6 +7,15 @@ local _, ns = ...
 local L = ns.L
 local Kit = ns.OptionsKit
 
+local function SpeedyLootOff()
+	return not ns.db.global.speedyLoot
+end
+
+-- The line Speedy Loot prints when bags fill mid-loot, with the client's own reason.
+local function LeftBehindExample()
+	return ns.OptionsPrintedLine(L["MESSAGE_LOOT_LEFT_ON_CORPSE"]:format(ERR_INV_FULL))
+end
+
 --------------------------------------------------------------------------------
 -- Options Table Builder
 --------------------------------------------------------------------------------
@@ -20,6 +29,7 @@ function ns.BuildSpeedyLootOptions()
 			description = Kit.Desc(L["SPEEDY_LOOT_DESCRIPTION"], 1),
 			spacerAfterDesc = Kit.Spacer(2),
 			speedyLoot = ns.FeatureSwitch("speedyLoot", 3),
+			speedyLootExampleRow = Kit.Example(4, SpeedyLootOff, LeftBehindExample),
 		},
 	}
 end

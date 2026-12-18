@@ -18,12 +18,12 @@ KeepOfferedGearGroups()
 -- What a Character Wants
 --------------------------------------------------------------------------------
 
--- Saved keys: "ARMOR_4" plate, "WEAPON_15" daggers, "ARMOR_HELD", "OTHER_GEAR", "STAT_STRENGTH".
+-- Saved keys: "ARMOR_4" plate, "WEAPON_15" daggers, "ARMOR_HELD", "ARMOR_FINGER", "OTHER_GEAR", "STAT_STRENGTH".
 ---@param group table # a ns.CHARACTER_RULE_GEAR_GROUPS row
 ---@param row number|string
 ---@return string
 function ns.CharacterRuleGearKey(group, row)
-	return group.key .. "_" .. row
+	return (group.savedKey or group.key) .. "_" .. row
 end
 
 ---@param statKey string
@@ -57,14 +57,16 @@ end
 --[[
     An unlisted or unrecorded class starts with every box clear, except Other,
     ticked for everyone (maintainer, 2026-11-07): what the add-on can't name
-    keeps its roll window until the player says otherwise.
+    keeps its roll window until the player says otherwise. Amulets, rings,
+    cloaks and trinkets start ticked for everyone too
+    (ns.CHARACTER_RULE_EVERY_CLASS_ROWS).
 ]]
 ---@param classFile string|nil
 ---@param group table
 ---@param row number|string
 ---@return boolean
 function ns.CharacterRuleGearStarter(classFile, group, row)
-	if group.catchAll then
+	if group.catchAll or ns.CHARACTER_RULE_EVERY_CLASS_ROWS[row] then
 		return true
 	end
 	return StarterHas(group.starter, classFile, row)
@@ -147,14 +149,14 @@ end
 
 --[[
     The row an armor or weapon item falls under: its item class, subclass and
-    slot, never its localized type text. Returns "TYPELESS" for a cloak, ring,
-    neck or trinket, which every class wears, so stats alone decide it, and
-    nil for anything Character Rules doesn't judge (not gear, a shirt, a
-    tabard). A held off-hand goes by its slot, since it shares armor subclass
-    0 with rings. Anything else no row names falls to Other.
+    slot, never its localized type text. Returns nil for anything Character
+    Rules doesn't judge (not gear, a shirt, a tabard). A held off-hand,
+    amulet, ring, cloak or trinket goes by its slot: all but the cloak share
+    armor subclass 0, and a cloak is cloth by subclass. Anything else no row
+    names falls to Other.
 ]]
 ---@param itemInformation table # ns:SafeGetItemInfo's
----@return table|string|nil group
+---@return table|nil group
 ---@return number|string|nil row
 function ns.GetCharacterRuleGearRow(itemInformation)
 	if not itemInformation then
@@ -168,22 +170,16 @@ function ns.GetCharacterRuleGearRow(itemInformation)
 	if ns.CHARACTER_RULE_SKIPPED_SLOTS[slot] then
 		return nil
 	end
-	if ns.CHARACTER_RULE_TYPELESS_SLOTS[slot] then
-		return "TYPELESS"
-	end
 
+	-- Slot first, across every section: a cloak is cloth by subclass, but its Cloaks row sits under Item Types.
 	local slotRow = ns.CHARACTER_RULE_GEAR_SLOT_ROWS[slot]
 	local catchAll
-	for _, group in ipairs(ns.CHARACTER_RULE_GEAR_GROUPS) do
-		if group.catchAll then
-			catchAll = group
-		elseif classIdentifier == group.classIdentifier then
-			local rows = ns[group.types]
-			if slotRow and ListHas(rows, slotRow) then
-				return group, slotRow
-			end
-			if ListHas(rows, itemInformation.subclassId) then
-				return group, itemInformation.subclassId
+	for _, row in ipairs({ slotRow or false, itemInformation.subclassId }) do
+		for _, group in ipairs(ns.CHARACTER_RULE_GEAR_GROUPS) do
+			if group.catchAll then
+				catchAll = group
+			elseif row and classIdentifier == group.classIdentifier and ListHas(ns[group.types], row) then
+				return group, row
 			end
 		end
 	end
@@ -199,7 +195,7 @@ ns.CHARACTER_RULE_UNWANTED = "UNWANTED"
 --[[
     What this character's rules say about an item: WANTED, UNWANTED, or nil
     for an item they don't judge (see ns.GetCharacterRuleGearRow). Wanted is a
-    ticked type, or a typeless slot, that carries a ticked stat or no stat
+    ticked type that carries a ticked stat or no stat
     Character Rules reads at all. The stat read scans a tooltip, so it runs
     only once the type has passed. Also returns the gear row, for Diagnostics.
 ]]
@@ -208,14 +204,14 @@ ns.CHARACTER_RULE_UNWANTED = "UNWANTED"
 ---@param rules table|nil
 ---@param classFile string|nil
 ---@return string|nil verdict
----@return table|string|nil group
+---@return table|nil group
 ---@return number|string|nil row
 function ns.CharacterRuleVerdict(itemInformation, itemLink, rules, classFile)
 	local group, row = ns.GetCharacterRuleGearRow(itemInformation)
 	if not group then
 		return nil
 	end
-	if group ~= "TYPELESS" and not ns.CharacterRuleWantsGear(rules, classFile, group, row) then
+	if not ns.CharacterRuleWantsGear(rules, classFile, group, row) then
 		return ns.CHARACTER_RULE_UNWANTED, group, row
 	end
 

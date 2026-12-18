@@ -78,6 +78,7 @@ read_globals = {
 	"GetGameMessageInfo",
 	"GetInstanceInfo",
 	"GetInventoryItemLink",
+	"GetInventoryItemQuality",
 	"GetItemFamily",
 	"GetItemStats",
 	"GetLocale",

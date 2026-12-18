@@ -17,9 +17,9 @@ end
 -- Add-on Identity
 --------------------------------------------------------------------------------
 
--- The Full Name: leads every printed line, and names the options panels, window titles and the mini-map header. A proper noun; keep it untranslated.
+-- The Full Name: names the options panels, the mini-map button and the mini-map menu's header. A proper noun; keep it untranslated.
 L["ADDON_TITLE"] = "GogoLoot"
--- The Short Name: closes every sent message and names the add-on on tooltip lines other than the mini-map header. A proper noun; keep it untranslated.
+-- The Short Name: leads every printed line, closes every sent message, and follows every window title and the tooltip lines that name the add-on. A proper noun; keep it untranslated.
 L["ADDON_SHORT_NAME"] = "GogoLoot"
 
 --------------------------------------------------------------------------------
@@ -359,7 +359,7 @@ L["WELCOME_MESSAGE_DESCRIPTION"] =
 	"접속할 때마다 GogoLoot의 버전과 이 설정을 찾는 위치를 표시합니다."
 L["MINIMAP_BUTTON_ENABLE"] = "미니맵 버튼 사용"
 L["MINIMAP_BUTTON_CLICKS_DESCRIPTION"] =
-	"미니맵에 GogoLoot 버튼을 표시합니다. 버튼에 마우스를 올리면 GogoLoot 메뉴가 열리고, 왼쪽 클릭하면 메뉴가 조금 더 오래 열려 있습니다. 다시 왼쪽 클릭하면 닫힙니다."
+	"미니맵에 GogoLoot 버튼을 표시합니다. 버튼에 마우스를 올리거나 왼쪽 클릭하면 GogoLoot 메뉴가 열립니다. 다시 왼쪽 클릭하면 닫힙니다."
 
 L["OPTIONS_COMMANDS_HEADER"] = "/명령어"
 L["OPTIONS_COMMAND"] = "/gogo"
@@ -575,7 +575,7 @@ L["ROLLS_WINNER_SUMMARY_PRINT"] = "승자 요약 표시"
 L["ROLLS_WINNER_SUMMARY_NONE"] = "승자 요약 표시 안 함"
 L["ROLLS_WINNER_SUMMARY_DESCRIPTION"] =
 	"'승자 요약 표시'는 게임 자체 메시지 대신, 승리할 때마다 승자, 아이템, 승리 주사위를 담은 한 줄을 대화창에 표시합니다. '승자 요약 표시 안 함'은 누가 이겼는지 알려 주는 게임의 메시지를 그대로 둡니다."
-L["ROLLS_SAFETY_HEADER"] = "안전 경고"
+L["ROLLS_SAFETY_HEADER"] = "안전"
 -- Arguments: the game's own words for Need and Pass, in both.
 L["ROLLS_SAFETY_WARNING"] = "%s 또는 %s(으)로 설정된 던전이나 공격대에 입장하면 경고"
 L["ROLLS_SAFETY_WARNING_DESCRIPTION"] =
@@ -583,6 +583,15 @@ L["ROLLS_SAFETY_WARNING_DESCRIPTION"] =
 L["ROLLS_SAFETY_WARNING_SOUND"] = "소리 재생"
 L["ROLLS_SAFETY_WARNING_SOUND_DESCRIPTION"] =
 	"경고와 함께 알림음을 재생합니다. 대화창이 바쁠 때 유용합니다."
+L["ROLLS_EMPTY_SLOTS_MANUAL"] = "장비 칸이 비어 있으면 항상 직접 주사위 굴림"
+L["ROLLS_EMPTY_SLOTS_MANUAL_DESCRIPTION"] =
+	"아무것도 착용하지 않은 부위의 장비는 주사위를 직접 굴리도록 남겨 두어, 업그레이드를 스스로 노릴 수 있게 합니다. 반지나 장신구는 두 칸 중 하나만 해당되어도 됩니다. 전역 아이템별 설정은 그대로 굴립니다."
+L["ROLLS_LOW_SLOTS_MANUAL"] = "칸의 아이템이 다음 미만"
+L["ROLLS_LOW_SLOTS_MANUAL_DESCRIPTION"] =
+	"그 칸의 아이템이 선택한 품질 미만일 때도 주사위를 직접 굴리도록 남겨 둡니다."
+-- Argument: the game's own word for a quality, e.g. Uncommon.
+L["ROLLS_LOW_SLOTS_QUALITY"] = "%s 품질"
+L["ROLLS_LOW_SLOTS_QUALITY_CHOOSE"] = "이 품질 미만의 착용 아이템은 빈 칸으로 취급합니다."
 
 -- Global Item Overrides, under Automated Rolls: items with a roll action of their own.
 L["ITEM_OVERRIDES_DESCRIPTION"] =
@@ -621,6 +630,12 @@ L["CHARACTER_RULES_PRIMARY"] = "주 능력치"
 L["CHARACTER_RULES_SECONDARY"] = "보조 능력치"
 -- The armor and weapon sections above the stats; each box is named by the game.
 L["CHARACTER_RULES_ARMOR"] = "방어구 종류"
+L["CHARACTER_RULES_ITEMS"] = "아이템 종류"
+-- Item Types rows the game has no type name for, told apart by slot; every class starts with them ticked.
+L["CHARACTER_RULES_AMULETS"] = "목걸이"
+L["CHARACTER_RULES_CLOAKS"] = "망토"
+L["CHARACTER_RULES_RINGS"] = "반지"
+L["CHARACTER_RULES_TRINKETS"] = "장신구"
 L["CHARACTER_RULES_WEAPONS"] = "무기 종류"
 -- The catch-all row at the bottom, under the game's own "Other": any armor or weapon no row above names.
 L["CHARACTER_RULES_OTHER_GEAR"] = "기타 방어구 및 무기"
@@ -639,7 +654,7 @@ L["CHARACTER_RULES_CLASS"] = "직업: %s"
 L["CHARACTER_RULES_LOW_LEVEL"] = "저레벨 장비에 자동 차비"
 L["CHARACTER_RULES_LOW_LEVEL_DESCRIPTION"] =
 	"요구 레벨이 내 레벨보다 이만큼 이상 낮은 방어구와 무기에는 일치 여부와 관계없이 '파티에서' 또는 '공격대에서'에 설정한 품질까지 차비를 선택하므로, 레벨업 중 이미 지난 장비가 발목을 잡지 않습니다."
--- The dropdown beside it: Off, then a level gap. Argument: how many levels below the character's own, 1 to 5.
+-- The dropdown beside it: Off, then a level gap. Argument: how many levels below the character's own, 1 to 15.
 L["CHARACTER_RULES_LOW_LEVEL_OFF"] = "끄기"
 L["CHARACTER_RULES_LOW_LEVEL_BELOW"] = "내 레벨 - %d"
 -- Printed once per account, at the first login where Automated Rolls is on by default.
@@ -684,6 +699,7 @@ L["SANITY_CHECK_CONTEXT"] = "'%s' 설정으로 주사위를 굴립니다."
 L["SANITY_CHECK_MANUAL_ROLL"] = "수동 주사위"
 L["SANITY_CHECK_AUTOMATIC"] = "자동 %s"
 L["SANITY_CHECK_LOW_LEVEL"] = "저레벨 장비"
+L["SANITY_CHECK_OPEN_SLOT"] = "비었거나 품질이 낮은 부위"
 L["SANITY_CHECK_ROLLS_OFF"] = "자동 주사위 꺼짐"
 L["SANITY_CHECK_QUALITY"] = "파티 및 공격대 주사위"
 L["SANITY_CHECK_NEVER"] = "자동 처리 안 함"
@@ -756,7 +772,12 @@ L["LOOT_TOASTS_SWITCH_DESCRIPTION"] =
 L["LOOT_TOASTS_TOOLTIPS_ENABLE"] = "획득 알림 아이템 툴팁 사용"
 L["LOOT_TOASTS_TOOLTIPS_DESCRIPTION"] =
 	"알림을 가리키면 아이템 툴팁을 보여줍니다. 끄면 알림이 마우스를 무시하므로 뒤에 있는 몹과 시체를 가리키고 클릭할 수 있습니다."
--- The checkbox under Enable Tooltips on Loot Toast Items: the game's own "You Won" window, shown only on clients that have one.
+--[[
+    The checkboxes under Enable Tooltips on Loot Toast Items, one per game loot
+    pop-up (the "You Won" window, the "You Received" window, the boss kill
+    banner's loot rows), shown only on clients that have them: each caption,
+    its tooltip, and its _MENU label in the Roll Messages flyout.
+]]
 L["LOOT_TOASTS_BLIZZARD_ROLL_WON_ENABLE"] = "블리자드 기본 주사위 승자 창 사용"
 L["LOOT_TOASTS_BLIZZARD_ROLL_WON_DESCRIPTION"] =
 	"주사위에서 이기면 알림 옆에 게임 자체 창을 보여줍니다. 끄면 획득 알림만 무엇을 얻었는지 알려줍니다."

@@ -116,6 +116,9 @@ ns.DIAGNOSTIC_API_CHECKS = {
 	-- Character Rules: suffix stats off the tooltip by link, and Gear Stats' equipped rows.
 	{ "C_TooltipInfo.GetHyperlink", MemberIsFunction("C_TooltipInfo", "GetHyperlink") },
 	{ "GetInventoryItemLink", GlobalIsType("GetInventoryItemLink", "function") },
+	-- Automated Rolls' open gear slots: a Poor or Common item in the slot counts as open.
+	{ "GetInventoryItemQuality", GlobalIsType("GetInventoryItemQuality", "function") },
+	{ "C_Item.GetItemInfoInstant", MemberIsFunction("C_Item", "GetItemInfoInstant") },
 	{ "C_Item.GetItemClassInfo", MemberIsFunction("C_Item", "GetItemClassInfo") },
 	{ "C_Item.GetItemSubClassInfo", MemberIsFunction("C_Item", "GetItemSubClassInfo") },
 	-- The "Equip:" opener the Equip-spell stat lines are matched behind; without it they match with no opener.
@@ -719,7 +722,8 @@ ns.DIAGNOSTIC_EVENT_PRIVACY =
 --[[
     No event is excluded: the add-on listens on the coalesced BAG_UPDATE_DELAYED
     rather than raw BAG_UPDATE, hears UNIT_SPELLCAST_SUCCEEDED for the player
-    alone, and every registered event is potential signal in a bug report.
+    alone, and every registered event is potential signal in a bug report;
+    CHAT_MSG_ADDON is gated below.
     GET_ITEM_INFO_RECEIVED is the one candidate if a cache-warm burst (many
     items resolving at once when an item list opens) ever buries the signal.
 
@@ -758,6 +762,22 @@ end
 ns.DIAGNOSTIC_MESSAGE_EVENTS = {
 	UI_ERROR_MESSAGE = { id = 1, correlates = IsCorrelatedMessageId },
 	UI_INFO_MESSAGE = { id = 1, correlates = IsCorrelatedMessageId },
+}
+
+--[[
+    CHAT_MSG_ADDON fires for every add-on's messages in the group, boss mods'
+    included, so a raid buries the log in seconds. Its prefix is text, not a
+    numeric id, so it's gated on the prefix test Raid Roll Winner's handler
+    makes (Features/Raid-Roll-Winner.lua): GogoLoot's own messages log in
+    full, the rest are counted.
+]]
+ns.DIAGNOSTIC_GATED_EVENTS = {
+	CHAT_MSG_ADDON = {
+		reason = "other add-ons' messages",
+		acts = function(prefix)
+			return not ns.IsSecretValue(prefix) and prefix == ns.ADDON_MESSAGE_PREFIX
+		end,
+	},
 }
 
 --------------------------------------------------------------------------------
@@ -1735,6 +1755,18 @@ end
 ]]
 local SAFETY_WARNING_ROLLS = { [ns.NEED] = true, [ns.PASS] = true }
 
+-- The equip locations whose drops keep their roll window now, as ns.HasOpenGearSlot answers each.
+local function OpenGearSlotLocations()
+	local open = {}
+	for equipLocation in pairs(ns.OPEN_SLOT_INVENTORY_SLOTS) do
+		if ns.HasOpenGearSlot(equipLocation) then
+			open[#open + 1] = equipLocation
+		end
+	end
+	table.sort(open)
+	return #open > 0 and table.concat(open, ", ") or "none"
+end
+
 local function AppendRollSafetyLines(lines, profile)
 	local _, instanceType = GetInstanceInfo()
 	local action = IsInRaid() and profile.autoRollActionRaid or profile.autoRollActionParty
@@ -1747,6 +1779,13 @@ local function AppendRollSafetyLines(lines, profile)
 		tostring(action),
 		YesNo(profile.autoGreed and profile.rollSafetyWarning and inInstance and SAFETY_WARNING_ROLLS[action])
 	)
+	lines[#lines + 1] = string.format(
+		"Manual Roll on Empty Slots: %s; on slots below quality %s: %s",
+		OnOff(profile.rollEmptySlotsManually),
+		tostring(profile.rollLowSlotsQuality),
+		OnOff(profile.rollLowSlotsManually)
+	)
+	lines[#lines + 1] = "  Slots counted open now (their drops keep the roll window): " .. OpenGearSlotLocations()
 end
 
 -- The same hook tests ns.HookItemTooltips (Features/Utilities.lua) makes at load; "nothing" means no preview can show.
@@ -1896,6 +1935,7 @@ local ROLL_REASON_LABELS = {
 	NEVER = "NEVER AUTOMATED",
 	OVERRIDE = "GLOBAL ITEM OVERRIDES",
 	QUEST = "QUEST ITEM",
+	OPEN_SLOT = "GEAR SLOT EMPTY OR BELOW THE CHOSEN QUALITY",
 	LOW_LEVEL = "CHARACTER OVERRIDES: LOW-LEVEL GEAR",
 	WANTED = "CHARACTER OVERRIDES: WANTED",
 	EVERYTHING_ELSE = "CHARACTER OVERRIDES: NOT WANTED",
@@ -1923,7 +1963,9 @@ function RollVerdict(itemLink, itemIdentifier, quality)
 		quality or itemInformation.quality,
 		rules,
 		classFile,
-		UnitLevel("player")
+		UnitLevel("player"),
+		nil,
+		ns.HasOpenGearSlot(itemInformation.equipLocation)
 	)
 	local label = ROLL_REASON_LABELS[reason] or tostring(reason)
 	if RULE_REASONS[reason] then
@@ -3709,6 +3751,8 @@ ns.DIAGNOSTIC_DATA_SOURCES = {
 				rowId = ValueIsId,
 				dataColumns = { { "DATA_KEY", KeyValue } },
 			},
+			-- The inventory slots each equip location fills, for Automated Rolls' open gear slots: a row count.
+			{ table = "OPEN_SLOT_INVENTORY_SLOTS", kind = "other", rowId = KeyIsId },
 		},
 	},
 	{
@@ -3735,6 +3779,7 @@ ns.DIAGNOSTIC_DATA_SOURCES = {
 		label = "Character-Rule-Gear-Types",
 		sources = {
 			{ table = "CHARACTER_RULE_ARMOR_TYPES", kind = "other", rowId = ValueIsId },
+			{ table = "CHARACTER_RULE_ITEM_TYPES", kind = "other", rowId = ValueIsId },
 			{ table = "CHARACTER_RULE_WEAPON_TYPES", kind = "other", rowId = ValueIsId },
 			-- The Loot Roll Sanity Check's drops, each with its kind, to hold against its quality and binding in game.
 			{
