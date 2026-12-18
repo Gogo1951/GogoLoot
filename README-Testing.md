@@ -8,8 +8,8 @@ GogoLoot speeds up looting, rolls and opens for you, and hands out loot as maste
 
 1. Take off your gloves, then check gloves on the **Loot Roll Sanity Check** page and in a Group Loot party: they're left for you to roll, marked Empty or Low-Quality Slot.
 2. With a gray or white item in a slot, a drop for that slot is left for you too; change the quality beside **Items in Slots Are Below** and try again.
-3. With both ring slots filled, untick **Rings** under **Item Types** on **Character Overrides**: ring drops are greeded instead of left for you.
-4. Set **Automatically Greed on Low-Level Gear** anywhere from Your Level - 1 to - 15 (it starts at - 10): gear that far below you is greeded.
+3. With Uncommon or better rings in both ring slots, untick **Rings** under **Item Types** on **Character Overrides**: ring drops are greeded instead of left for you.
+4. With Uncommon or better gear in every slot, set **Automatically Greed on Low-Level Gear** anywhere from Your Level - 1 to - 15 (it starts at - 10): gear that far below you is greeded.
 5. On the **Speedy Loot** page with **Enable Speedy Loot** on, an example shows the chat line you get when your bags fill mid-loot.
 
 ## Everything Else
