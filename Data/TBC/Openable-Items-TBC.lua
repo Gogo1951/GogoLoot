@@ -323,7 +323,7 @@ Notes
 	- The "Level N" gear and supply boxes are never on the list (maintainer, 2026-10-04): WoW Forever's data flags them openable (items 274559-278066, Level 23, 38, 57 and 60 gear and the tradeskill supplies), but no player can get one, and a regenerated list must leave them out on every flavor.
 	- Rechecked against this client's tables at build 2.5.6.71321: every row is still flagged Openable, every lock agrees with its row's default, and every level in ns.OPENABLE_ITEM_LEVELS is ItemSparse's RequiredLevel (level 1, which every player meets, is never stored). Every flagged item is listed except the 289487-289492 pouches below.
 	- The six Communal pouches (265829, 265842, 265844, 265846, 265848, 265850) were first flagged here at build 2.5.6.71321. Each holds a Battle.net-account key to one wing's Heroic dungeons, and Wowhead's tooltip asks Revered with that wing's faction. QuestieDB and this client's spells name no source, but Wowhead shows players have opened every one (read 2026-12-18), so they're obtainable. They're Bind on Pickup, so they open.
-	- A second set of the same six pouches, 289487-289492, is left out: QuestieDB has no source for any of them, no spell in this client's tables creates one, and Wowhead lists neither 289487 nor 289488. Wowhead refused the reads for 289489-289492, so those four are left out on QuestieDB's word alone.
+	- A second set of the same six pouches, 289487-289492, is left out: QuestieDB has no source for any of them, no spell in this client's tables creates one, and Wowhead lists none of them (read 2026-12-18).
 
 SQL (CMaNGOS)
 	TODO: Add SQL Query
@@ -337,6 +337,10 @@ Wowhead
 	https://www.wowhead.com/tbc/item=265850
 	https://www.wowhead.com/tbc/item=289487
 	https://www.wowhead.com/tbc/item=289488
+	https://www.wowhead.com/tbc/item=289489
+	https://www.wowhead.com/tbc/item=289490
+	https://www.wowhead.com/tbc/item=289491
+	https://www.wowhead.com/tbc/item=289492
 
 wago.tools
 	https://wago.tools/db2/ItemSparse?build=2.5.6.69795
