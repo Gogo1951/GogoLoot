@@ -97,6 +97,8 @@ function Fake.newEnvironment()
 		bags = {},
 		-- Links in the character's equipped slots, by inventory slot number.
 		equipped = {},
+		-- An equipped slot's item quality, by slot number; an equipped item a test gives none is Uncommon.
+		equippedQuality = {},
 		bagSlotCount = 4,
 		-- Free general-purpose slots per bag, as GetContainerNumFreeSlots answers.
 		freeSlotsPerBag = 4,
@@ -475,6 +477,12 @@ function Fake.newEnvironment()
 	end
 	env.GetInventoryItemLink = function(_, slot)
 		return state.equipped[slot]
+	end
+	env.GetInventoryItemQuality = function(_, slot)
+		if not state.equipped[slot] then
+			return nil
+		end
+		return state.equippedQuality[slot] or 2
 	end
 	env.GogoLootDB = {}
 	env.SlashCmdList = {}

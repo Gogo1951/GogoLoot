@@ -4,17 +4,25 @@ if ns.IS_DISCOVERY then
 	return
 end
 
--- { armor subclass ID, or "HELD" }, in panel order: lightest first, then shields, held off-hands and relics
+-- { armor subclass ID }, in panel order: lightest first
 ns.CHARACTER_RULE_ARMOR_TYPES = {
 	1, -- Cloth
 	2, -- Leather
 	3, -- Mail
 	4, -- Plate
-	6, -- Shields
-	"HELD", -- Held In Off-hand: armor subclass 0, told apart by its INVTYPE_HOLDABLE slot
-	7, -- Librams
+}
+
+-- { armor subclass ID, or a slot row's name }, in panel order (maintainer, 2026-12-18)
+ns.CHARACTER_RULE_ITEM_TYPES = {
+	"NECK", -- Amulets: armor subclass 0, told apart by its INVTYPE_NECK slot
+	"CLOAK", -- Cloaks: cloth by subclass, told apart by its INVTYPE_CLOAK slot
+	"FINGER", -- Rings: armor subclass 0, told apart by its INVTYPE_FINGER slot
+	"TRINKET", -- Trinkets: armor subclass 0, told apart by its INVTYPE_TRINKET slot
 	8, -- Idols
+	7, -- Librams
 	9, -- Totems
+	"HELD", -- Held In Off-hand: armor subclass 0, told apart by its INVTYPE_HOLDABLE slot
+	6, -- Shields
 }
 
 -- { weapon subclass ID }, which the panel sorts A to Z by the client's own names
@@ -36,7 +44,7 @@ ns.CHARACTER_RULE_WEAPON_TYPES = {
 	19, -- Wands
 }
 
--- [classFile] = { armor row ticked for the class until the player changes it, ... }
+-- [classFile] = { Armor Types or Item Types row ticked for the class until the player changes it, ... }
 ns.CLASS_ARMOR_STARTER = {
 	WARRIOR = { 1, 2, 3, 4, 6 },
 	PALADIN = { 1, 2, 3, 4, 6, "HELD", 7 },
@@ -184,7 +192,7 @@ ns.SANITY_CHECK_RAID_BOSSES = {
 How We Got the Data
 
 Last Validated
-	2026-11-27, wago.tools, Classic Era 1.15.9.70576
+	2026-12-18, wago.tools, Classic Era 1.15.9.71313
 
 Notes
 	- Character Rules' armor and weapon rows, and what each class starts with ticked. A row is an item subclass ID, or a name for a row no subclass names. Gear that is a ticked type and carries a ticked stat is left to the player to roll; the rest of the gear is greeded (Features/Character-Rules.lua).
@@ -196,10 +204,10 @@ Notes
 	- Stats: each spec's main stats, plus the role stats its useful list names (attack power, spell power, healing, mana per 5, Spirit), mapped to Character Rules' stat keys: RANGED_AP and FERAL_AP are ATTACK_POWER, SPELL_DAMAGE and the school damages are SPELL_POWER, HEALING is HEALING_POWER. A useful primary stat (a warrior's Agility, a hunter's Intellect) is left out, so gear built on it isn't held for the class. Stamina starts unticked for every class, and crit and hit ticked for every class (everyClass in ns.CHARACTER_RULE_STATS), so neither is listed here.
 	- Stats the maintainer added beyond the spec mapping (2026-11-18): Strength for rogues, and Agility for shamans, so melee gear built on either is held for them. Shamans already start with Strength and Intellect.
 	- "HELD" is the held off-hand row (orbs, tomes, lanterns). Those items are armor subclass 0 Miscellaneous, like rings, so Features/Character-Rules.lua tells them apart by their INVTYPE_HOLDABLE slot.
-	- Cloaks are cloth (armor subclass 1) on every client, so Features/Character-Rules.lua treats INVTYPE_CLOAK as a slot with no type, like rings, necks and trinkets: stats alone decide them. Shirts and tabards never get a rule.
+	- "NECK", "FINGER", "CLOAK" and "TRINKET" are the Amulets, Rings, Cloaks and Trinkets rows, told apart by slot like "HELD" (a cloak is cloth, armor subclass 1, on every client). Every class starts with all four ticked (Data/Data.lua's CHARACTER_RULE_EVERY_CLASS_ROWS), so they're there only to turn off (maintainer, 2026-12-18). Shirts and tabards never get a rule.
 	- Weapon subclasses with no row of their own (9, 11 and 12, obsolete and exotic; 14 Miscellaneous; 17 Spears; 20 Fishing Poles) fall to the Other row (Data/Data.lua), which starts unticked for every class.
 	- Hunters start with Thrown ticked: Play It Forward counts it 0 because no hunter spec builds on it, but a hunter trains it, and the user asked for every trainable weapon (2026-11-07).
-	- Rechecked against this client's tables at build 1.15.9.70576: every armor and weapon row is a subclass in ItemSubClass, and every Sanity Check drop is in ItemSparse at the quality and binding its kind and comment give, with no random enchantment.
+	- Rechecked against this client's tables at build 1.15.9.71313: every armor and weapon row is a subclass in ItemSubClass, and every Sanity Check drop is in ItemSparse at the quality and binding its kind and comment give, with no random enchantment.
 
 SQL (CMaNGOS)
 	TODO: Add SQL Query
@@ -213,6 +221,9 @@ wago.tools
 	https://wago.tools/db2/ItemSubClass?build=1.15.9.70576
 	https://wago.tools/db2/ItemSparse?build=1.15.9.70576
 	https://wago.tools/db2/Item?build=1.15.9.70576
+	https://wago.tools/db2/ItemSubClass?build=1.15.9.71313
+	https://wago.tools/db2/ItemSparse?build=1.15.9.71313
+	https://wago.tools/db2/Item?build=1.15.9.71313
 
 QuestieDB
 	None.

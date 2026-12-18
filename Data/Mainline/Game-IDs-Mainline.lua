@@ -36,3 +36,28 @@ ns.SOUND_KIT_IDS = {
 		["Draenei"] = { [2] = 9504, [3] = 9505 }, -- Draenei male, female
 	},
 }
+
+-- { [equipLocation] = { inventory slot, ... } }
+ns.OPEN_SLOT_INVENTORY_SLOTS = {
+	INVTYPE_HEAD = { 1 },
+	INVTYPE_NECK = { 2 },
+	INVTYPE_SHOULDER = { 3 },
+	INVTYPE_CHEST = { 5 },
+	INVTYPE_ROBE = { 5 },
+	INVTYPE_WAIST = { 6 },
+	INVTYPE_LEGS = { 7 },
+	INVTYPE_FEET = { 8 },
+	INVTYPE_WRIST = { 9 },
+	INVTYPE_HAND = { 10 },
+	INVTYPE_FINGER = { 11, 12 },
+	INVTYPE_TRINKET = { 13, 14 },
+	INVTYPE_CLOAK = { 15 },
+	INVTYPE_WEAPON = { 16 },
+	INVTYPE_2HWEAPON = { 16 },
+	INVTYPE_WEAPONMAINHAND = { 16 },
+	INVTYPE_WEAPONOFFHAND = { 17 },
+	INVTYPE_SHIELD = { 17 },
+	INVTYPE_HOLDABLE = { 17 },
+	INVTYPE_RANGED = { 16 },
+	INVTYPE_RANGEDRIGHT = { 16 },
+}

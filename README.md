@@ -18,6 +18,7 @@ Speedy auto loot empties corpses without the loot window, auto rolls Need, Greed
 <img width="800" alt="README-Infographic-Automated-Rolls" src="https://github.com/user-attachments/assets/93d4eb5b-b54f-42dc-856f-1ab3827b1328" />
 
 * **Gear You Want Waits for You** // Tick the stats, armor, and weapons each character uses, and matching gear is left for you to roll.
+* **Upgrades Are Your Roll** // Gear for a slot that's empty, or holding only a gray or white item, waits for you to roll on it.
 * **The Rest Rolls Itself** // Everything else gets Need, Greed, or Pass up to the quality you pick, set apart for parties and raids.
 * **Any Item, Its Own Roll** // Give a specific item a roll of its own, quest items included.
 * **Safety First** // Never rolls on recipes, books, mounts, pets, or legendaries, or on BoP gear unless you say so, and warns you when you zone in set to Need or Pass.

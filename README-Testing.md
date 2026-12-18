@@ -1,25 +1,23 @@
 # GogoLoot // Test Plan
 
-GogoLoot speeds up looting, rolls and opens for you, and hands out loot as master looter. This time we most want you to try the new free bag slots setting, the mini-map menu's new switches, and, on WoW Forever, hiding the game's own loot windows.
+GogoLoot speeds up looting, rolls and opens for you, and hands out loot as master looter. This time we most want you to try Automated Rolls leaving gear for an empty slot to you, and the new Item Types boxes on Character Overrides.
 
 **Play on Classic Era, Season of Discovery, TBC Anniversary, WoW Forever and MoP Classic.** If something looks wrong, tell us the check number and what you saw on [Discord](https://discord.gg/eh8hKq992Q).
 
 ## What's New
 
-1. On the **Automated Opening** page, set **Minimum Free Bag Slots** to 8, then fill your bags past it: opening pauses and chat names 8.
-2. With fewer free bag slots than that setting, loot a mob: Speedy Loot leaves the loot window up.
-3. With **Loot Announcements** on, rest on its title in the mini-map menu: its four announcement switches open beside it and match its Options page.
-4. In the mini-map menu, pick a new roll for **Party** or **Raid**, or a **Roll Messages** choice: the menu stays open and shows your pick.
-5. On WoW Forever with **Enable Loot Toasts** on, loot an item and kill a boss: the game's "You Received" window and the boss banner's loot list stay hidden until you turn them on in **Loot Toasts**.
-6. On WoW Forever with Loot Toasts on, switch a window under **Blizzard Windows** in the mini-map menu's **Roll Messages** flyout: the Loot Toasts page follows.
-7. With the game in German or French, open **Character Overrides** on a female character: her class reads in its female form.
+1. Take off your gloves, then check gloves on the **Loot Roll Sanity Check** page and in a Group Loot party: they're left for you to roll, marked Empty or Low-Quality Slot.
+2. With a gray or white item in a slot, a drop for that slot is left for you too; change the quality beside **Items in Slots Are Below** and try again.
+3. With both ring slots filled, untick **Rings** under **Item Types** on **Character Overrides**: ring drops are greeded instead of left for you.
+4. Set **Automatically Greed on Low-Level Gear** anywhere from Your Level - 1 to - 15 (it starts at - 10): gear that far below you is greeded.
+5. On the **Speedy Loot** page with **Enable Speedy Loot** on, an example shows the chat line you get when your bags fill mid-loot.
 
 ## Everything Else
 
-8. With **Enable Speedy Loot** on, loot a mob: everything lands in your bags with no loot window flashing up.
-9. In a Group Loot party, gear your class wants keeps its roll window and the rest is greeded, as the **Loot Roll Sanity Check** page shows.
-10. Loot a clam or other container: it opens by itself, but never in combat; on WoW Forever, try this in a fight.
-11. On a Rogue, pick the lock on a lockbox: it opens by itself.
-12. As master looter with **Enable Automated Master Looting** on, pick a player under **Loot Destinations**: the loot goes to them; on WoW Forever, try it mid-fight.
-13. Type `/gogo`, then hover the mini-map button and click **GogoLoot Options**: both open GogoLoot in the game's Options window.
-14. In combat, type `/gogo`: chat says the options can't open during combat.
+6. With **Enable Speedy Loot** on, loot a mob: everything lands in your bags with no loot window flashing up.
+7. In a Group Loot party with your gear on, gear your class wants keeps its roll window and the rest is greeded, as the **Loot Roll Sanity Check** page shows.
+8. Loot a clam or other container: it opens by itself, but never in combat; on WoW Forever, try this in a fight.
+9. On a Rogue, pick the lock on a lockbox: it opens by itself.
+10. As master looter with **Enable Automated Master Looting** on, pick a player under **Loot Destinations**: the loot goes to them; on WoW Forever, try it mid-fight.
+11. Type `/gogo`, then rest on the mini-map button and click **GogoLoot Options**: both open GogoLoot in the game's Options window.
+12. In combat, type `/gogo`: chat says the options can't open during combat.

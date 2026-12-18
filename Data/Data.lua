@@ -269,7 +269,9 @@ ns.CHARACTER_RULE_STATS = {
 --[[
     `types` and `starter` name the ns tables each flavor's
     Character-Rule-Gear-Types-{Folder}.lua fills; a section with no rows is
-    dropped at load. Armor keeps its listed order, lightest first.
+    dropped at load. Armor keeps its listed order, lightest first, and Item
+    Types its listed order. Item Types saves under ARMOR's keys ("ARMOR_HELD",
+    "ARMOR_6"), where its rows were saved before the split.
 ]]
 ns.CHARACTER_RULE_GEAR_GROUPS = {
 	{
@@ -277,6 +279,14 @@ ns.CHARACTER_RULE_GEAR_GROUPS = {
 		caption = "CHARACTER_RULES_ARMOR",
 		classIdentifier = ns.ITEM_CLASS_ARMOR,
 		types = "CHARACTER_RULE_ARMOR_TYPES",
+		starter = "CLASS_ARMOR_STARTER",
+	},
+	{
+		key = "ITEM",
+		savedKey = "ARMOR",
+		caption = "CHARACTER_RULES_ITEMS",
+		classIdentifier = ns.ITEM_CLASS_ARMOR,
+		types = "CHARACTER_RULE_ITEM_TYPES",
 		starter = "CLASS_ARMOR_STARTER",
 	},
 	{
@@ -299,23 +309,31 @@ ns.CHARACTER_RULE_GEAR_GROUPS = {
 
 ns.CHARACTER_RULE_OTHER_TYPES = { "GEAR" }
 
--- Rows no item subclass names: held off-hands go by slot (they share armor subclass 0 with rings), and Other.
+-- Rows no item subclass names: held off-hands, amulets, rings, cloaks and trinkets go by slot, and Other.
 ns.CHARACTER_RULE_GEAR_ROW_LABELS = {
 	HELD = INVTYPE_HOLDABLE,
+	NECK = ns.L["CHARACTER_RULES_AMULETS"],
+	FINGER = ns.L["CHARACTER_RULES_RINGS"],
+	CLOAK = ns.L["CHARACTER_RULES_CLOAKS"],
+	TRINKET = ns.L["CHARACTER_RULES_TRINKETS"],
 	GEAR = ns.L["CHARACTER_RULES_OTHER_GEAR"],
 }
 
--- [equipLocation] = row, for a row an item's slot names rather than its subclass.
+-- [equipLocation] = row, for a row an item's slot names rather than its subclass: a cloak is cloth by subclass, the rest armor subclass 0.
 ns.CHARACTER_RULE_GEAR_SLOT_ROWS = {
 	INVTYPE_HOLDABLE = "HELD",
+	INVTYPE_NECK = "NECK",
+	INVTYPE_FINGER = "FINGER",
+	INVTYPE_CLOAK = "CLOAK",
+	INVTYPE_TRINKET = "TRINKET",
 }
 
--- Slots any class wears, so stats alone decide: a cloak is cloth by subclass, the rest armor subclass 0.
-ns.CHARACTER_RULE_TYPELESS_SLOTS = {
-	INVTYPE_CLOAK = true,
-	INVTYPE_FINGER = true,
-	INVTYPE_NECK = true,
-	INVTYPE_TRINKET = true,
+-- Rows every class starts with ticked, whatever its class or none saved: anyone wears them, so the box is only there to turn off (maintainer, 2026-12-18).
+ns.CHARACTER_RULE_EVERY_CLASS_ROWS = {
+	NECK = true,
+	FINGER = true,
+	CLOAK = true,
+	TRINKET = true,
 }
 
 -- Slots Character Rules never judges: shirts and tabards carry no stats and are no one's upgrade.
@@ -330,15 +348,17 @@ ns.CHARACTER_RULE_UNWANTED_DEFAULTS = {
 	--[[
         Gear whose required level is at least this many levels below the
         character's Greeds whatever it matches, so outgrown gear never waits
-        on a leveling player; 0 is off (maintainer, 2026-11-07).
+        on a leveling player; 0 is off (maintainer, 2026-11-07; default
+        Your Level - 10, maintainer, 2026-12-18).
     ]]
-	lowLevelGear = 5,
+	lowLevelGear = 10,
 }
 
--- Automatically Greed on Low-Level Gear's choices: Off, then Your Level - 1 to - 5.
-ns.CHARACTER_RULE_LOW_LEVEL_ORDER = { 0, 1, 2, 3, 4, 5 }
+-- Automatically Greed on Low-Level Gear's choices: Off, then Your Level - 1 to - 15 (maintainer, 2026-12-18).
+ns.CHARACTER_RULE_LOW_LEVEL_ORDER = { 0 }
 ns.CHARACTER_RULE_LOW_LEVEL_LABELS = { [0] = ns.L["CHARACTER_RULES_LOW_LEVEL_OFF"] }
-for levelsBelow = 1, 5 do
+for levelsBelow = 1, 15 do
+	ns.CHARACTER_RULE_LOW_LEVEL_ORDER[#ns.CHARACTER_RULE_LOW_LEVEL_ORDER + 1] = levelsBelow
 	ns.CHARACTER_RULE_LOW_LEVEL_LABELS[levelsBelow] = ns.L["CHARACTER_RULES_LOW_LEVEL_BELOW"]:format(levelsBelow)
 end
 
@@ -525,6 +545,14 @@ ns.OPENING_ACTION_ORDER = {
 	ns.OPENING_OPEN,
 	ns.OPENING_IGNORE,
 }
+
+--------------------------------------------------------------------------------
+-- Open Gear Slots
+--------------------------------------------------------------------------------
+
+ns.OPEN_SLOT_OFF_HAND = 17
+-- The Items in Slots Are Below dropdown's qualities, Common to Epic.
+ns.OPEN_SLOT_QUALITY_ORDER = { 1, 2, 3, 4 }
 
 --------------------------------------------------------------------------------
 -- Loot Sounds

@@ -17,9 +17,9 @@ end
 -- Add-on Identity
 --------------------------------------------------------------------------------
 
--- The Full Name: leads every printed line, and names the options panels, window titles and the mini-map header. A proper noun; keep it untranslated.
+-- The Full Name: names the options panels, the mini-map button and the mini-map menu's header. A proper noun; keep it untranslated.
 L["ADDON_TITLE"] = "GogoLoot"
--- The Short Name: closes every sent message and names the add-on on tooltip lines other than the mini-map header. A proper noun; keep it untranslated.
+-- The Short Name: leads every printed line, closes every sent message, and follows every window title and the tooltip lines that name the add-on. A proper noun; keep it untranslated.
 L["ADDON_SHORT_NAME"] = "GogoLoot"
 
 --------------------------------------------------------------------------------
@@ -344,7 +344,7 @@ L["WELCOME_MESSAGE"] = "啟用歡迎訊息"
 L["WELCOME_MESSAGE_DESCRIPTION"] = "每次登入時顯示 GogoLoot 的版本，以及這些設定的位置。"
 L["MINIMAP_BUTTON_ENABLE"] = "啟用小地圖按鈕"
 L["MINIMAP_BUTTON_CLICKS_DESCRIPTION"] =
-	"在小地圖上顯示 GogoLoot 按鈕。滑鼠懸停可開啟 GogoLoot 選單，左鍵點擊可讓選單多保持開啟一會兒，再次左鍵點擊可將其關閉。"
+	"在小地圖上顯示 GogoLoot 按鈕。滑鼠懸停或左鍵點擊可開啟 GogoLoot 選單，再次左鍵點擊可將其關閉。"
 
 L["OPTIONS_COMMANDS_HEADER"] = "/指令"
 L["OPTIONS_COMMAND"] = "/gogo"
@@ -551,13 +551,21 @@ L["ROLLS_WINNER_SUMMARY_PRINT"] = "顯示贏家摘要"
 L["ROLLS_WINNER_SUMMARY_NONE"] = "不顯示贏家摘要"
 L["ROLLS_WINNER_SUMMARY_DESCRIPTION"] =
 	"顯示贏家摘要會為每次獲勝在聊天中顯示一行，列出贏家、物品與獲勝擲骰，取代遊戲本身的那一行。不顯示贏家摘要則保留遊戲說明誰獲勝的那一行。"
-L["ROLLS_SAFETY_HEADER"] = "安全警告"
+L["ROLLS_SAFETY_HEADER"] = "安全"
 -- Arguments: the game's own words for Need and Pass, in both.
 L["ROLLS_SAFETY_WARNING"] = "進入設為%s或%s的地城或團隊副本時警告我"
 L["ROLLS_SAFETY_WARNING_DESCRIPTION"] =
 	"進入GogoLoot會替你選擇%s或%s的地城或團隊副本時，在聊天中顯示提醒，讓你在第一件掉落前修改。"
 L["ROLLS_SAFETY_WARNING_SOUND"] = "播放聲音"
 L["ROLLS_SAFETY_WARNING_SOUND_DESCRIPTION"] = "在警告的同時播放提示音，適合聊天繁忙的時候。"
+L["ROLLS_EMPTY_SLOTS_MANUAL"] = "裝備欄位為空時一律手動擲骰"
+L["ROLLS_EMPTY_SLOTS_MANUAL_DESCRIPTION"] =
+	"對於什麼都沒裝備的部位，掉落的裝備由你自己擲骰，方便你爭取提升。兩個戒指或飾品欄位中任一個符合即可。全域物品特例仍會照常擲骰。"
+L["ROLLS_LOW_SLOTS_MANUAL"] = "欄位中的物品低於"
+L["ROLLS_LOW_SLOTS_MANUAL_DESCRIPTION"] = "該欄位的物品低於所選品質時，也由你自己擲骰。"
+-- Argument: the game's own word for a quality, e.g. Uncommon.
+L["ROLLS_LOW_SLOTS_QUALITY"] = "%s品質"
+L["ROLLS_LOW_SLOTS_QUALITY_CHOOSE"] = "低於此品質的已裝備物品視為空欄位。"
 
 -- Global Item Overrides, under Automated Rolls: items with a roll action of their own.
 L["ITEM_OVERRIDES_DESCRIPTION"] =
@@ -592,6 +600,12 @@ L["CHARACTER_RULES_PRIMARY"] = "主要屬性"
 L["CHARACTER_RULES_SECONDARY"] = "次要屬性"
 -- The armor and weapon sections above the stats; each box is named by the game.
 L["CHARACTER_RULES_ARMOR"] = "護甲類型"
+L["CHARACTER_RULES_ITEMS"] = "物品類型"
+-- Item Types rows the game has no type name for, told apart by slot; every class starts with them ticked.
+L["CHARACTER_RULES_AMULETS"] = "項鍊"
+L["CHARACTER_RULES_CLOAKS"] = "披風"
+L["CHARACTER_RULES_RINGS"] = "戒指"
+L["CHARACTER_RULES_TRINKETS"] = "飾品"
 L["CHARACTER_RULES_WEAPONS"] = "武器類型"
 -- The catch-all row at the bottom, under the game's own "Other": any armor or weapon no row above names.
 L["CHARACTER_RULES_OTHER_GEAR"] = "其他護甲和武器"
@@ -608,7 +622,7 @@ L["CHARACTER_RULES_CLASS"] = "職業：%s"
 L["CHARACTER_RULES_LOW_LEVEL"] = "對低等級裝備自動貪婪"
 L["CHARACTER_RULES_LOW_LEVEL_DESCRIPTION"] =
 	'需求等級至少比你低這麼多的護甲與武器，無論是否符合，都會在你"在隊伍中"或"在團隊中"設定的品質以內選擇貪婪，讓升級途中已經用不上的裝備不再耽誤你。'
--- The dropdown beside it: Off, then a level gap. Argument: how many levels below the character's own, 1 to 5.
+-- The dropdown beside it: Off, then a level gap. Argument: how many levels below the character's own, 1 to 15.
 L["CHARACTER_RULES_LOW_LEVEL_OFF"] = "關閉"
 L["CHARACTER_RULES_LOW_LEVEL_BELOW"] = "你的等級 - %d"
 -- Printed once per account, at the first login where Automated Rolls is on by default.
@@ -653,6 +667,7 @@ L["SANITY_CHECK_CONTEXT"] = '依"%s"設定擲骰。'
 L["SANITY_CHECK_MANUAL_ROLL"] = "手動擲骰"
 L["SANITY_CHECK_AUTOMATIC"] = "自動%s"
 L["SANITY_CHECK_LOW_LEVEL"] = "低等級裝備"
+L["SANITY_CHECK_OPEN_SLOT"] = "空缺或低品質部位"
 L["SANITY_CHECK_ROLLS_OFF"] = "自動擲骰已關閉"
 L["SANITY_CHECK_QUALITY"] = "隊伍與團隊擲骰"
 L["SANITY_CHECK_NEVER"] = "從不自動"
@@ -722,7 +737,12 @@ L["LOOT_TOASTS_SWITCH_DESCRIPTION"] = "依照篩選中的選擇，為你和隊�
 L["LOOT_TOASTS_TOOLTIPS_ENABLE"] = "啟用拾取提示物品滑鼠提示"
 L["LOOT_TOASTS_TOOLTIPS_DESCRIPTION"] =
 	"指向拾取提示時顯示物品的滑鼠提示。關閉時拾取提示不回應滑鼠，可以指向並點擊其後方的怪物和屍體。"
--- The checkbox under Enable Tooltips on Loot Toast Items: the game's own "You Won" window, shown only on clients that have one.
+--[[
+    The checkboxes under Enable Tooltips on Loot Toast Items, one per game loot
+    pop-up (the "You Won" window, the "You Received" window, the boss kill
+    banner's loot rows), shown only on clients that have them: each caption,
+    its tooltip, and its _MENU label in the Roll Messages flyout.
+]]
 L["LOOT_TOASTS_BLIZZARD_ROLL_WON_ENABLE"] = "啟用暴雪預設擲骰獲勝視窗"
 L["LOOT_TOASTS_BLIZZARD_ROLL_WON_DESCRIPTION"] =
 	"擲骰獲勝時，在拾取提示旁顯示遊戲內建的視窗。關閉時只有拾取提示會告訴你贏得了什麼。"

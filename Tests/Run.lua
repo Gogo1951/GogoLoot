@@ -224,6 +224,15 @@ local function loadAddon(beforeLoaded, beforeFiles)
 		assert(ok, ("ADDON_LOADED errored: %s"):format(tostring(err)))
 	end
 
+	--[[
+	    The fake character wears nothing, so every gear roll would go to an open
+	    slot. Off here, the roll tests read the rest of the gates; the open-slot
+	    tests switch it back on.
+	]]
+	if ns.db then
+		ns.db.profile.rollEmptySlotsManually = false
+	end
+
 	return ns, env
 end
 
@@ -1871,9 +1880,10 @@ test("the automated rolls panel hides everything behind its master switch", func
 		end
 	end
 
-	-- With a group on Need, so the Safety Warning's Example has a warning to show.
+	-- With a group on Need, so the Safety Warning's Example has a warning to show, and the empty-slot option on, as it ships.
 	ns.db.profile.autoGreed = true
 	ns.db.profile.autoRollActionParty = ns.NEED
+	ns.db.profile.rollEmptySlotsManually = true
 	for key, entry in pairs(args) do
 		check(not evaluate(entry.hidden), key .. " comes back once automated rolls are on")
 	end
@@ -3618,6 +3628,25 @@ test("the event log records a secret argument and counts a secret message id", f
 	check(report:find("UI_ERROR_MESSAGE(<secret>) x2", 1, true) ~= nil, "a secret id folds into one counted row")
 end)
 
+-- Boss mods fill CHAT_MSG_ADDON in a raid; only GogoLoot's own prefix is signal.
+test("the event log keeps GogoLoot's add-on messages and counts every other add-on's", function()
+	local ns = loadAddon()
+
+	ns:StartEventLog()
+	ns:LogEvent("CHAT_MSG_ADDON", ns.ADDON_MESSAGE_PREFIX, "claim", "RAID", "Tester")
+	for _ = 1, 30 do
+		ns:LogEvent("CHAT_MSG_ADDON", "D5", "timer", "RAID", "Tester")
+	end
+	local report = ns:BuildEventLogReport()
+
+	check(
+		report:find(("CHAT_MSG_ADDON(%s, claim"):format(ns.ADDON_MESSAGE_PREFIX), 1, true) ~= nil,
+		"GogoLoot's own message logged as a full line"
+	)
+	check(report:find("CHAT_MSG_ADDON(other add-ons' messages) x30", 1, true) ~= nil, "the rest counted in one row")
+	checkEqual(nil, report:find("timer", 1, true), "no other add-on's message is listed")
+end)
+
 test("removing a row with a roll action confirms, a plain Ignore List row does not", function()
 	local ns = loadAddon()
 
@@ -4098,19 +4127,22 @@ test("entering a dungeon set to Need or Pass warns, with a sound", function()
 end)
 
 -- Its Play Sound and Example leave with the warning.
-test("the automated rolls panel ends with a Safety Warnings section", function()
+test("the automated rolls panel opens with a Safety section under its switch", function()
 	local ns = loadAddon()
 	local args = ns.BuildAutomatedRollOptions().args
 	local L = ns.L
 	ns.db.profile.autoGreed = true
 
-	check(args.safetyWarningsHeader.name:find(L["ROLLS_SAFETY_HEADER"], 1, true) ~= nil, "Safety Warnings heads it")
+	check(args.safetyWarningsHeader.name:find(L["ROLLS_SAFETY_HEADER"], 1, true) ~= nil, "Safety heads it")
 	local inOrder = {
-		args.winnerSummaryExampleRow,
+		args.autoGreed,
 		args.safetyWarningsHeader,
 		args.rollSafetyWarning,
 		args.rollSafetyWarningSoundRow,
 		args.rollSafetyWarningExampleRow,
+		args.rollEmptySlotsManually,
+		args.rollLowSlotsManuallyRow,
+		args.partyAndRaidHeader,
 	}
 	for index = 2, #inOrder do
 		check(inOrder[index - 1].order < inOrder[index].order, "row " .. index .. " comes after the one before it")
@@ -4122,8 +4154,19 @@ test("the automated rolls panel ends with a Safety Warnings section", function()
 	checkEqual(true, args.rollSafetyWarningSoundRow.hidden(), "both leave with it")
 	checkEqual(true, args.rollSafetyWarningExampleRow.hidden(), "Example included")
 	ns.db.profile.rollSafetyWarning = true
+	ns.db.profile.rollEmptySlotsManually = true
+	checkEqual(false, args.rollEmptySlotsManually.hidden(), "the empty-slot option stays without the warning's rows")
+	checkEqual(false, args.rollLowSlotsManuallyRow.hidden(), "Items in Slots Are Below shows while it is on")
+	local quality = args.rollLowSlotsManuallyRow.args.cell2
+	check(quality.values[2]:find("Uncommon Quality", 1, true) ~= nil, "its dropdown reads Uncommon Quality")
+	checkEqual(false, quality.disabled(), "and is live while its box is ticked")
+	ns.db.profile.rollLowSlotsManually = false
+	checkEqual(true, quality.disabled(), "gray while it isn't")
+	ns.db.profile.rollEmptySlotsManually = false
+	checkEqual(true, args.rollLowSlotsManuallyRow.hidden(), "the sub-row leaves with the empty-slot option")
 	ns.db.profile.autoGreed = false
 	checkEqual(true, args.rollSafetyWarning.hidden(), "the section leaves with the master switch")
+	checkEqual(true, args.rollEmptySlotsManually.hidden(), "the empty-slot option with it")
 end)
 
 -- Each Example shows what the Party and Raid settings would print, and leaves while they would print nothing.
@@ -4370,6 +4413,7 @@ local function loadFlavorAddon(flavor)
 				flavor,
 				flavor
 			),
+			["Data/Vanilla/Game-IDs-Vanilla.lua"] = ("Data/%s/Game-IDs-%s.lua"):format(flavor, flavor),
 		}
 		local readMetadata = env.C_AddOns.GetAddOnMetadata
 		env.C_AddOns.GetAddOnMetadata = function(addonName, field)
@@ -4419,6 +4463,112 @@ end
 local function rolledAction(rolls)
 	return rolls[1] and rolls[1].action
 end
+
+--[[
+    Always Manual Roll When Item Slots Are Empty, and under it Items in Slots
+    Are Below [Uncommon Quality]: gear for an empty slot, or one holding an
+    item below the chosen quality, keeps its roll window, ahead of Character
+    Overrides; Item Overrides still roll. A mage Greeds plate it doesn't want,
+    so the roll is there to keep.
+]]
+test("gear for an empty or gray-or-white slot is left to the player", function()
+	local ns, env = loadAddon()
+	local state = env.__state
+	local defaults = ns.DATABASE_DEFAULTS.profile
+	checkEqual(true, defaults.rollEmptySlotsManually, "it ships on")
+	checkEqual(true, defaults.rollLowSlotsManually, "with Items in Slots Are Below on")
+	checkEqual(2, defaults.rollLowSlotsQuality, "at Uncommon")
+	ns.db.profile.rollEmptySlotsManually = true
+
+	local function filled(slot, quality)
+		state.equipped[slot] = "|Hitem:" .. (9000 + slot) .. "|h[Worn]|h"
+		state.equippedQuality[slot] = quality
+	end
+	for slot = 1, 18 do
+		filled(slot, 2)
+	end
+
+	checkEqual(2, rolledAction(startGearRoll(ns, env, "MAGE")), "a fully geared mage Greeds the plate chest")
+
+	state.equipped[5] = nil
+	checkEqual(nil, rolledAction(startGearRoll(ns, env, "MAGE")), "an empty chest slot keeps the roll window")
+
+	filled(5, 1)
+	checkEqual(nil, rolledAction(startGearRoll(ns, env, "MAGE")), "a white chest counts as open")
+	filled(5, 0)
+	checkEqual(nil, rolledAction(startGearRoll(ns, env, "MAGE")), "and a gray one")
+	ns.db.profile.rollLowSlotsManually = false
+	checkEqual(2, rolledAction(startGearRoll(ns, env, "MAGE")), "Items in Slots Are Below off: only empty counts")
+	ns.db.profile.rollLowSlotsManually = true
+	filled(5, 2)
+	ns.db.profile.rollLowSlotsQuality = 3
+	checkEqual(nil, rolledAction(startGearRoll(ns, env, "MAGE")), "below Rare: a green chest counts as open")
+	ns.db.profile.rollLowSlotsQuality = 2
+
+	local ring = { subclassId = 0, equipLocation = "INVTYPE_FINGER", stats = { ITEM_MOD_STRENGTH_SHORT = 8 } }
+	checkEqual(2, rolledAction(startGearRoll(ns, env, "MAGE", ring)), "two rings worn: the ring rolls")
+	state.equipped[12] = nil
+	checkEqual(nil, rolledAction(startGearRoll(ns, env, "MAGE", ring)), "one finger open: the ring waits")
+	filled(12, 2)
+
+	local shield = { subclassId = 6, equipLocation = "INVTYPE_SHIELD" }
+	state.itemNames[9016] = { name = "Staff", equipLocation = "INVTYPE_2HWEAPON" }
+	state.equipped[17] = nil
+	checkEqual(2, rolledAction(startGearRoll(ns, env, "MAGE", shield)), "a two-hander fills the off hand")
+	state.itemNames[9016] = { name = "Dagger", equipLocation = "INVTYPE_WEAPON" }
+	checkEqual(nil, rolledAction(startGearRoll(ns, env, "MAGE", shield)), "a one-hander leaves it open")
+	filled(17, 2)
+
+	state.equipped[4] = nil
+	local shirt = { subclassId = 0, equipLocation = "INVTYPE_BODY" }
+	checkEqual(2, rolledAction(startGearRoll(ns, env, "MAGE", shirt)), "an empty shirt slot never counts")
+
+	state.equipped[5] = nil
+	ns.db.profile.customRollList = true
+	ns.db.profile.ignoredItemsSolo[4100] = ns.NEED
+	checkEqual(
+		1,
+		rolledAction(startGearRoll(ns, env, "MAGE", { canNeed = true })),
+		"a Global Item Override still rolls"
+	)
+	ns.db.profile.ignoredItemsSolo[4100] = nil
+
+	ns.db.profile.rollEmptySlotsManually = false
+	checkEqual(2, rolledAction(startGearRoll(ns, env, "MAGE")), "switched off, the empty slot's chest Greeds")
+end)
+
+-- Mists has no ranged slot: bows, guns and wands go in the main hand, and a bow or gun there fills the off hand too.
+test("on Mists a ranged weapon fills the main hand, not the missing ranged slot", function()
+	local BOW = { classId = 2, subclassId = 2, equipLocation = "INVTYPE_RANGED" }
+	local SHIELD = { subclassId = 6, equipLocation = "INVTYPE_SHIELD" }
+
+	local ns, env = loadAddon()
+	local state = env.__state
+	ns.db.profile.rollEmptySlotsManually = true
+	for slot = 1, 17 do
+		state.equipped[slot] = "|Hitem:" .. (9000 + slot) .. "|h[Worn]|h"
+	end
+	checkEqual(
+		nil,
+		rolledAction(startGearRoll(ns, env, "MAGE", BOW)),
+		"on Classic Era an empty ranged slot keeps a bow"
+	)
+
+	ns, env = loadFlavorAddon("Mists")
+	state = env.__state
+	ns.db.profile.rollEmptySlotsManually = true
+	for slot = 1, 16 do
+		state.equipped[slot] = "|Hitem:" .. (9000 + slot) .. "|h[Worn]|h"
+	end
+	state.itemNames[9016] = { name = "Bow", classId = 2, subclassId = 2, equipLocation = "INVTYPE_RANGED" }
+	checkEqual(2, rolledAction(startGearRoll(ns, env, "MAGE", BOW)), "on Mists a bow in the main hand: the bow rolls")
+	checkEqual(2, rolledAction(startGearRoll(ns, env, "MAGE", SHIELD)), "and the bow fills the off hand")
+	state.itemNames[9016] = { name = "Gun", classId = 2, subclassId = 3, equipLocation = "INVTYPE_RANGEDRIGHT" }
+	checkEqual(2, rolledAction(startGearRoll(ns, env, "MAGE", SHIELD)), "so does a gun")
+	env.Enum.ItemWeaponSubclass = { Wand = 19 }
+	state.itemNames[9016] = { name = "Wand", classId = 2, subclassId = 19, equipLocation = "INVTYPE_RANGEDRIGHT" }
+	checkEqual(nil, rolledAction(startGearRoll(ns, env, "MAGE", SHIELD)), "a wand leaves the off hand open")
+end)
 
 local STRENGTH = { ITEM_MOD_STRENGTH_SHORT = 8 }
 local INTELLECT = { ITEM_MOD_INTELLECT_SHORT = 8 }
@@ -4555,18 +4705,18 @@ test("a box saved on the character wins over its class starter", function()
 	)
 end)
 
-test("gear far enough below the character's level Greeds whatever it matches, Your Level - 5 by default", function()
+test("gear far enough below the character's level Greeds whatever it matches, Your Level - 10 by default", function()
 	local ns, env = loadAddon()
-	local outgrown = { stats = STRENGTH, playerLevel = 30, requiredLevel = 25 }
+	local outgrown = { stats = STRENGTH, playerLevel = 30, requiredLevel = 20 }
 	checkEqual(
 		ns.ROLL_ACTION_GREED,
 		rolledAction(startGearRoll(ns, env, "WARRIOR", outgrown)),
-		"Strength plate needing level 25 Greeds on a level 30 warrior"
+		"Strength plate needing level 20 Greeds on a level 30 warrior"
 	)
 	checkEqual(
 		0,
-		#startGearRoll(ns, env, "WARRIOR", { stats = STRENGTH, playerLevel = 30, requiredLevel = 26 }),
-		"and keeps its roll window at level 26"
+		#startGearRoll(ns, env, "WARRIOR", { stats = STRENGTH, playerLevel = 30, requiredLevel = 21 }),
+		"and keeps its roll window at level 21"
 	)
 	checkEqual(
 		ns.ROLL_ACTION_GREED,
@@ -4593,21 +4743,21 @@ test("gear far enough below the character's level Greeds whatever it matches, Yo
 	)
 	checkEqual(
 		0,
-		#startGearRoll(ns, env, "WARRIOR", { stats = STRENGTH, playerLevel = 30, requiredLevel = 25, bindType = 1 }),
+		#startGearRoll(ns, env, "WARRIOR", { stats = STRENGTH, playerLevel = 30, requiredLevel = 20, bindType = 1 }),
 		"Bind on Pickup gear waits for Include Bind on Pickup"
 	)
 	ns.db.profile.rollBindOnPickupParty = true
 	checkEqual(
 		ns.ROLL_ACTION_GREED,
 		rolledAction(
-			startGearRoll(ns, env, "WARRIOR", { stats = STRENGTH, playerLevel = 30, requiredLevel = 25, bindType = 1 })
+			startGearRoll(ns, env, "WARRIOR", { stats = STRENGTH, playerLevel = 30, requiredLevel = 20, bindType = 1 })
 		),
 		"and Greeds once it is on"
 	)
 	ns.db.profile.rollBindOnPickupParty = false
 	checkEqual(
 		0,
-		#startGearRoll(ns, env, "WARRIOR", { stats = STRENGTH, playerLevel = 30, requiredLevel = 25, quality = 3 }),
+		#startGearRoll(ns, env, "WARRIOR", { stats = STRENGTH, playerLevel = 30, requiredLevel = 20, quality = 3 }),
 		"and nothing past In Party's quality"
 	)
 	checkEqual(false, ns.IsLowLevelGear(nil, nil, 30), "a required level nobody can read is never low-level")
@@ -4623,9 +4773,9 @@ test("Item Overrides beat Character Rules", function()
 	)
 end)
 
-test("cloaks, rings, necks and trinkets go by their stats alone, and shirts and tabards are never judged", function()
+test("amulets, rings, cloaks and trinkets start ticked for all, and shirts and tabards are never judged", function()
 	local ns, env = loadAddon()
-	for _, slot in ipairs({ "INVTYPE_CLOAK", "INVTYPE_FINGER", "INVTYPE_NECK", "INVTYPE_TRINKET" }) do
+	for _, slot in ipairs({ "INVTYPE_NECK", "INVTYPE_FINGER", "INVTYPE_CLOAK", "INVTYPE_TRINKET" }) do
 		local subclassId = slot == "INVTYPE_CLOAK" and CLOTH or 0
 		checkEqual(
 			ns.ROLL_ACTION_GREED,
@@ -4638,6 +4788,24 @@ test("cloaks, rings, necks and trinkets go by their stats alone, and shirts and 
 			0,
 			#startGearRoll(ns, env, "WARRIOR", { subclassId = subclassId, equipLocation = slot, stats = STRENGTH }),
 			slot .. " with Strength keeps its roll window, cloth or not"
+		)
+		checkEqual(
+			0,
+			#startGearRoll(ns, env, nil, { subclassId = subclassId, equipLocation = slot }),
+			slot .. " starts ticked even for a character with no class saved"
+		)
+		checkEqual(
+			ns.ROLL_ACTION_GREED,
+			rolledAction(
+				startGearRoll(
+					ns,
+					env,
+					"WARRIOR",
+					{ subclassId = subclassId, equipLocation = slot, stats = STRENGTH },
+					{ wanted = { ["ARMOR_" .. ns.CHARACTER_RULE_GEAR_SLOT_ROWS[slot]] = false } }
+				)
+			),
+			slot .. " Greeds once its row is ticked off, whatever its stats"
 		)
 	end
 
@@ -4668,6 +4836,21 @@ test("a held off-hand goes by its slot", function()
 		ns.ROLL_ACTION_GREED,
 		rolledAction(startGearRoll(ns, env, "MAGE", orb, { wanted = { ARMOR_HELD = false } })),
 		"unless the mage ticked held off-hands off"
+	)
+
+	local shield = { subclassId = 6, equipLocation = "INVTYPE_SHIELD", stats = STRENGTH }
+	local group, row = ns.GetCharacterRuleGearRow({ classId = 4, subclassId = 6, equipLocation = "INVTYPE_SHIELD" })
+	checkEqual("ITEM 6", tostring(group and group.key) .. " " .. tostring(row), "a shield is its own Shields row")
+	checkEqual(0, #startGearRoll(ns, env, "WARRIOR", shield), "a warrior keeps a shield's roll window")
+	checkEqual(
+		0,
+		#startGearRoll(ns, env, "WARRIOR", shield, { wanted = { ARMOR_HELD = true } }),
+		"whatever Held In Off-hand says"
+	)
+	checkEqual(
+		ns.ROLL_ACTION_GREED,
+		rolledAction(startGearRoll(ns, env, "MAGE", shield, { wanted = { ARMOR_HELD = true } })),
+		"and a mage greeds one, held off-hands ticked or not"
 	)
 end)
 
@@ -4885,7 +5068,7 @@ end)
 
 test("MoP Classic lists no relics or thrown weapons, and knows the monk and death knight", function()
 	local ns, env = loadFlavorAddon("Mists")
-	for _, identifier in ipairs(ns.CHARACTER_RULE_ARMOR_TYPES) do
+	for _, identifier in ipairs(ns.CHARACTER_RULE_ITEM_TYPES) do
 		check(identifier ~= 7 and identifier ~= 8 and identifier ~= 9, "no relic row " .. tostring(identifier))
 	end
 	for _, identifier in ipairs(ns.CHARACTER_RULE_WEAPON_TYPES) do
@@ -4933,6 +5116,10 @@ test("every flavor's starter lists name only rows that folder lists and stats th
 			for _, identifier in ipairs(ns[pair[1]]) do
 				listed[identifier] = true
 			end
+			-- Item Types shares the armor starter list.
+			for _, identifier in ipairs(pair[1] == "CHARACTER_RULE_ARMOR_TYPES" and ns.CHARACTER_RULE_ITEM_TYPES or {}) do
+				listed[identifier] = true
+			end
 			for classFile, starter in pairs(ns[pair[2]]) do
 				for _, identifier in ipairs(starter) do
 					check(
@@ -4952,7 +5139,7 @@ test("every flavor's starter lists name only rows that folder lists and stats th
 				)
 			end
 		end
-		checkEqual(3, #ns.CHARACTER_RULE_GEAR_GROUPS, flavor .. " offers Armor, Weapons and Other")
+		checkEqual(4, #ns.CHARACTER_RULE_GEAR_GROUPS, flavor .. " offers Armor, Items, Weapons and Other")
 	end
 end)
 
@@ -5020,6 +5207,9 @@ test("the Character Rules panel lists every character in its class color and edi
 			"spacerBeforeARMOR",
 			"headerARMOR",
 			"listARMOR",
+			"spacerBeforeITEM",
+			"headerITEM",
+			"listITEM",
 			"spacerBeforeWEAPON",
 			"headerWEAPON",
 			"listWEAPON",
@@ -5052,10 +5242,13 @@ test("the Character Rules panel lists every character in its class color and edi
 	checkEqual("multiselect", alt.args.listARMOR.type, "each section is a checkbox list")
 
 	local armorLabels, armorPlace = checkboxLabels(alt.args.listARMOR)
+	checkEqual("Cloth, Leather, Mail, Plate", armorLabels, "armor lightest first")
+	check(alt.args.headerITEM.name:find("Item Types", 1, true) ~= nil, "the item section's caption")
+	local itemLabels, itemPlace = checkboxLabels(alt.args.listITEM)
 	checkEqual(
-		"Cloth, Leather, Mail, Plate, Shields, Held In Off-hand, Librams, Idols, Totems",
-		armorLabels,
-		"armor lightest first, then held off-hands and relics"
+		"Amulets, Cloaks, Rings, Trinkets, Idols, Librams, Totems, Held In Off-hand, Shields",
+		itemLabels,
+		"item types in the maintainer's order"
 	)
 	checkEqual(
 		"Bows, Crossbows, Daggers, Fist Weapons, Guns, One-Handed Axes, One-Handed Maces, One-Handed Swords, "
@@ -5089,6 +5282,16 @@ test("the Character Rules panel lists every character in its class color and edi
 	checkEqual(true, list.get(nil, armorPlace.Leather), "a rogue starts with leather")
 	checkEqual(true, list.get(nil, armorPlace.Cloth), "and cloth")
 	checkEqual(false, list.get(nil, armorPlace.Plate), "and without plate")
+	local items = alt.args.listITEM
+	checkEqual(true, items.get(nil, itemPlace.Rings), "with rings ticked")
+	items.set(nil, itemPlace.Rings, false)
+	checkEqual(
+		false,
+		ns.db.sv.char["Hippo - Realm"].characterRules.wanted.ARMOR_FINGER,
+		"and rings tick off, saved where they were before the split"
+	)
+	items.set(nil, itemPlace.Rings, true)
+	checkEqual(nil, ns.db.sv.char["Hippo - Realm"].characterRules, "and back on saves nothing")
 	list.set(nil, armorPlace.Plate, true)
 	checkEqual(true, ns.db.sv.char["Hippo - Realm"].characterRules.wanted.ARMOR_4, "the box lands on that character")
 	checkEqual(true, list.get(nil, armorPlace.Plate), "and reads back")
@@ -5102,12 +5305,14 @@ test("the Character Rules panel lists every character in its class color and edi
 	checkEqual(ns.GREED, action.get(), "Everything Else starts on Greed")
 	checkEqual(nil, alt.args.unwantedThreshold, "with no quality of its own: In Party and In Raid set that")
 	local lowLevel = alt.args.lowLevelGear.args.cell2
-	checkEqual(5, lowLevel.get(), "Low-Level Gear starts on Your Level - 5")
-	checkEqual("Your Level - 5", lowLevel.values[5], "worded from the player's level")
+	checkEqual(10, lowLevel.get(), "Low-Level Gear starts on Your Level - 10")
+	checkEqual("Your Level - 10", lowLevel.values[10], "worded from the player's level")
 	checkEqual("Off", lowLevel.values[0], "with Off first")
+	checkEqual(16, #lowLevel.sorting, "then Your Level - 1 to - 15")
+	checkEqual(15, lowLevel.sorting[16], "ending on Your Level - 15")
 	lowLevel.set(nil, 0)
 	checkEqual(0, ns.db.sv.char["Hippo - Realm"].characterRules.unwanted.lowLevelGear, "and Off saves")
-	lowLevel.set(nil, 5)
+	lowLevel.set(nil, 10)
 	checkEqual(nil, ns.db.sv.char["Hippo - Realm"].characterRules.unwanted, "back to the default, it saves nothing")
 	action.set(nil, ns.PASS)
 	local saved = ns.db.sv.char["Hippo - Realm"].characterRules.unwanted
@@ -5120,8 +5325,17 @@ test("the Character Rules panel lists every character in its class color and edi
 	checkEqual(nil, ns.db.sv.char["Hippo - Realm"].characterRules, "Reset to Class Defaults drops everything saved")
 	checkEqual(false, list.get(nil, armorPlace.Plate), "and the boxes read the starter again")
 
-	local nobody = panel.args["Nobody - Realm"].args.listARMOR
-	checkEqual(false, nobody.get(nil, armorPlace.Cloth), "a character with no class saved starts with nothing ticked")
+	local nobody = panel.args["Nobody - Realm"].args
+	checkEqual(
+		false,
+		nobody.listARMOR.get(nil, armorPlace.Cloth),
+		"a character with no class saved starts with no cloth"
+	)
+	checkEqual(
+		true,
+		nobody.listITEM.get(nil, itemPlace.Trinkets),
+		"but with trinkets, which every character starts with"
+	)
 end)
 
 --[[
@@ -5221,8 +5435,8 @@ test("the Loot Roll Sanity Check shows how each drawn drop would roll", function
 	checkEqual(HELP .. "Party and Raid Rolls|r", reason("RAID_BOSSES", 13857), "and says Party and Raid Rolls decided")
 	check(outcome("TRASH", 13857):find("Automatic", 1, true) ~= nil, "while Trash still greeds")
 
-	state.playerLevel = 60
-	checkEqual(HELP .. "Low-Level Gear|r", reason("DUNGEON_BOSSES", 12427), "five levels past the helm, it rolls")
+	state.playerLevel = 65
+	checkEqual(HELP .. "Low-Level Gear|r", reason("DUNGEON_BOSSES", 12427), "ten levels past the helm, it rolls")
 	state.playerLevel = 59
 
 	ns.db.profile.autoGreed = false
@@ -8614,6 +8828,14 @@ test("a roll context's flyout sets its roll, quality and Bind on Pickup, and lin
 
 	local note = L["MENU_ROLLS_OVERRIDES_NOTE"]:format(L["TAB_ITEM_OVERRIDES"], L["TAB_CHARACTER_RULES"])
 	check(find(rows, note) ~= nil, "the note names both override pages")
+	local noteIndex
+	for index, row in ipairs(rows) do
+		if row.left == note then
+			noteIndex = index
+		end
+	end
+	checkEqual("separator", rows[noteIndex - 1].kind, "a line sets the note and its links apart")
+	checkEqual("spacer", rows[noteIndex - 2].kind, "after a gap, as the menu's own foot does")
 	local itemOverridesLink = find(rows, L["TAB_ITEM_OVERRIDES"])
 	local characterLink = find(rows, L["TAB_CHARACTER_RULES"])
 	check(
@@ -8743,14 +8965,13 @@ test("Roll Audit lists each roll's winner, then everyone's roll in order", funct
 	checkEqual("rollAudit", auditRow and auditRow.submenu, "the Recent Rolls row opens Recent Rolls")
 
 	local rows = ns.BuildMenuFlyout("rollAudit")
-	checkEqual(L["MENU_RECENT_ROLLS"], rows[1].left, "Recent Rolls heads it")
-	checkEqual(orb, rows[2].link, "then the item")
+	checkEqual(orb, rows[1].link, "the item first, with no heading over it")
 	checkEqual(
 		L["MENU_ROLL_AUDIT_WINNER"]:format("|cff" .. ns.CLASS_COLORS.MAGE .. "Joe|r", "Need"),
-		rows[2].right,
+		rows[1].right,
 		"with its winner in his class color and his roll"
 	)
-	local lines = rows[2].flyout()
+	local lines = rows[1].flyout()
 	checkEqual(4, #lines, "everyone in the group has a line")
 	checkEqual("|cff" .. ns.CLASS_COLORS.MAGE .. "Joe|r", lines[1].left, "Joe's Need first")
 	checkEqual(L["MENU_ROLL_AUDIT_RESULT"]:format("Need", 32), lines[1].right, "with his number")
@@ -8788,11 +9009,10 @@ test(
 		checkEqual(L["MENU_ROLL_MESSAGES_SUMMARY"], row.right, "showing the summary, as it ships")
 
 		local flyout = ns.BuildMenuFlyout("rollMessages")
-		checkEqual(L["ROLLS_MESSAGES_HEADER"], flyout[1].left, "Roll Messages heads it")
-		checkEqual(L["MENU_ROLL_MESSAGES_SUMMARY"], flyout[2].left, "the summary first")
-		checkEqual(true, flyout[2].selected, "checked")
+		checkEqual(L["MENU_ROLL_MESSAGES_SUMMARY"], flyout[1].left, "the summary first, with no heading over it")
+		checkEqual(true, flyout[1].selected, "checked")
 		local lines = {}
-		flyout[2].tooltip({
+		flyout[1].tooltip({
 			SetText = function(_, text)
 				lines[#lines + 1] = text
 			end,
@@ -8805,8 +9025,8 @@ test(
 			lines[4]:find(L["LOOT_TOASTS_ROLL_RESULT"]:format("Need", 78), 1, true) ~= nil,
 			"and ends on a sample line"
 		)
-		local standard = flyout[3]
-		checkEqual(3, #flyout, "nothing but the two picks under the heading")
+		local standard = flyout[2]
+		checkEqual(2, #flyout, "nothing but the two picks")
 		checkEqual(L["MENU_ROLL_MESSAGES_STANDARD"], standard.left, "then the game's own lines")
 		checkEqual(false, standard.selected, "not checked")
 		checkEqual("function", type(standard.tooltip), "with what it does on hover")
@@ -8819,8 +9039,8 @@ test(
 		ns.db.profile.winnerSummary = ns.WINNER_SUMMARY_NONE
 		checkEqual(L["MENU_ROLL_MESSAGES_HIDDEN"], (rows()).right, "hidden with no summary reads as one short word")
 		flyout = ns.BuildMenuFlyout("rollMessages")
-		checkEqual(false, flyout[2].selected or flyout[3].selected, "and checks neither pick")
-		flyout[2].onClick()
+		checkEqual(false, flyout[1].selected or flyout[2].selected, "and checks neither pick")
+		flyout[1].onClick()
 		checkEqual(true, ns.db.profile.hideRollMessages, "picking the summary keeps the game's lines hidden")
 		checkEqual(ns.WINNER_SUMMARY_PRINT, ns.db.profile.winnerSummary, "and prints the summary")
 	end
@@ -8831,8 +9051,8 @@ test("Roll Audit's empty list, a roll everyone passed, and the newest roll first
 	local L = ns.L
 	rollAuditParty(env)
 	local rows = ns.BuildMenuFlyout("rollAudit")
-	checkEqual(L["MENU_ROLL_AUDIT_EMPTY"], rows[2] and rows[2].left, "an empty list says so")
-	checkEqual("note", rows[2] and rows[2].kind, "in a gray note")
+	checkEqual(L["MENU_ROLL_AUDIT_EMPTY"], rows[1] and rows[1].left, "an empty list says so")
+	checkEqual("note", rows[1] and rows[1].kind, "in a gray note")
 
 	local cloth = itemLink(14047, "Runecloth", "ffffff")
 	local rune = itemLink(20520, "Dark Rune", "1eff00")
@@ -8840,15 +9060,15 @@ test("Roll Audit's empty list, a roll everyone passed, and the newest roll first
 	fire(ns, "CHAT_MSG_LOOT", env.LOOT_ROLL_ROLLED_NEED:format(7, 58, rune, "Tester"))
 	fire(ns, "CHAT_MSG_LOOT", env.LOOT_ROLL_YOU_WON:format(7, rune))
 	rows = ns.BuildMenuFlyout("rollAudit")
-	checkEqual(rune, rows[2].link, "the newest roll first")
+	checkEqual(rune, rows[1].link, "the newest roll first")
 	checkEqual(
 		L["MENU_ROLL_AUDIT_WINNER"]:format("|cff" .. ns.CLASS_COLORS.DRUID .. L["MENU_ROLL_AUDIT_YOU"] .. "|r", "Need"),
-		rows[2].right,
+		rows[1].right,
 		"won by You"
 	)
-	checkEqual(cloth, rows[3].link, "then the one before")
-	checkEqual(L["MENU_ROLL_AUDIT_ALL_PASSED"], rows[3].right, "which everyone passed")
-	checkEqual("MUTED", rows[3].rightColor, "in gray")
+	checkEqual(cloth, rows[2].link, "then the one before")
+	checkEqual(L["MENU_ROLL_AUDIT_ALL_PASSED"], rows[2].right, "which everyone passed")
+	checkEqual("MUTED", rows[2].rightColor, "in gray")
 end)
 
 -- The row counts the rolls; the list shows the newest eight, then a note counting the rest.
@@ -8874,11 +9094,11 @@ test("Recent Rolls counts its rolls on its row and lists the newest eight", func
 	end
 	checkEqual(L["MENU_RECENT_ROLLS_COUNT"]:format(10), auditRow().right, "ten rolls counted")
 	local rows = ns.BuildMenuFlyout("rollAudit")
-	checkEqual(links[10], rows[2].link, "the newest first")
-	checkEqual(links[3], rows[9].link, "eight of them")
-	checkEqual("note", rows[10].kind, "then a gray note")
-	checkEqual(L["MENU_MORE"]:format(2), rows[10].left, "counting the other two")
-	checkEqual(10, #rows, "and nothing after it")
+	checkEqual(links[10], rows[1].link, "the newest first")
+	checkEqual(links[3], rows[8].link, "eight of them")
+	checkEqual("note", rows[9].kind, "then a gray note")
+	checkEqual(L["MENU_MORE"]:format(2), rows[9].left, "counting the other two")
+	checkEqual(9, #rows, "and nothing after it")
 end)
 
 -- With the game's roll spam turned down, only the won line prints.
@@ -8888,7 +9108,7 @@ test("Roll Audit read from a won line alone lists only the winner", function()
 	local axe = itemLink(9423, "The Jackhammer", "0070dd")
 	fire(ns, "CHAT_MSG_LOOT", env.LOOT_ROLL_WON_NO_SPAM_GREED:format(8, "Sally", axe, 71))
 	local rows = ns.BuildMenuFlyout("rollAudit")
-	local lines = rows[2].flyout()
+	local lines = rows[1].flyout()
 	checkEqual(1, #lines, "one line")
 	checkEqual(ns.L["MENU_ROLL_AUDIT_RESULT"]:format("Greed", 71), lines[1].right, "the winner's roll")
 end)
@@ -9174,6 +9394,7 @@ local function LoadDataFolder(folder, constants)
 		"Spells",
 		"Character-Rule-Stats",
 		"Character-Rule-Gear-Types",
+		"Game-IDs",
 	}) do
 		local chunk = assert(loadfile(ROOT .. ("Data/%s/%s-%s.lua"):format(folder, tableName, folder)))
 		chunk("GogoLoot", ns)
@@ -9215,6 +9436,7 @@ test("every data folder declares every table, and the container data holds toget
 			"CHARACTER_RULE_STAT_KEYS",
 			"CHARACTER_RULE_EQUIP_SPELLS",
 			"CHARACTER_RULE_ARMOR_TYPES",
+			"CHARACTER_RULE_ITEM_TYPES",
 			"CHARACTER_RULE_WEAPON_TYPES",
 			"CLASS_ARMOR_STARTER",
 			"CLASS_WEAPON_STARTER",
@@ -9222,6 +9444,7 @@ test("every data folder declares every table, and the container data holds toget
 			"SANITY_CHECK_TRASH",
 			"SANITY_CHECK_DUNGEON_BOSSES",
 			"SANITY_CHECK_RAID_BOSSES",
+			"OPEN_SLOT_INVENTORY_SLOTS",
 		}) do
 			check(type(ns[key]) == "table", ("%s declares %s"):format(folder, key))
 		end
@@ -9399,7 +9622,13 @@ test("Gear Stats lists the gear in the bags and on the character, each stat's so
 
 	local report = ns:BuildGearStatsReport()
 	check(
-		report:find("Ticked on Aero - Realm: ARMOR_1, ARMOR_2, ARMOR_3, ARMOR_4, ARMOR_6", 1, true) ~= nil
+		report:find(
+			"Ticked on Aero - Realm: ARMOR_1, ARMOR_2, ARMOR_3, ARMOR_4, ARMOR_NECK, ARMOR_CLOAK, ARMOR_FINGER, "
+				.. "ARMOR_TRINKET, ARMOR_6",
+			1,
+			true
+		)
+				~= nil
 			and report:find("STAT_STRENGTH, STAT_SPIRIT", 1, true) ~= nil,
 		"the header names this character's ticked boxes"
 	)

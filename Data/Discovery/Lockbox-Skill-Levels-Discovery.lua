@@ -33,7 +33,7 @@ ns.LOCKBOX_SKILL_LEVELS = {
 How We Got the Data
 
 Last Validated
-	2026-11-27, wago.tools, Classic Era 1.15.9.70576
+	2026-12-18, wago.tools, Classic Era 1.15.9.71313
 
 Notes
 	- The Lockpicking skill each locked container needs, for the line Lockbox Tooltips adds to its tooltip (Features/Lockbox-Tooltips.lua).
@@ -43,7 +43,7 @@ Notes
 	- Pulled from this client's own tables at build 1.15.9.69722.
 	- Values are numbers and the tooltip formats them with %d, so a box with no number is absent from the table, never present with a stand-in value.
 	- Every row here must also be an ns.OPENING_UNLOCKED row in Openable-Items-Discovery.lua; a test holds every folder to it.
-	- Rechecked against this client's tables at build 1.15.9.70576: every number matches its lock's Pick Lock entry, and every pickable locked row has one.
+	- Rechecked against this client's tables at build 1.15.9.71313: every number matches its lock's Pick Lock entry, and every pickable locked row has one.
 
 SQL (CMaNGOS)
 	TODO: Add SQL Query
@@ -55,6 +55,8 @@ wago.tools
 	https://wago.tools/db2/Lock?build=1.15.9.69722
 	https://wago.tools/db2/ItemSparse?build=1.15.9.70576
 	https://wago.tools/db2/Lock?build=1.15.9.70576
+	https://wago.tools/db2/ItemSparse?build=1.15.9.71313
+	https://wago.tools/db2/Lock?build=1.15.9.71313
 
 QuestieDB
 	None.

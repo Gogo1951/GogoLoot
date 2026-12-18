@@ -99,6 +99,20 @@ local function SafetyWarningExampleHidden()
 	return SafetyWarningOff() or SafetyWarningRoll() == nil
 end
 
+local function EmptySlotsOff()
+	return RollsOff() or not ns.db.profile.rollEmptySlotsManually
+end
+
+-- "Uncommon Quality" and its neighbors, each in its quality's color, for the Items in Slots Are Below dropdown.
+local function SlotQualityValues()
+	local values = {}
+	for _, quality in ipairs(ns.OPEN_SLOT_QUALITY_ORDER) do
+		local name = _G["ITEM_QUALITY" .. quality .. "_DESC"] or tostring(quality)
+		values[quality] = GetQualityColor(quality) .. L["ROLLS_LOW_SLOTS_QUALITY"]:format(name) .. "|r"
+	end
+	return values
+end
+
 ---@return table
 function ns.BuildAutomatedRollOptions()
 	local rollThresholdValues = {}
@@ -117,6 +131,74 @@ function ns.BuildAutomatedRollOptions()
 	args.autoGreed = ns.FeatureSwitch("autoGreed", order)
 	order = order + 1
 	args.spacerAfterToggle = HideWhenRollsOff(Kit.Spacer(order))
+	order = order + 1
+	args.safetyWarningsHeader = Kit.Header(L["ROLLS_SAFETY_HEADER"], order, RollsOff)
+	order = order + 1
+	args.spacerAfterSafetyWarningsHeader = HideWhenRollsOff(Kit.Spacer(order))
+	order = order + 1
+	args.rollSafetyWarning = HideWhenRollsOff({
+		type = "toggle",
+		name = L["ROLLS_SAFETY_WARNING"]:format(NEED, PASS),
+		desc = L["ROLLS_SAFETY_WARNING_DESCRIPTION"]:format(NEED, PASS),
+		width = "full",
+		order = order,
+		get = Kit.Get("profile", "rollSafetyWarning"),
+		set = Kit.Set("profile", "rollSafetyWarning"),
+	})
+	order = order + 1
+	args.rollSafetyWarningSoundRow = Kit.SubRow(order, SafetyWarningOff, {
+		{
+			type = "toggle",
+			name = Kit.SubLabel(L["ROLLS_SAFETY_WARNING_SOUND"]),
+			desc = L["ROLLS_SAFETY_WARNING_SOUND_DESCRIPTION"],
+			width = Kit.SUB_LABEL_WIDTH,
+			get = Kit.Get("profile", "rollSafetyWarningSound"),
+			set = Kit.Set("profile", "rollSafetyWarningSound"),
+		},
+		{ type = "description", name = " ", width = Kit.CONTROL_WIDTH },
+		Kit.SoundPreview(ns.PlayRollSafetyWarning),
+	})
+	order = order + 1
+	args.rollSafetyWarningExampleRow = Kit.Example(order, SafetyWarningExampleHidden, SafetyWarningExample)
+	order = order + 1
+	args.spacerBeforeRollEmptySlotsManually = HideWhenRollsOff(Kit.Spacer(order))
+	order = order + 1
+	args.rollEmptySlotsManually = HideWhenRollsOff({
+		type = "toggle",
+		name = L["ROLLS_EMPTY_SLOTS_MANUAL"],
+		desc = L["ROLLS_EMPTY_SLOTS_MANUAL_DESCRIPTION"],
+		width = "full",
+		order = order,
+		get = Kit.Get("profile", "rollEmptySlotsManually"),
+		set = Kit.Set("profile", "rollEmptySlotsManually"),
+	})
+	order = order + 1
+	args.rollLowSlotsManuallyRow = Kit.SubRow(order, EmptySlotsOff, {
+		{
+			type = "toggle",
+			name = Kit.SubLabel(L["ROLLS_LOW_SLOTS_MANUAL"]),
+			desc = L["ROLLS_LOW_SLOTS_MANUAL_DESCRIPTION"],
+			width = Kit.SUB_LABEL_WIDTH,
+			get = Kit.Get("profile", "rollLowSlotsManually"),
+			set = Kit.Set("profile", "rollLowSlotsManually"),
+		},
+		{
+			type = "select",
+			name = "",
+			desc = L["ROLLS_LOW_SLOTS_QUALITY_CHOOSE"],
+			style = "dropdown",
+			width = Kit.CONTROL_WIDTH,
+			values = SlotQualityValues(),
+			sorting = ns.OPEN_SLOT_QUALITY_ORDER,
+			disabled = function()
+				return not ns.db.profile.rollLowSlotsManually
+			end,
+			get = Kit.Get("profile", "rollLowSlotsQuality"),
+			set = Kit.Set("profile", "rollLowSlotsQuality"),
+		},
+	})
+	order = order + 1
+	args.spacerBeforePartyAndRaid = HideWhenRollsOff(Kit.Spacer(order))
 	order = order + 1
 	args.partyAndRaidHeader = Kit.Header(L["ROLLS_PARTY_AND_RAID_HEADER"], order, RollsOff)
 	order = order + 1
@@ -221,38 +303,6 @@ function ns.BuildAutomatedRollOptions()
 	}))
 	order = order + 1
 	args.winnerSummaryExampleRow = Kit.Example(order, WinnerSummaryExampleHidden, WinnerSummaryExample)
-	order = order + 1
-
-	args.spacerBeforeSafetyWarnings = HideWhenRollsOff(Kit.Spacer(order))
-	order = order + 1
-	args.safetyWarningsHeader = Kit.Header(L["ROLLS_SAFETY_HEADER"], order, RollsOff)
-	order = order + 1
-	args.spacerAfterSafetyWarningsHeader = HideWhenRollsOff(Kit.Spacer(order))
-	order = order + 1
-	args.rollSafetyWarning = HideWhenRollsOff({
-		type = "toggle",
-		name = L["ROLLS_SAFETY_WARNING"]:format(NEED, PASS),
-		desc = L["ROLLS_SAFETY_WARNING_DESCRIPTION"]:format(NEED, PASS),
-		width = "full",
-		order = order,
-		get = Kit.Get("profile", "rollSafetyWarning"),
-		set = Kit.Set("profile", "rollSafetyWarning"),
-	})
-	order = order + 1
-	args.rollSafetyWarningSoundRow = Kit.SubRow(order, SafetyWarningOff, {
-		{
-			type = "toggle",
-			name = Kit.SubLabel(L["ROLLS_SAFETY_WARNING_SOUND"]),
-			desc = L["ROLLS_SAFETY_WARNING_SOUND_DESCRIPTION"],
-			width = Kit.SUB_LABEL_WIDTH,
-			get = Kit.Get("profile", "rollSafetyWarningSound"),
-			set = Kit.Set("profile", "rollSafetyWarningSound"),
-		},
-		{ type = "description", name = " ", width = Kit.CONTROL_WIDTH },
-		Kit.SoundPreview(ns.PlayRollSafetyWarning),
-	})
-	order = order + 1
-	args.rollSafetyWarningExampleRow = Kit.Example(order, SafetyWarningExampleHidden, SafetyWarningExample)
 
 	return {
 		type = "group",

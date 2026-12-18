@@ -73,6 +73,12 @@ ns.OPENABLE_ITEMS = {
 	[21741] = ns.OPENING_OPEN, -- Cluster Rocket Recipes
 	[21528] = ns.OPENING_OPEN, -- Colossal Bag of Loot
 	[20808] = ns.OPENING_OPEN, -- Combat Assignment
+	[265846] = ns.OPENING_OPEN, -- Communal Auchenai Pouch
+	[265829] = ns.OPENING_OPEN, -- Communal Flamewrought Pouch (Thrallmar)
+	[265842] = ns.OPENING_OPEN, -- Communal Flamewrought Pouch (Honor Hold)
+	[265844] = ns.OPENING_OPEN, -- Communal Reservoir Pouch
+	[265850] = ns.OPENING_OPEN, -- Communal Time Pouch
+	[265848] = ns.OPENING_OPEN, -- Communal Warpforged Pouch
 	[15103] = ns.OPENING_OPEN, -- Corrupt Tested Sample
 	[5738] = ns.OPENING_OPEN, -- Covert Ops Pack
 	[33857] = ns.OPENING_OPEN, -- Crate of Meat
@@ -305,7 +311,7 @@ ns.OPENABLE_ITEM_LEVELS = {
 How We Got the Data
 
 Last Validated
-	2026-11-27, wago.tools, TBC Anniversary 2.5.6.70577
+	2026-12-18, wago.tools, TBC Anniversary 2.5.6.71321
 
 Notes
 	- Every item this client can open, and what Automated Opening does with each by default. The player's own changes, and the items they added or removed, live in ns.db.global.openingActions (Features/Openable-Items.lua).
@@ -315,20 +321,35 @@ Notes
 	- No client table records what a container holds or drops from, so those come from the CMaNGOS TBC world DB (TBCDB_1.11.0), and where it can't tell, the maintainer's earlier call stands. A note after a row's name gives the evidence for an Ignore: the Unique items it can hold, the raid bosses it drops from, or the Bind on Pickup items inside.
 	- Gnarlpine Necklace (8049) stays on ns.OPENING_IGNORE_UNIQUE by hand (maintainer, 2026-11-03). It's a quest item, so the tradeable rule would open it, but it is left for the player to open, and a regenerated list must keep it on Ignore.
 	- The "Level N" gear and supply boxes are never on the list (maintainer, 2026-10-04): WoW Forever's data flags them openable (items 274559-278066, Level 23, 38, 57 and 60 gear and the tradeskill supplies), but no player can get one, and a regenerated list must leave them out on every flavor.
-	- Rechecked against this client's tables at build 2.5.6.70577: every row is still flagged Openable, every lock agrees with its row's default, and every level in ns.OPENABLE_ITEM_LEVELS is ItemSparse's RequiredLevel (level 1, which every player meets, is never stored). No flagged item is missing.
+	- Rechecked against this client's tables at build 2.5.6.71321: every row is still flagged Openable, every lock agrees with its row's default, and every level in ns.OPENABLE_ITEM_LEVELS is ItemSparse's RequiredLevel (level 1, which every player meets, is never stored). Every flagged item is listed except the 289487-289492 pouches below.
+	- The six Communal pouches (265829, 265842, 265844, 265846, 265848, 265850) were first flagged here at build 2.5.6.71321. Each holds a Battle.net-account key to one wing's Heroic dungeons, and Wowhead's tooltip asks Revered with that wing's faction. QuestieDB and this client's spells name no source, but Wowhead shows players have opened every one (read 2026-12-18), so they're obtainable. They're Bind on Pickup, so they open.
+	- A second set of the same six pouches, 289487-289492, is left out: QuestieDB has no source for any of them, no spell in this client's tables creates one, and Wowhead lists neither 289487 nor 289488. Wowhead refused the reads for 289489-289492, so those four are left out on QuestieDB's word alone.
 
 SQL (CMaNGOS)
 	TODO: Add SQL Query
 
 Wowhead
-	None.
+	https://www.wowhead.com/tbc/item=265829
+	https://www.wowhead.com/tbc/item=265842
+	https://www.wowhead.com/tbc/item=265844
+	https://www.wowhead.com/tbc/item=265846
+	https://www.wowhead.com/tbc/item=265848
+	https://www.wowhead.com/tbc/item=265850
+	https://www.wowhead.com/tbc/item=289487
+	https://www.wowhead.com/tbc/item=289488
 
 wago.tools
 	https://wago.tools/db2/ItemSparse?build=2.5.6.69795
 	https://wago.tools/db2/ItemSparse?build=2.5.6.70577
 	https://wago.tools/db2/Item?build=2.5.6.70577
 	https://wago.tools/db2/Lock?build=2.5.6.70577
+	https://wago.tools/db2/ItemSparse?build=2.5.6.71321
+	https://wago.tools/db2/Item?build=2.5.6.71321
+	https://wago.tools/db2/Lock?build=2.5.6.71321
+	https://wago.tools/db2/SpellEffect?build=2.5.6.71321
 
 QuestieDB
-	None.
+	https://raw.githubusercontent.com/Questie/QuestieDB/master/data/TBC/tbcItemDB.lua
+	https://raw.githubusercontent.com/Questie/QuestieDB/master/src/corrections/Tbc/tbcItemFixes.lua
+	https://raw.githubusercontent.com/Questie/QuestieDB/master/src/corrections/Tbc/tbcQuestFixes.lua
 ]]
