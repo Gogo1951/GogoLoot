@@ -318,13 +318,21 @@ local function HideFromOnShow(frame)
 	end
 end
 
+local function IsForeverLootFrame(frame)
+	return frame == LootFrame and type(rawget(LootFrame, "Open")) == "function"
+end
+
+local function CloseForeverLootFrame(frame)
+	frame:Close()
+	frame:StopAllAnimations()
+	HideUIPanel(frame)
+end
+
 if LootFrame then
-	if type(rawget(LootFrame, "Open")) == "function" then
+	if IsForeverLootFrame(LootFrame) then
 		hooksecurefunc(LootFrame, "Open", function(self)
 			if ShouldHideLootWindow() then
-				self:Close()
-				self:StopAllAnimations()
-				HideUIPanel(self)
+				CloseForeverLootFrame(self)
 			end
 		end)
 	else
@@ -366,11 +374,30 @@ local function OnLootReady()
 	RunSpeedyLoot()
 end
 
+--[[
+    A bag item's source GUID can arrive after the pass, which then took the
+    loot for a corpse's and showed the window for what it left. A later Show()
+    on a frame already shown fires no OnShow, so the hooks above never see it:
+    the window is checked again here, once the GUIDs have had time to land.
+]]
+local function OnLootOpened()
+	local lootWindow = ns.GetLootWindow()
+	if not lootWindow or not lootWindow:IsShown() or not ShouldHideLootWindow() then
+		return
+	end
+	if IsForeverLootFrame(lootWindow) then
+		CloseForeverLootFrame(lootWindow)
+	else
+		lootWindow:Hide()
+	end
+end
+
 local function OnLootClosed()
 	suppressLootWindow = false
 	passRanThisSession = false
 end
 
 ns:RegisterModuleEvent("LOOT_READY", OnLootReady)
+ns:RegisterModuleEvent("LOOT_OPENED", OnLootOpened)
 ns:RegisterModuleEvent("LOOT_CLOSED", OnLootClosed)
 ns:RegisterModuleEvent("UI_ERROR_MESSAGE", OnUiErrorMessage)

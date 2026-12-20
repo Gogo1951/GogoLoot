@@ -7021,6 +7021,24 @@ test("speedy loot always hides the window for a container opened in the bags", f
 	check(env.LootFrame:IsShown(), "while a corpse's window still stays up for what it left")
 end)
 
+-- A Show() on a frame already up fires no OnShow, so the late source is caught on LOOT_OPENED.
+test("speedy loot hides a bag item's window when its source arrives after the pass", function()
+	local ns, env = loadAddon()
+	env.__state.freeSlotsPerBag = 0
+	local slots = {
+		{ link = itemLink(2589, "Linen Cloth") },
+		{ link = itemLink(2589, "Linen Cloth") },
+	}
+	openLootWindow(env, slots)
+	fire(ns, "LOOT_READY")
+	check(env.LootFrame:IsShown(), "with no source yet, the pass shows the window for what it left")
+
+	slots[1].source = "Item-0-1-2-3-4-5"
+	slots[2].source = "Item-0-1-2-3-4-5"
+	fire(ns, "LOOT_OPENED")
+	check(not env.LootFrame:IsShown(), "and hides it once the slots name a bag item")
+end)
+
 test("speedy loot stands down for the master looter", function()
 	local ns, env = loadAddon()
 	env.__state.lootMethod = 2
@@ -7266,11 +7284,11 @@ test("the Mine boxes decide which of the player's own loot gets a toast", functi
 	knownItem(env, 2603, "Linen Cloth", 1, ns.ITEM_CLASS_TRADE_GOODS)
 	knownItem(env, 2604, "Soulbound Blade", 1, ns.ITEM_CLASS_WEAPON, { bindType = 1 })
 	knownItem(env, CLAM, "Big-mouth Clam", 1, ns.ITEM_CLASS_MISCELLANEOUS)
-	-- Whether this pickup put up a toast of its own, whatever earlier toasts are still showing.
+	-- Whether this pickup reached the screen, as a row of its own or as a count added to one already showing.
 	local function iLoot(identifier, name, colorHex)
-		local before = #visibleToastTexts(env)
+		local before = table.concat(visibleToastTexts(env), "\n")
 		fire(ns, "CHAT_MSG_LOOT", env.LOOT_ITEM_SELF:format(itemLink(identifier, name, colorHex)))
-		return #visibleToastTexts(env) > before
+		return table.concat(visibleToastTexts(env), "\n") ~= before
 	end
 
 	check(iLoot(2603, "Linen Cloth"), "out of the box every pickup shows")
