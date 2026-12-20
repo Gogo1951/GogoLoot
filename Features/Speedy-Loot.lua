@@ -17,6 +17,21 @@ local lastLootAttemptTime = nil
 ]]
 local suppressLootWindow = false
 
+--[[
+    True once a pass has run in this loot session, so the show hooks can still
+    hide an opened bag item's window when its source GUID arrives after the
+    pass. Cleared on LOOT_CLOSED with suppressLootWindow.
+]]
+local passRanThisSession = false
+
+--[[
+    True when the pass left a Bind on Pickup item for the player to take by
+    hand, or took one not yet loaded, which may ask a bind question. Either way
+    the window stays up, a bag item's included (maintainer, 2026-12-19).
+    Cleared on LOOT_CLOSED.
+]]
+local holdForBind = false
+
 --------------------------------------------------------------------------------
 -- Loot Slot Type
 --------------------------------------------------------------------------------
@@ -155,23 +170,38 @@ local function RunSpeedyLoot()
 		return
 	end
 
+	passRanThisSession = true
+
+	--[[
+        Loot from a container opened in the bags keeps the window up only for
+        a Bind on Pickup item (maintainer, 2026-12-19): the loot toasts show
+        what came out, and anything not taken stays in the container, which can
+        be opened again. Read before the loop, while every slot still names its
+        source.
+    ]]
+	local fromBagItem = ns.CurrentLootSource() == "item"
+	holdForBind = false
+
 	local space = ReadBagSpace()
 
 	--[[
-        Set whenever the window has to stay up: an item with nowhere to go, or
-        a Bind on Pickup item, whose bind question the client only asks while
-        the loot session is open, so hiding the window would cancel it and
-        leave the item behind. It drives both re-showing the window and the
+        Set whenever the window has to stay up: an item with nowhere to go, a
+        Bind on Pickup item left for the player, or an item not yet loaded,
+        which may ask a bind question the client only asks while the loot
+        session is open. It drives both re-showing the window and the
         suppression flag below: the window is only suppressed when this pass
-        took everything.
+        took everything, or the loot came out of a bag item with nothing held
+        for a bind.
     ]]
 	local leftBehind = false
 	local tookItem = false
 
 	--[[
         From the bottom of the list upward, mirroring the game's own auto loot
-        and avoiding index shifts as slots empty. Each item is measured against
-        the space read above and spends what it takes (TakeSpaceFor); one with
+        and avoiding index shifts as slots empty. A Bind on Pickup item is never
+        taken: it stays in the window for the player to take by hand
+        (maintainer, 2026-12-19). Every other item is measured against the
+        space read above and spends what it takes (TakeSpaceFor); one with
         nowhere to go stays in the window, and everything that fits, coin
         included, is still taken.
     ]]
@@ -190,15 +220,17 @@ local function RunSpeedyLoot()
                     the window would lose it for good on loot that can't be
                     reopened, such as a fishing catch (maintainer, 2026-11-07).
                 ]]
-				if TakeSpaceFor(space, itemLink, itemIdentifier, quantity or 1) then
+				local bindType = itemLink and select(14, C_Item.GetItemInfo(itemLink))
+				if bindType == ns.BIND_ON_PICKUP then
+					leftBehind = true
+					holdForBind = true
+				elseif TakeSpaceFor(space, itemLink, itemIdentifier, quantity or 1) then
 					LootSlot(slotIndex)
 					tookItem = true
-					if itemLink then
-						-- A nil bind type is an uncached item, which may be Bind on Pickup too.
-						local bindType = select(14, C_Item.GetItemInfo(itemLink))
-						if bindType == nil or bindType == ns.BIND_ON_PICKUP then
-							leftBehind = true
-						end
+					-- A nil bind type is an uncached item, which may be Bind on Pickup and ask its bind question.
+					if itemLink and bindType == nil then
+						leftBehind = true
+						holdForBind = true
 					end
 				else
 					leftBehind = true
@@ -219,12 +251,13 @@ local function RunSpeedyLoot()
     ]]
 	local bagsTight = tookItem and space.general < ns.MinFreeSlots()
 
-	suppressLootWindow = not leftBehind and not bagsTight
-	closedPassAt = (suppressLootWindow and tookItem) and currentTime or nil
+	local tookEverything = not leftBehind and not bagsTight
+	suppressLootWindow = tookEverything or (fromBagItem and not holdForBind)
+	closedPassAt = (tookEverything and tookItem) and currentTime or nil
 
-	-- Belt and braces with the loot window's own show: stranded loot must be seen.
+	-- Belt and braces with the loot window's own show: stranded corpse loot and Bind on Pickup loot must be seen.
 	local lootWindow = ns.GetLootWindow()
-	if leftBehind and lootWindow then
+	if leftBehind and (not fromBagItem or holdForBind) and lootWindow then
 		lootWindow:Show()
 	end
 
@@ -266,8 +299,9 @@ end
 
 --[[
     Re-hide the loot window the instant it shows, but only when the last pass
-    took everything. This is what actually kills the flash; see
-    suppressLootWindow above.
+    took everything, or the loot came out of a bag item with nothing held for
+    a bind. This is what actually
+    kills the flash; see suppressLootWindow above.
 
     THREE KINDS OF LOOT WINDOW.
 
@@ -290,19 +324,31 @@ end
     it on Forever and nothing on the old frame, whose methods are all widget
     methods behind the metatable.
 ]]
+local function ShouldHideLootWindow()
+	return suppressLootWindow or (passRanThisSession and not holdForBind and ns.CurrentLootSource() == "item")
+end
+
 local function HideFromOnShow(frame)
-	if suppressLootWindow then
+	if ShouldHideLootWindow() then
 		frame:Hide()
 	end
 end
 
+local function IsForeverLootFrame(frame)
+	return frame == LootFrame and type(rawget(LootFrame, "Open")) == "function"
+end
+
+local function CloseForeverLootFrame(frame)
+	frame:Close()
+	frame:StopAllAnimations()
+	HideUIPanel(frame)
+end
+
 if LootFrame then
-	if type(rawget(LootFrame, "Open")) == "function" then
+	if IsForeverLootFrame(LootFrame) then
 		hooksecurefunc(LootFrame, "Open", function(self)
-			if suppressLootWindow then
-				self:Close()
-				self:StopAllAnimations()
-				HideUIPanel(self)
+			if ShouldHideLootWindow() then
+				CloseForeverLootFrame(self)
 			end
 		end)
 	else
@@ -344,10 +390,31 @@ local function OnLootReady()
 	RunSpeedyLoot()
 end
 
+--[[
+    A bag item's source GUID can arrive after the pass, which then took the
+    loot for a corpse's and showed the window for what it left. A later Show()
+    on a frame already shown fires no OnShow, so the hooks above never see it:
+    the window is checked again here, once the GUIDs have had time to land.
+]]
+local function OnLootOpened()
+	local lootWindow = ns.GetLootWindow()
+	if not lootWindow or not lootWindow:IsShown() or not ShouldHideLootWindow() then
+		return
+	end
+	if IsForeverLootFrame(lootWindow) then
+		CloseForeverLootFrame(lootWindow)
+	else
+		lootWindow:Hide()
+	end
+end
+
 local function OnLootClosed()
 	suppressLootWindow = false
+	passRanThisSession = false
+	holdForBind = false
 end
 
 ns:RegisterModuleEvent("LOOT_READY", OnLootReady)
+ns:RegisterModuleEvent("LOOT_OPENED", OnLootOpened)
 ns:RegisterModuleEvent("LOOT_CLOSED", OnLootClosed)
 ns:RegisterModuleEvent("UI_ERROR_MESSAGE", OnUiErrorMessage)

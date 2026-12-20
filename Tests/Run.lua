@@ -6976,17 +6976,32 @@ test("speedy loot keeps the window up when the bags are nearly full", function()
 	check(env.LootFrame:IsShown(), "but leaves the window up in case something bounces")
 end)
 
-test("speedy loot keeps the window up for a Bind on Pickup item, so its bind question can be answered", function()
+-- The player takes Bind on Pickup loot by hand, from a corpse or a bag item alike (maintainer, 2026-12-19).
+test("speedy loot leaves a Bind on Pickup item in the window for the player to take", function()
 	local ns, env = loadAddon()
 	env.__state.itemNames[900003] = { name = "Bound Ring", quality = 3, bindType = ns.BIND_ON_PICKUP }
+	env.__state.itemNames[2589] = { name = "Linen Cloth", quality = 1, bindType = 0 }
 	openLootWindow(env, {
 		{ link = itemLink(900003, "Bound Ring", "0070dd") },
 		{ link = itemLink(2589, "Linen Cloth") },
 	})
 	fire(ns, "LOOT_READY")
-	checkEqual(2, #env.__state.lootedSlots, "the Bind on Pickup item is still looted, so the client asks")
+	checkEqual(1, #env.__state.lootedSlots, "only the cloth is taken")
+	checkEqual(2, env.__state.lootedSlots[1], "the cloth's slot")
 	env.LootFrame:Show()
-	check(env.LootFrame:IsShown(), "and the window stays up while it does")
+	check(env.LootFrame:IsShown(), "and the window stays up for the ring")
+
+	fire(ns, "LOOT_CLOSED")
+	Fake.advance(env, 1)
+	env.__state.lootedSlots = {}
+	openLootWindow(env, {
+		{ link = itemLink(900003, "Bound Ring", "0070dd"), source = "Item-0-1-2-3-4-5" },
+		{ link = itemLink(2589, "Linen Cloth"), source = "Item-0-1-2-3-4-5" },
+	})
+	fire(ns, "LOOT_READY")
+	checkEqual(1, #env.__state.lootedSlots, "from a bag item too, only the cloth is taken")
+	env.LootFrame:Show()
+	check(env.LootFrame:IsShown(), "and that window stays up for the ring as well")
 end)
 
 test("speedy loot keeps the window up for an item the client hasn't loaded yet", function()
@@ -6998,6 +7013,45 @@ test("speedy loot keeps the window up for an item the client hasn't loaded yet",
 	checkEqual(1, #env.__state.lootedSlots, "the item is still looted")
 	env.LootFrame:Show()
 	check(env.LootFrame:IsShown(), "and the window stays up, since it may be Bind on Pickup")
+end)
+
+-- The loot toasts show what came out of a container, so its window never covers them (maintainer, 2026-12-19).
+test("speedy loot always hides the window for a container opened in the bags", function()
+	local ns, env = loadAddon()
+	env.__state.freeSlotsPerBag = 0
+	openLootWindow(env, {
+		{ link = itemLink(900004, "Unloaded Ring", "0070dd"), source = "Item-0-1-2-3-4-5" },
+		{ link = itemLink(2589, "Linen Cloth"), source = "Item-0-1-2-3-4-5" },
+	})
+	fire(ns, "LOOT_READY")
+	check(not env.LootFrame:IsShown(), "nothing re-shows it for what the pass left")
+	env.LootFrame:Show()
+	check(not env.LootFrame:IsShown(), "and the default UI's show is undone, room or not, loaded or not")
+
+	fire(ns, "LOOT_CLOSED")
+	Fake.advance(env, 1)
+	openLootWindow(env, { { link = itemLink(900004, "Unloaded Ring", "0070dd"), source = "Creature-0-1-2-3-4-5" } })
+	fire(ns, "LOOT_READY")
+	env.LootFrame:Show()
+	check(env.LootFrame:IsShown(), "while a corpse's window still stays up for what it left")
+end)
+
+-- A Show() on a frame already up fires no OnShow, so the late source is caught on LOOT_OPENED.
+test("speedy loot hides a bag item's window when its source arrives after the pass", function()
+	local ns, env = loadAddon()
+	env.__state.freeSlotsPerBag = 0
+	local slots = {
+		{ link = itemLink(2589, "Linen Cloth") },
+		{ link = itemLink(2589, "Linen Cloth") },
+	}
+	openLootWindow(env, slots)
+	fire(ns, "LOOT_READY")
+	check(env.LootFrame:IsShown(), "with no source yet, the pass shows the window for what it left")
+
+	slots[1].source = "Item-0-1-2-3-4-5"
+	slots[2].source = "Item-0-1-2-3-4-5"
+	fire(ns, "LOOT_OPENED")
+	check(not env.LootFrame:IsShown(), "and hides it once the slots name a bag item")
 end)
 
 test("speedy loot stands down for the master looter", function()
@@ -7245,11 +7299,11 @@ test("the Mine boxes decide which of the player's own loot gets a toast", functi
 	knownItem(env, 2603, "Linen Cloth", 1, ns.ITEM_CLASS_TRADE_GOODS)
 	knownItem(env, 2604, "Soulbound Blade", 1, ns.ITEM_CLASS_WEAPON, { bindType = 1 })
 	knownItem(env, CLAM, "Big-mouth Clam", 1, ns.ITEM_CLASS_MISCELLANEOUS)
-	-- Whether this pickup put up a toast of its own, whatever earlier toasts are still showing.
+	-- Whether this pickup reached the screen, as a row of its own or as a count added to one already showing.
 	local function iLoot(identifier, name, colorHex)
-		local before = #visibleToastTexts(env)
+		local before = table.concat(visibleToastTexts(env), "\n")
 		fire(ns, "CHAT_MSG_LOOT", env.LOOT_ITEM_SELF:format(itemLink(identifier, name, colorHex)))
-		return #visibleToastTexts(env) > before
+		return table.concat(visibleToastTexts(env), "\n") ~= before
 	end
 
 	check(iLoot(2603, "Linen Cloth"), "out of the box every pickup shows")
@@ -7403,6 +7457,32 @@ test("toasts enter one at a time and keep the stack up while loot arrives", func
 		end
 	end
 	check(epicToast and rawget(epicToast, "flashColor") ~= nil, "the Epic row flashes")
+end)
+
+-- A purchase can print a loot line per item, so 200 arrows must land as one row, not a column of singles.
+test("a burst of one item lands as one row with the total", function()
+	local ns, env = loadAddon()
+	ns.LOOT_TOAST_ENTRY_INTERVAL = 0.15
+	ns.db.profile.lootToasts = true
+	ns.db.profile.lootToastsIntroSeen = true
+	knownItem(env, 3030, "Razor Arrow", 1, ns.ITEM_CLASS_PROJECTILE)
+	knownItem(env, 2592, "Wool Cloth", 1, ns.ITEM_CLASS_TRADE_GOODS)
+	local arrow = env.LOOT_ITEM_SELF:format(itemLink(3030, "Razor Arrow"))
+	for _ = 1, 200 do
+		fire(ns, "CHAT_MSG_LOOT", arrow)
+	end
+	checkEqual(1, #visibleToastTexts(env), "two hundred lines put up one row")
+	check(toastShowing(env, "Razor Arrow|h|r x200"), "reading the total")
+
+	fire(ns, "CHAT_MSG_LOOT", env.LOOT_ITEM_SELF:format(itemLink(2592, "Wool Cloth")))
+	fire(ns, "CHAT_MSG_LOOT", env.LOOT_ITEM_SELF:format(itemLink(2592, "Wool Cloth")))
+	Fake.advance(env, 0.15)
+	checkEqual(2, #visibleToastTexts(env), "a queued item takes its repeats too")
+	check(toastShowing(env, "Wool Cloth|h|r x2"), "and shows their total")
+
+	Fake.advance(env, ns.LOOT_TOAST_MERGE_WINDOW + 0.1)
+	fire(ns, "CHAT_MSG_LOOT", arrow)
+	checkEqual(3, #visibleToastTexts(env), "later loot of the same item gets a row of its own")
 end)
 
 test("a row under the pointer keeps its paused fade when new loot arrives", function()
@@ -7568,6 +7648,8 @@ test("Show Bag Count adds what the player now carries, landing once the bags set
 	check(not toastShowing(env, "x3 ("), "reading as before")
 
 	profile.lootToastBagCount = true
+	-- Past the merge window, so this pickup gets a row of its own rather than joining the first.
+	Fake.advance(env, ns.LOOT_TOAST_MERGE_WINDOW + 0.1)
 	fire(ns, "CHAT_MSG_LOOT", env.LOOT_ITEM_SELF_MULTIPLE:format(cloth, 3))
 	check(toastShowing(env, "Linen Cloth|h|r x3 (24)"), "on, it reads the bags as the toast goes up")
 	stack.count = 27

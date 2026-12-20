@@ -580,6 +580,8 @@ ns.PICK_POCKET_LOOT_WINDOW = 1
 ns.LOOT_TOAST_FADE_DURATION = 0.5
 -- Seconds between rows entering, so a burst of loot arrives one row at a time (Features/Loot-Toasts.lua).
 ns.LOOT_TOAST_ENTRY_INTERVAL = 0.15
+-- Seconds after its last addition that a row still takes more of the same item, so one purchase lands as one row.
+ns.LOOT_TOAST_MERGE_WINDOW = 1
 
 -- Seconds a toast stays up. Offered as a dropdown, so the steps widen as they grow.
 ns.LOOT_TOAST_DURATIONS = { 1, 2, 3, 5, 8, 13, 21 }
