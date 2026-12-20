@@ -39,8 +39,11 @@ local pickPocketAt = nil
     is empty or the GUIDs haven't arrived. "unknown" is kept apart from "item"
     on purpose: source info can arrive late, and Speedy Loot may loot at once, so
     a corpse not yet populated must not be taken for item loot.
+
+    Speedy Loot reads it too, to keep an opened bag item's window hidden.
 ]]
-local function CurrentLootSource()
+---@return string
+function ns.CurrentLootSource()
 	local sawItem = false
 	for slotIndex = 1, GetNumLootItems() do
 		local sourceGuid = GetLootSourceInfo(slotIndex)
@@ -68,7 +71,7 @@ end
 ]]
 ---@return nil
 function ns.StampWorldLoot()
-	local source = CurrentLootSource()
+	local source = ns.CurrentLootSource()
 	if source == "world" then
 		worldLootOpen = true
 	elseif source == "item" then

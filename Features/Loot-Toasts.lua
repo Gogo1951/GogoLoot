@@ -555,6 +555,7 @@ function ns.ReleaseLootToast(toast, skipRestack)
 		toast.pooled = true
 		toast.countItem = nil
 		toast.itemLink = nil
+		toast.merge = nil
 		toast.isSample = nil
 		toast.hovered = nil
 		toast.flashColor = nil
@@ -602,33 +603,33 @@ end
     coin pile reach the screen the same way. The cap retires the OLDEST toast
     rather than dropping the new one: a burst of loot should show what just
     arrived. An item row passes its link, for its tooltip; an item of the
-    player's own also passes its id and looted count, for Bag Count.
+    player's own also passes its id and looted count, for Bag Count. An item
+    row that can take more of its item carries its merge (see PushToast).
 ]]
----@param icon number|string
----@param text string
----@param itemLink string|nil
----@param countItem number|nil
----@param countQuantity number|nil
----@param quality number|nil # colors the icon's frame; nil for coin
+---@param entry table # icon, text, itemLink, countItem, countQuantity, quality (nil for coin), merge
 ---@return nil
-local function EnterToast(icon, text, itemLink, countItem, countQuantity, quality)
+local function EnterToast(entry)
 	-- The Restack below covers every release here.
 	while #active >= MaxVisible() do
 		ns.ReleaseLootToast(active[1], true)
 	end
 	RestartFades()
 	local toast = AcquireToast()
-	toast.icon:SetTexture(icon)
-	SetToastQuality(toast, quality)
-	toast.baseText, toast.countItem, toast.countQuantity = text, countItem, countQuantity
-	toast.itemLink = itemLink
+	toast.icon:SetTexture(entry.icon)
+	SetToastQuality(toast, entry.quality)
+	toast.baseText, toast.countItem, toast.countQuantity = entry.text, entry.countItem, entry.countQuantity
+	toast.itemLink = entry.itemLink
+	toast.merge = entry.merge
+	if toast.merge then
+		toast.merge.at = GetTime()
+	end
 	toast.hover:SetMouseMotionEnabled(TakesPointer(toast))
 	WriteToastText(toast)
 	toast:SetAlpha(1)
 	toast:Show()
 	active[#active + 1] = toast
 	-- The flash's colors first: Restack paints its gradient with the shade's.
-	PlayFlash(toast, quality)
+	PlayFlash(toast, entry.quality)
 	Restack()
 	PlayEnter(toast)
 	PlayFade(toast)
@@ -656,7 +657,7 @@ local function DrainPending()
 	local entry = table.remove(pending, 1)
 	if entry then
 		lastEntryAt = GetTime()
-		EnterToast(entry[1], entry[2], entry[3], entry[4], entry[5], entry[6])
+		EnterToast(entry)
 	end
 	if #pending > 0 then
 		ScheduleDrain()
@@ -671,14 +672,73 @@ function ScheduleDrain()
 	C_Timer.After(math.max(0, (lastEntryAt or 0) + ns.LOOT_TOAST_ENTRY_INTERVAL - GetTime()), DrainPending)
 end
 
-local function PushToast(icon, text, itemLink, countItem, countQuantity, quality)
+--[[
+    MERGING. The client can print one loot line per item for a single purchase
+    or move, so a stack of 200 arrows read as a column of single arrows. A line
+    carrying a merge (same item, same looter, not won on a roll) adds its count
+    to a row for that item still waiting in the queue, or to one on screen that
+    took its last addition within ns.LOOT_TOAST_MERGE_WINDOW, instead of putting
+    up a row of its own. The row then reads the total, "x200".
+]]
+local function AddToMerge(held, incoming)
+	held.count = held.count + incoming.count
+	return held.build(held.count)
+end
+
+local function MergeIntoQueued(incoming)
+	for _, entry in ipairs(pending) do
+		local held = entry.merge
+		if held and held.key == incoming.key then
+			entry.text = AddToMerge(held, incoming)
+			if entry.countItem then
+				entry.countQuantity = held.count
+			end
+			return true
+		end
+	end
+	return false
+end
+
+local function MergeIntoShown(incoming)
+	local now = GetTime()
+	for _, toast in ipairs(active) do
+		local held = toast.merge
+		if held and held.key == incoming.key and now - held.at <= ns.LOOT_TOAST_MERGE_WINDOW then
+			toast.baseText = AddToMerge(held, incoming)
+			held.at = now
+			if toast.countItem then
+				toast.countQuantity = held.count
+			end
+			WriteToastText(toast)
+			RestartFades()
+			Restack()
+			return true
+		end
+	end
+	return false
+end
+
+---@param merge table|nil # key, count, and build(count) giving the row's text
+local function PushToast(icon, text, itemLink, countItem, countQuantity, quality, merge)
+	if merge and (MergeIntoQueued(merge) or MergeIntoShown(merge)) then
+		return
+	end
+	local entry = {
+		icon = icon,
+		text = text,
+		itemLink = itemLink,
+		countItem = countItem,
+		countQuantity = countQuantity,
+		quality = quality,
+		merge = merge,
+	}
 	local now = GetTime()
 	if #pending == 0 and (not lastEntryAt or now - lastEntryAt >= ns.LOOT_TOAST_ENTRY_INTERVAL) then
 		lastEntryAt = now
-		EnterToast(icon, text, itemLink, countItem, countQuantity, quality)
+		EnterToast(entry)
 		return
 	end
-	pending[#pending + 1] = { icon, text, itemLink, countItem, countQuantity, quality }
+	pending[#pending + 1] = entry
 	ScheduleDrain()
 end
 
@@ -702,6 +762,23 @@ local GROUP_ITEM_RETRY_SECONDS = 1
     silver, after the looter, or after "You Won" when it was the player's,
     while Winning Roll is on for that side.
 ]]
+local function ItemToastText(itemLink, count, looterText, rollText)
+	local text = string.gsub(itemLink, "|h%[(.-)%]|h", "|h%1|h")
+	if count > 1 then
+		text = text .. " " .. L["ITEM_QUANTITY"]:format(count)
+	end
+	if looterText and rollText then
+		return L["LOOT_TOASTS_LOOTED_BY_ROLL"]:format(text, looterText, rollText)
+	end
+	if looterText then
+		return L["LOOT_TOASTS_LOOTED_BY"]:format(text, looterText)
+	end
+	if rollText then
+		return L["LOOT_TOASTS_YOU_WON_ROLL"]:format(text, rollText)
+	end
+	return text
+end
+
 ---@param itemLink string
 ---@param quantity number|nil
 ---@param looterName string|nil # nil for the player's own loot
@@ -723,29 +800,30 @@ function ns.ShowLootToast(itemLink, quantity, looterName, winningRoll, retried)
 		end
 		return
 	end
-	local text = string.gsub(itemLink, "|h%[(.-)%]|h", "|h%1|h")
 	local count = quantity or 1
-	if count > 1 then
-		text = text .. " " .. L["ITEM_QUANTITY"]:format(count)
-	end
 	local profile = ns.db.profile
 	local showRoll = winningRoll
 		and (looterName and profile.lootToastWinningRollGroup or not looterName and profile.lootToastWinningRollMine)
-	local rollText = showRoll and (GetColor("HELP") .. winningRoll .. "|r")
-	if looterName then
-		local name = LooterNameColor(looterName) .. looterName .. "|r"
-		if rollText then
-			text = L["LOOT_TOASTS_LOOTED_BY_ROLL"]:format(text, name, rollText)
-		else
-			text = L["LOOT_TOASTS_LOOTED_BY"]:format(text, name)
-		end
-		PushToast(ns.GetItemIconByID(itemIdentifier), text, itemLink, nil, nil, quality)
-		return
+	local rollText = showRoll and (GetColor("HELP") .. winningRoll .. "|r") or nil
+	local looterText = looterName and (LooterNameColor(looterName) .. looterName .. "|r") or nil
+	-- Only the player's own loot reads Bag Count.
+	local countItem, countQuantity
+	if not looterName then
+		countItem, countQuantity = itemIdentifier, count
 	end
-	if rollText then
-		text = L["LOOT_TOASTS_YOU_WON_ROLL"]:format(text, rollText)
+	-- A won item is always a row of its own, never folded into another.
+	local merge
+	if not winningRoll then
+		merge = {
+			key = (looterName or "") .. "\n" .. itemLink,
+			count = count,
+			build = function(total)
+				return ItemToastText(itemLink, total, looterText, nil)
+			end,
+		}
 	end
-	PushToast(ns.GetItemIconByID(itemIdentifier), text, itemLink, itemIdentifier, count, quality)
+	local text = ItemToastText(itemLink, count, looterText, rollText)
+	PushToast(ns.GetItemIconByID(itemIdentifier), text, itemLink, countItem, countQuantity, quality, merge)
 end
 
 --------------------------------------------------------------------------------

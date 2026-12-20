@@ -17,6 +17,13 @@ local lastLootAttemptTime = nil
 ]]
 local suppressLootWindow = false
 
+--[[
+    True once a pass has run in this loot session, so the show hooks can still
+    hide an opened bag item's window when its source GUID arrives after the
+    pass. Cleared on LOOT_CLOSED with suppressLootWindow.
+]]
+local passRanThisSession = false
+
 --------------------------------------------------------------------------------
 -- Loot Slot Type
 --------------------------------------------------------------------------------
@@ -155,6 +162,16 @@ local function RunSpeedyLoot()
 		return
 	end
 
+	passRanThisSession = true
+
+	--[[
+        Loot from a container opened in the bags never keeps the window up
+        (maintainer, 2026-12-19): the loot toasts show what came out, and
+        anything not taken stays in the container, which can be opened again.
+        Read before the loop, while every slot still names its source.
+    ]]
+	local fromBagItem = ns.CurrentLootSource() == "item"
+
 	local space = ReadBagSpace()
 
 	--[[
@@ -219,12 +236,13 @@ local function RunSpeedyLoot()
     ]]
 	local bagsTight = tookItem and space.general < ns.MinFreeSlots()
 
-	suppressLootWindow = not leftBehind and not bagsTight
-	closedPassAt = (suppressLootWindow and tookItem) and currentTime or nil
+	local tookEverything = not leftBehind and not bagsTight
+	suppressLootWindow = tookEverything or fromBagItem
+	closedPassAt = (tookEverything and tookItem) and currentTime or nil
 
-	-- Belt and braces with the loot window's own show: stranded loot must be seen.
+	-- Belt and braces with the loot window's own show: stranded corpse loot must be seen.
 	local lootWindow = ns.GetLootWindow()
-	if leftBehind and lootWindow then
+	if leftBehind and not fromBagItem and lootWindow then
 		lootWindow:Show()
 	end
 
@@ -266,8 +284,8 @@ end
 
 --[[
     Re-hide the loot window the instant it shows, but only when the last pass
-    took everything. This is what actually kills the flash; see
-    suppressLootWindow above.
+    took everything, or the loot came out of a bag item. This is what actually
+    kills the flash; see suppressLootWindow above.
 
     THREE KINDS OF LOOT WINDOW.
 
@@ -290,8 +308,12 @@ end
     it on Forever and nothing on the old frame, whose methods are all widget
     methods behind the metatable.
 ]]
+local function ShouldHideLootWindow()
+	return suppressLootWindow or (passRanThisSession and ns.CurrentLootSource() == "item")
+end
+
 local function HideFromOnShow(frame)
-	if suppressLootWindow then
+	if ShouldHideLootWindow() then
 		frame:Hide()
 	end
 end
@@ -299,7 +321,7 @@ end
 if LootFrame then
 	if type(rawget(LootFrame, "Open")) == "function" then
 		hooksecurefunc(LootFrame, "Open", function(self)
-			if suppressLootWindow then
+			if ShouldHideLootWindow() then
 				self:Close()
 				self:StopAllAnimations()
 				HideUIPanel(self)
@@ -346,6 +368,7 @@ end
 
 local function OnLootClosed()
 	suppressLootWindow = false
+	passRanThisSession = false
 end
 
 ns:RegisterModuleEvent("LOOT_READY", OnLootReady)
