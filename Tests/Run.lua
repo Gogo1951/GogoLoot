@@ -6976,17 +6976,32 @@ test("speedy loot keeps the window up when the bags are nearly full", function()
 	check(env.LootFrame:IsShown(), "but leaves the window up in case something bounces")
 end)
 
-test("speedy loot keeps the window up for a Bind on Pickup item, so its bind question can be answered", function()
+-- The player takes Bind on Pickup loot by hand, from a corpse or a bag item alike (maintainer, 2026-12-19).
+test("speedy loot leaves a Bind on Pickup item in the window for the player to take", function()
 	local ns, env = loadAddon()
 	env.__state.itemNames[900003] = { name = "Bound Ring", quality = 3, bindType = ns.BIND_ON_PICKUP }
+	env.__state.itemNames[2589] = { name = "Linen Cloth", quality = 1, bindType = 0 }
 	openLootWindow(env, {
 		{ link = itemLink(900003, "Bound Ring", "0070dd") },
 		{ link = itemLink(2589, "Linen Cloth") },
 	})
 	fire(ns, "LOOT_READY")
-	checkEqual(2, #env.__state.lootedSlots, "the Bind on Pickup item is still looted, so the client asks")
+	checkEqual(1, #env.__state.lootedSlots, "only the cloth is taken")
+	checkEqual(2, env.__state.lootedSlots[1], "the cloth's slot")
 	env.LootFrame:Show()
-	check(env.LootFrame:IsShown(), "and the window stays up while it does")
+	check(env.LootFrame:IsShown(), "and the window stays up for the ring")
+
+	fire(ns, "LOOT_CLOSED")
+	Fake.advance(env, 1)
+	env.__state.lootedSlots = {}
+	openLootWindow(env, {
+		{ link = itemLink(900003, "Bound Ring", "0070dd"), source = "Item-0-1-2-3-4-5" },
+		{ link = itemLink(2589, "Linen Cloth"), source = "Item-0-1-2-3-4-5" },
+	})
+	fire(ns, "LOOT_READY")
+	checkEqual(1, #env.__state.lootedSlots, "from a bag item too, only the cloth is taken")
+	env.LootFrame:Show()
+	check(env.LootFrame:IsShown(), "and that window stays up for the ring as well")
 end)
 
 test("speedy loot keeps the window up for an item the client hasn't loaded yet", function()
