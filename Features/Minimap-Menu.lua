@@ -92,9 +92,6 @@ local function LockedItemRow(box)
 	return {
 		kind = "item",
 		left = icon .. name .. count,
-		tooltip = box.link and function(tooltip)
-			tooltip:SetHyperlink(box.link)
-		end or nil,
 	}
 end
 
@@ -110,14 +107,6 @@ local function SealedContainerRows()
 		local row = LockedItemRow(container)
 		row.right = container.tag
 		row.rightColor = container.tag and "MUTED" or nil
-		if container.link and container.note then
-			row.tooltip = function(tooltip)
-				tooltip:SetHyperlink(container.link)
-				tooltip:AddLine(" ")
-				ns:AddTooltipHeader(tooltip, container.tag or L["ADDON_SHORT_NAME"])
-				tooltip:AddLine(ns.GetColor("HELP") .. container.note .. "|r", nil, nil, nil, true)
-			end
-		end
 		rows[#rows + 1] = row
 	end
 	if #containers > LIST_MAX then
@@ -412,7 +401,6 @@ local function RollContextFlyout(context)
 		on = profile[context.bindOnPickupKey] and true or false,
 		-- The kit grays an Off switch's name; this one stays white, only its Off gray.
 		leftColor = "TEXT",
-		tooltip = Kit.OptionTooltip(L["ROLLS_INCLUDE_BIND_ON_PICKUP"], L["ROLLS_INCLUDE_BIND_ON_PICKUP_DESCRIPTION"]),
 		onClick = function()
 			profile[context.bindOnPickupKey] = not profile[context.bindOnPickupKey]
 		end,
@@ -428,24 +416,11 @@ local function RollContextFlyout(context)
 	return rows
 end
 
--- The summary's own line, as chat shows it: a sample Druid winning a green on Need.
-local EXAMPLE_WINNER_CLASS = "DRUID"
-local EXAMPLE_ITEM_QUALITY = 2
-local EXAMPLE_ROLL = 78
-
-local function WinnerSummaryExample()
-	local winner = ns.GetClassColor(EXAMPLE_WINNER_CLASS) .. ns.SAMPLE_NAMES[EXAMPLE_WINNER_CLASS] .. "|r"
-	local item = ns.OptionsExampleLink(ns.SAMPLE_ITEM_IDS[EXAMPLE_ITEM_QUALITY])
-	local rollText = L["LOOT_TOASTS_ROLL_RESULT"]:format(NEED, EXAMPLE_ROLL)
-	return ns.BuildPrintMessage(L["MESSAGE_ROLL_WON_PRINT"]:format(winner, item, rollText))
-end
-
-local function RollMessageChoice(label, selected, hide, tooltip)
+local function RollMessageChoice(label, selected, hide)
 	return {
 		kind = "choice",
 		left = label,
 		selected = selected,
-		tooltip = tooltip,
 		onClick = function()
 			local profile = ns.db.profile
 			profile.hideRollMessages = hide
@@ -454,15 +429,6 @@ local function RollMessageChoice(label, selected, hide, tooltip)
 			end
 		end,
 	}
-end
-
-local function SummaryTooltip(tooltip)
-	Kit.OptionTooltip(
-		L["MENU_ROLL_MESSAGES_SUMMARY"],
-		L["MENU_ROLL_MESSAGES_SUMMARY_DESCRIPTION"]:format(NEED, GREED, PASS)
-	)(tooltip)
-	tooltip:AddLine(" ")
-	tooltip:AddLine(WinnerSummaryExample(), 1, 1, 1, true)
 end
 
 --[[
@@ -488,7 +454,6 @@ local function BlizzardSplashRows(rows)
 				kind = "toggle",
 				left = L[splash.label .. "_MENU"],
 				on = ns.db.profile[splash.setting] and true or false,
-				tooltip = Kit.OptionTooltip(L[splash.label .. "_MENU"], L[splash.label .. "_DESCRIPTION"]),
 				onClick = function()
 					local profile = ns.db.profile
 					profile[splash.setting] = not profile[splash.setting]
@@ -499,20 +464,12 @@ local function BlizzardSplashRows(rows)
 	end
 end
 
--- The picks, then the game's own pop-ups; what each does is on hover, as every other menu row keeps it.
+-- The picks, then the game's own pop-ups.
 ---@return table[]
 local function RollMessagesFlyout()
 	local rows = {}
-	rows[#rows + 1] = RollMessageChoice(L["MENU_ROLL_MESSAGES_SUMMARY"], ShowingWinnerSummary(), true, SummaryTooltip)
-	rows[#rows + 1] = RollMessageChoice(
-		L["MENU_ROLL_MESSAGES_STANDARD"],
-		not ns.db.profile.hideRollMessages,
-		false,
-		Kit.OptionTooltip(
-			L["MENU_ROLL_MESSAGES_STANDARD"],
-			L["MENU_ROLL_MESSAGES_STANDARD_DESCRIPTION"]:format(NEED, GREED, PASS)
-		)
-	)
+	rows[#rows + 1] = RollMessageChoice(L["MENU_ROLL_MESSAGES_SUMMARY"], ShowingWinnerSummary(), true)
+	rows[#rows + 1] = RollMessageChoice(L["MENU_ROLL_MESSAGES_STANDARD"], not ns.db.profile.hideRollMessages, false)
 	BlizzardSplashRows(rows)
 	return rows
 end
@@ -556,7 +513,6 @@ local function OpenNowRow()
 		left = L["MENU_OPEN_NOW"],
 		right = (count == 1 and L["MENU_OPEN_NOW_COUNT_ONE"] or L["MENU_OPEN_NOW_COUNT"]):format(count),
 		closes = true,
-		tooltip = Kit.OptionTooltip(L["MENU_OPEN_NOW"], L["MENU_OPEN_NOW_DESCRIPTION"]),
 		onClick = ns.OpenNow,
 	}
 end

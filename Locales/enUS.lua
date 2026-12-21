@@ -174,12 +174,10 @@ L["MENU_OPENING_WAITING"] = "Waiting for %d free bag slots."
 L["MENU_OPENING_FISHING_POLE"] = "Holding off while a fishing pole is equipped."
 L["MENU_OPENING_INSTANCE"] = "Holding off inside instances."
 L["MENU_OPENING_GROUP"] = "Holding off while you're in a group."
--- Open Now, a blue row under the hold's note while Automated Opening holds off by the player's choice (fishing pole, instance or group), with how many containers wait on its right; then its tooltip.
+-- Open Now, a blue row under the hold's note while Automated Opening holds off by the player's choice (fishing pole, instance or group), with how many containers wait on its right.
 L["MENU_OPEN_NOW"] = "Open Now"
 L["MENU_OPEN_NOW_COUNT_ONE"] = "%d Container"
 L["MENU_OPEN_NOW_COUNT"] = "%d Containers"
-L["MENU_OPEN_NOW_DESCRIPTION"] =
-	"Opens the containers waiting in your bags now, one at a time. Automated Opening goes back to holding off after."
 L["MINIMAP_ANNOUNCEMENTS_DESCRIPTION"] = "Posts trade summaries, loot destinations, and hand-outs to chat."
 -- The Loot Announcements flyout's switch labels, each its options caption without the leading Enable.
 L["MENU_ANNOUNCE_TRADE"] = "Trade Announcements"
@@ -197,13 +195,7 @@ L["MENU_ROLLS_AUTOMATION"] = "Roll"
 
 -- Roll Messages, after Raid in Automated Rolls, and the two picks in its submenu; its row and heading are ROLLS_MESSAGES_HEADER.
 L["MENU_ROLL_MESSAGES_SUMMARY"] = "Summary"
--- Summary's tooltip. Arguments: the game's own words for Need, Greed and Pass. The winner summary's sample line follows it.
-L["MENU_ROLL_MESSAGES_SUMMARY_DESCRIPTION"] =
-	"Hides the game's chat lines saying who picked %s, %s, or %s on each roll, and every number rolled. Prints one line per item instead, naming the winner and their roll, like this."
 L["MENU_ROLL_MESSAGES_STANDARD"] = "Standard"
--- Arguments: the game's own words for Need, Greed and Pass.
-L["MENU_ROLL_MESSAGES_STANDARD_DESCRIPTION"] =
-	"Shows the game's own chat lines saying who picked %s, %s, or %s on each roll, every number rolled, and who won."
 -- The row's word while the game's roll lines are hidden and no winner summary prints, a mix only the Automated Rolls page makes.
 L["MENU_ROLL_MESSAGES_HIDDEN"] = "Hidden"
 
@@ -477,13 +469,11 @@ L["MASTER_LOOTER_QUEST_ITEMS_DESCRIPTION"] =
 
 -- The pop-up's own title, which code joins with the add-on name: "Quick Settings // GogoLoot".
 L["QUICK_SETTINGS_TITLE"] = "Quick Settings"
--- The Quick Settings window's two headings, its Destination Announcements and Quick Settings Pop-up switches, and its Send All Loot To tooltip.
+-- The Quick Settings window's two headings, and its Destination Announcements and Quick Settings Pop-up switches.
 L["QUICK_SETTINGS_MASTER_LOOTING"] = "Master Looting"
 L["QUICK_SETTINGS_GROUP_LOOT"] = "Group Loot"
 L["QUICK_SETTINGS_DESTINATION_ANNOUNCEMENTS"] = "Destination Announcements"
 L["QUICK_SETTINGS_POPUP"] = "Quick Settings Pop-up"
-L["QUICK_SETTINGS_SEND_ALL_DESCRIPTION"] =
-	"Sends every quality to one player. Set each quality on its own on the Automated Master Looting page."
 -- Argument: the game's own word for Master Looter.
 L["MASTER_LOOTER_POPUP_TOOLTIP"] = "Opens Quick Settings whenever you become %s."
 L["MASTER_LOOTER_POPUP_ENABLE"] = "Enable Quick Settings Pop-up"
@@ -999,17 +989,6 @@ L["OPENING_TAG_UNIQUE"] = "May Hold Unique"
 -- The gray lines under the mini-map menu's sealed containers, one for each of the two tags on show.
 L["MENU_SEALED_NOTE"] = "Sealed, these can still be traded or sold."
 L["MENU_UNIQUE_NOTE"] = "Open these yourself. They may hold a unique item."
-
---[[
-    Each tag explained, under the item's tooltip on the Openables List. The
-    item's own tooltip is directly above, so these never name the item.
-]]
--- Argument: the game's own name for the Rogue class.
-L["OPENING_REASON_LOCKED_CLASS"] = "Needs a %s to pick it. Once it's picked, it opens like any other container."
-L["OPENING_REASON_RAID"] =
-	"Dropped by a raid or world boss. An unopened container can still be traded or sold, often for more than what is inside."
-L["OPENING_REASON_BIND_ON_PICKUP"] = "Can hold Bind on Pickup loot. Sealed, it can still be traded or sold."
-L["OPENING_REASON_UNIQUE"] = "May hold a unique item. Opening it fails with an error while you already carry one."
 
 --------------------------------------------------------------------------------
 -- Roll Calls: Sent to the Group

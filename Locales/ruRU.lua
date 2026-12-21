@@ -190,12 +190,10 @@ L["MENU_OPENING_WAITING"] =
 L["MENU_OPENING_FISHING_POLE"] = "Приостановлено, пока экипирована удочка."
 L["MENU_OPENING_INSTANCE"] = "Приостановлено в подземельях."
 L["MENU_OPENING_GROUP"] = "Приостановлено, пока вы в группе."
--- Open Now, a blue row under the hold's note while Automated Opening holds off by the player's choice (fishing pole, instance or group), with how many containers wait on its right; then its tooltip.
+-- Open Now, a blue row under the hold's note while Automated Opening holds off by the player's choice (fishing pole, instance or group), with how many containers wait on its right.
 L["MENU_OPEN_NOW"] = "Открыть сейчас"
 L["MENU_OPEN_NOW_COUNT_ONE"] = "Контейнеры: %d"
 L["MENU_OPEN_NOW_COUNT"] = "Контейнеры: %d"
-L["MENU_OPEN_NOW_DESCRIPTION"] =
-	"Открывает контейнеры, ждущие в сумках, прямо сейчас, по одному. Потом Автооткрытие снова ждёт."
 L["MINIMAP_ANNOUNCEMENTS_DESCRIPTION"] =
 	"Публикует в чате итоги обменов, получателей добычи и раздачу."
 -- The Loot Announcements flyout's switch labels, each its options caption without the leading Enable.
@@ -214,13 +212,7 @@ L["MENU_ROLLS_AUTOMATION"] = "Бросок"
 
 -- Roll Messages, after Raid in Automated Rolls, and the two picks in its submenu; its row and heading are ROLLS_MESSAGES_HEADER.
 L["MENU_ROLL_MESSAGES_SUMMARY"] = "Сводка"
--- Summary's tooltip. Arguments: the game's own words for Need, Greed and Pass. The winner summary's sample line follows it.
-L["MENU_ROLL_MESSAGES_SUMMARY_DESCRIPTION"] =
-	'Скрывает игровые строки чата о том, кто выбрал "%s", "%s" или "%s" при каждом броске, и все выпавшие числа. Вместо них для каждого предмета выводится одна строка с победителем и его броском, вот так.'
 L["MENU_ROLL_MESSAGES_STANDARD"] = "Стандарт"
--- Arguments: the game's own words for Need, Greed and Pass.
-L["MENU_ROLL_MESSAGES_STANDARD_DESCRIPTION"] =
-	'Показывает собственные строки чата игры о том, кто выбрал "%s", "%s" или "%s" при каждом броске, все выпавшие числа и кто победил.'
 -- The row's word while the game's roll lines are hidden and no winner summary prints, a mix only the Automated Rolls page makes.
 L["MENU_ROLL_MESSAGES_HIDDEN"] = "Скрыты"
 
@@ -506,13 +498,11 @@ L["MASTER_LOOTER_QUEST_ITEMS_DESCRIPTION"] =
 
 -- The pop-up's own title, which code joins with the add-on name: "Quick Settings // GogoLoot".
 L["QUICK_SETTINGS_TITLE"] = "Быстрые настройки"
--- The Quick Settings window's two headings, its Destination Announcements and Quick Settings Pop-up switches, and its Send All Loot To tooltip.
+-- The Quick Settings window's two headings, and its Destination Announcements and Quick Settings Pop-up switches.
 L["QUICK_SETTINGS_MASTER_LOOTING"] = "Ответственный за добычу"
 L["QUICK_SETTINGS_GROUP_LOOT"] = "Добыча группы"
 L["QUICK_SETTINGS_DESTINATION_ANNOUNCEMENTS"] = "Оповещения о получателях"
 L["QUICK_SETTINGS_POPUP"] = "Окно быстрых настроек"
-L["QUICK_SETTINGS_SEND_ALL_DESCRIPTION"] =
-	'Отправляет все качества одному игроку. Каждое качество по отдельности задаётся на странице "Автораздача".'
 -- Argument: the game's own word for Master Looter.
 L["MASTER_LOOTER_POPUP_TOOLTIP"] =
 	'Открывает быстрые настройки, когда вы получаете роль "%s".'
@@ -1081,20 +1071,6 @@ L["OPENING_TAG_UNIQUE"] = "Возможен уникальный"
 L["MENU_SEALED_NOTE"] = "Закрытыми их еще можно передать или продать."
 L["MENU_UNIQUE_NOTE"] =
 	"Откройте их сами. В них может быть уникальный предмет."
-
---[[
-    Each tag explained, under the item's tooltip on the Openables List. The
-    item's own tooltip is directly above, so these never name the item.
-]]
--- Argument: the game's own name for the Rogue class.
-L["OPENING_REASON_LOCKED_CLASS"] =
-	"Его должен взломать %s. После взлома он открывается, как любой другой контейнер."
-L["OPENING_REASON_RAID"] =
-	"Добыча с рейдового или мирового босса. Неоткрытый контейнер можно передать или продать, часто дороже его содержимого."
-L["OPENING_REASON_BIND_ON_PICKUP"] =
-	"Может содержать предметы, персональные при поднятии. Закрытым его еще можно передать или продать."
-L["OPENING_REASON_UNIQUE"] =
-	"Может содержать уникальный предмет. Если такой у вас уже есть, открытие завершится ошибкой."
 
 --------------------------------------------------------------------------------
 -- Roll Calls: Sent to the Group

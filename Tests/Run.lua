@@ -1365,20 +1365,6 @@ test("Quick Settings reads as a window: its title, its two groups, and whose loo
 		entries[at + 1].left,
 		"naming whose settings they are"
 	)
-	checkEqual(
-		L["QUICK_SETTINGS_SEND_ALL_DESCRIPTION"],
-		(function()
-			local lines = {}
-			quickRow(ns, L["MASTER_LOOTER_SEND_ALL"]).tooltip({
-				SetText = function() end,
-				AddLine = function(_, text)
-					lines[#lines + 1] = text
-				end,
-			})
-			return lines[1]
-		end)(),
-		"Send All Loot To's tooltip says it sends every quality to one player"
-	)
 
 	local flyout = ns.BuildQuickSettingsFlyout("sendAll")
 	checkEqual(L["MASTER_LOOTER_DESTINATION_LOOT_WINDOW"], flyout[1].left, "its flyout lists Loot Window first")
@@ -6007,27 +5993,23 @@ test("each openable item starts from its data's default, and keeps its reason as
 			IRON_LOCKBOX,
 			ns.OPENING_UNLOCKED,
 			"Locked",
-			"Needs a Rogue to pick it. Once it's picked, it opens like any other container.",
 			"a lockbox",
 		},
-		{ BLUE_SACK_OF_GEMS, ns.OPENING_IGNORE_RAID, "OPENING_TAG_SEALED", "OPENING_REASON_RAID", "a raid drop" },
-		{ WATERLOGGED_CRATE, ns.OPENING_IGNORE, "OPENING_TAG_SEALED", "OPENING_REASON_BIND_ON_PICKUP", "a crate" },
+		{ BLUE_SACK_OF_GEMS, ns.OPENING_IGNORE_RAID, "OPENING_TAG_SEALED", "a raid drop" },
+		{ WATERLOGGED_CRATE, ns.OPENING_IGNORE, "OPENING_TAG_SEALED", "a crate" },
 		{
 			PIRATES_FOOTLOCKER,
 			ns.OPENING_IGNORE_UNIQUE,
 			"OPENING_TAG_UNIQUE",
-			"OPENING_REASON_UNIQUE",
 			"the footlocker",
 		},
 	}
 	for _, reason in ipairs(reasons) do
-		local itemIdentifier, default, tag, note, name = reason[1], reason[2], reason[3], reason[4], reason[5]
+		local itemIdentifier, default, tag, name = reason[1], reason[2], reason[3], reason[4]
 		checkEqual(default, ns:GetOpeningDefault(itemIdentifier), name .. " keeps its data default, reason and all")
 		checkEqual(L[tag] or tag, ns:GetOpeningTag(itemIdentifier), name .. " is tagged with its reason")
-		checkEqual(L[note] or note, ns:GetOpeningNote(itemIdentifier), name .. " explains it under its tooltip")
 	end
 	checkEqual(nil, ns:GetOpeningTag(CLAM), "a row with no reason has no tag")
-	checkEqual(nil, ns:GetOpeningNote(CLAM), "and no note")
 
 	ns:SetOpeningAction(BLUE_SACK_OF_GEMS, ns.OPENING_OPEN)
 	checkEqual(L["OPENING_TAG_SEALED"], ns:GetOpeningTag(BLUE_SACK_OF_GEMS), "a tag stays whatever the item is set to")
@@ -8710,28 +8692,6 @@ test("GogoLoot's tooltip blocks open with what they are, GogoLoot on the right, 
 	checkEqual(L["ADDON_SHORT_NAME"], tooltip.rightLines[1], "with GogoLoot on the right, not a line of its own")
 	checkEqual(ns.TOOLTIP_INDENT .. L["TRADE_WHEN"], tooltip.lines[4], "When one step in")
 	checkEqual(ns.TOOLTIP_INDENT .. L["TRADE_CHANNEL"], tooltip.lines[5], "and Channel")
-
-	putInBag(env, 0, 2, BLUE_SACK_OF_GEMS, "Blue Sack of Gems")
-	ns.db.profile.autoOpen = true
-	local sealed
-	for _, entry in ipairs(ns.BuildMenuEntries()) do
-		if entry.kind == "item" and entry.right == L["OPENING_TAG_SEALED"] then
-			sealed = entry
-		end
-	end
-	local recorded = {}
-	sealed.tooltip({
-		SetHyperlink = function() end,
-		AddLine = function(_, text)
-			recorded[#recorded + 1] = { text }
-		end,
-		AddDoubleLine = function(_, left, right)
-			recorded[#recorded + 1] = { left, right }
-		end,
-	})
-	checkEqual(L["OPENING_TAG_SEALED"], recorded[2][1], "a sealed container's tooltip is headed by its tag")
-	checkEqual(L["ADDON_SHORT_NAME"], recorded[2][2], "with GogoLoot on the right")
-	check(recorded[3] ~= nil, "then why it stays sealed")
 end)
 
 test("a lockbox in the loot window gets the same block as in the bags", function()
@@ -9453,25 +9413,10 @@ test(
 		local flyout = ns.BuildMenuFlyout("rollMessages")
 		checkEqual(L["MENU_ROLL_MESSAGES_SUMMARY"], flyout[1].left, "the summary first, with no heading over it")
 		checkEqual(true, flyout[1].selected, "checked")
-		local lines = {}
-		flyout[1].tooltip({
-			SetText = function(_, text)
-				lines[#lines + 1] = text
-			end,
-			AddLine = function(_, text)
-				lines[#lines + 1] = text
-			end,
-		})
-		checkEqual(L["MENU_ROLL_MESSAGES_SUMMARY"], lines[1], "its tooltip names it")
-		check(
-			lines[4]:find(L["LOOT_TOASTS_ROLL_RESULT"]:format("Need", 78), 1, true) ~= nil,
-			"and ends on a sample line"
-		)
 		local standard = flyout[2]
 		checkEqual(2, #flyout, "nothing but the two picks")
 		checkEqual(L["MENU_ROLL_MESSAGES_STANDARD"], standard.left, "then the game's own lines")
 		checkEqual(false, standard.selected, "not checked")
-		checkEqual("function", type(standard.tooltip), "with what it does on hover")
 
 		standard.onClick()
 		checkEqual(false, ns.db.profile.hideRollMessages, "picking the game's lines turns Hide Roll Messages off")

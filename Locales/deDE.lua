@@ -178,12 +178,10 @@ L["MENU_OPENING_WAITING"] = "Wartet auf %d freie Taschenplätze."
 L["MENU_OPENING_FISHING_POLE"] = "Pausiert, solange eine Angelrute ausgerüstet ist."
 L["MENU_OPENING_INSTANCE"] = "Pausiert in Instanzen."
 L["MENU_OPENING_GROUP"] = "Pausiert, solange du in einer Gruppe bist."
--- Open Now, a blue row under the hold's note while Automated Opening holds off by the player's choice (fishing pole, instance or group), with how many containers wait on its right; then its tooltip.
+-- Open Now, a blue row under the hold's note while Automated Opening holds off by the player's choice (fishing pole, instance or group), with how many containers wait on its right.
 L["MENU_OPEN_NOW"] = "Jetzt öffnen"
 L["MENU_OPEN_NOW_COUNT_ONE"] = "%d Behälter"
 L["MENU_OPEN_NOW_COUNT"] = "%d Behälter"
-L["MENU_OPEN_NOW_DESCRIPTION"] =
-	"Öffnet die Behälter, die in deinen Taschen warten, jetzt einzeln nacheinander. Danach hält sich Automatisches Öffnen wieder zurück."
 L["MINIMAP_ANNOUNCEMENTS_DESCRIPTION"] = "Postet Handelszusammenfassungen, Beuteempfänger und Vergaben im Chat."
 -- The Loot Announcements flyout's switch labels, each its options caption without the leading Enable.
 L["MENU_ANNOUNCE_TRADE"] = "Handelsankündigungen"
@@ -201,13 +199,7 @@ L["MENU_ROLLS_AUTOMATION"] = "Wurf"
 
 -- Roll Messages, after Raid in Automated Rolls, and the two picks in its submenu; its row and heading are ROLLS_MESSAGES_HEADER.
 L["MENU_ROLL_MESSAGES_SUMMARY"] = "Zusammenfassung"
--- Summary's tooltip. Arguments: the game's own words for Need, Greed and Pass. The winner summary's sample line follows it.
-L["MENU_ROLL_MESSAGES_SUMMARY_DESCRIPTION"] =
-	"Blendet bei jedem Wurf die Chatzeilen des Spiels aus, die nennen, wer %s, %s oder %s gewählt hat, und dazu jede gewürfelte Zahl. Stattdessen erscheint pro Gegenstand eine Zeile mit dem Gewinner und seinem Wurf, etwa so."
 L["MENU_ROLL_MESSAGES_STANDARD"] = "Standard"
--- Arguments: the game's own words for Need, Greed and Pass.
-L["MENU_ROLL_MESSAGES_STANDARD_DESCRIPTION"] =
-	"Zeigt bei jedem Wurf die eigenen Chatzeilen des Spiels, die nennen, wer %s, %s oder %s gewählt hat, jede gewürfelte Zahl und wer gewonnen hat."
 -- The row's word while the game's roll lines are hidden and no winner summary prints, a mix only the Automated Rolls page makes.
 L["MENU_ROLL_MESSAGES_HIDDEN"] = "Ausgeblendet"
 
@@ -487,13 +479,11 @@ L["MASTER_LOOTER_QUEST_ITEMS_DESCRIPTION"] =
 
 -- The pop-up's own title, which code joins with the add-on name: "Quick Settings // GogoLoot".
 L["QUICK_SETTINGS_TITLE"] = "Schnelleinstellungen"
--- The Quick Settings window's two headings, its Destination Announcements and Quick Settings Pop-up switches, and its Send All Loot To tooltip.
+-- The Quick Settings window's two headings, and its Destination Announcements and Quick Settings Pop-up switches.
 L["QUICK_SETTINGS_MASTER_LOOTING"] = "Beuteverteilung"
 L["QUICK_SETTINGS_GROUP_LOOT"] = "Gruppenbeute"
 L["QUICK_SETTINGS_DESTINATION_ANNOUNCEMENTS"] = "Empfänger-Ankündigungen"
 L["QUICK_SETTINGS_POPUP"] = "Schnelleinstellungsfenster"
-L["QUICK_SETTINGS_SEND_ALL_DESCRIPTION"] =
-	"Schickt alle Qualitäten an einen Spieler. Jede Qualität einzeln legst du auf der Seite Automatische Beuteverteilung fest."
 -- Argument: the game's own word for Master Looter.
 L["MASTER_LOOTER_POPUP_TOOLTIP"] = "Öffnet die Schnelleinstellungen, sobald du %s wirst."
 L["MASTER_LOOTER_POPUP_ENABLE"] = "Schnelleinstellungsfenster aktivieren"
@@ -1025,20 +1015,6 @@ L["OPENING_TAG_UNIQUE"] = "Evtl. einzigartig"
 -- The gray lines under the mini-map menu's sealed containers, one for each of the two tags on show.
 L["MENU_SEALED_NOTE"] = "Versiegelt können sie weiterhin gehandelt oder verkauft werden."
 L["MENU_UNIQUE_NOTE"] = "Öffne diese selbst. Sie können einen einzigartigen Gegenstand enthalten."
-
---[[
-    Each tag explained, under the item's tooltip on the Openables List. The
-    item's own tooltip is directly above, so these never name the item.
-]]
--- Argument: the game's own name for the Rogue class.
-L["OPENING_REASON_LOCKED_CLASS"] =
-	"Ein %s muss ihn knacken. Sobald er geknackt ist, öffnet er sich wie jeder andere Behälter."
-L["OPENING_REASON_RAID"] =
-	"Beute eines Schlachtzugs- oder Weltbosses. Ein ungeöffneter Behälter kann weiterhin gehandelt oder verkauft werden, oft für mehr, als sein Inhalt wert ist."
-L["OPENING_REASON_BIND_ON_PICKUP"] =
-	"Kann beim Aufheben gebundene Beute enthalten. Versiegelt kann er weiterhin gehandelt oder verkauft werden."
-L["OPENING_REASON_UNIQUE"] =
-	"Kann einen einzigartigen Gegenstand enthalten. Das Öffnen schlägt mit einem Fehler fehl, solange du bereits einen besitzt."
 
 --------------------------------------------------------------------------------
 -- Roll Calls: Sent to the Group
