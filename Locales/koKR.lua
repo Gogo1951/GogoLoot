@@ -184,12 +184,10 @@ L["MENU_OPENING_WAITING"] = "가방 빈 칸 %d개를 기다리는 중입니다."
 L["MENU_OPENING_FISHING_POLE"] = "낚싯대를 장착한 동안 대기 중입니다."
 L["MENU_OPENING_INSTANCE"] = "인스턴스 안에서는 대기 중입니다."
 L["MENU_OPENING_GROUP"] = "파티에 있는 동안 대기 중입니다."
--- Open Now, a blue row under the hold's note while Automated Opening holds off by the player's choice (fishing pole, instance or group), with how many containers wait on its right; then its tooltip.
+-- Open Now, a blue row under the hold's note while Automated Opening holds off by the player's choice (fishing pole, instance or group), with how many containers wait on its right.
 L["MENU_OPEN_NOW"] = "지금 열기"
 L["MENU_OPEN_NOW_COUNT_ONE"] = "보관함 %d개"
 L["MENU_OPEN_NOW_COUNT"] = "보관함 %d개"
-L["MENU_OPEN_NOW_DESCRIPTION"] =
-	"가방에서 기다리는 보관함을 지금 하나씩 엽니다. 그 후 자동 열기는 다시 대기합니다."
 L["MINIMAP_ANNOUNCEMENTS_DESCRIPTION"] =
 	"거래 요약, 전리품 받을 사람, 분배 내역을 대화창에 게시합니다."
 -- The Loot Announcements flyout's switch labels, each its options caption without the leading Enable.
@@ -208,13 +206,7 @@ L["MENU_ROLLS_AUTOMATION"] = "주사위"
 
 -- Roll Messages, after Raid in Automated Rolls, and the two picks in its submenu; its row and heading are ROLLS_MESSAGES_HEADER.
 L["MENU_ROLL_MESSAGES_SUMMARY"] = "요약"
--- Summary's tooltip. Arguments: the game's own words for Need, Greed and Pass. The winner summary's sample line follows it.
-L["MENU_ROLL_MESSAGES_SUMMARY_DESCRIPTION"] =
-	"각 주사위에서 누가 %s, %s, %s 중 무엇을 선택했는지 알려 주는 게임의 대화창 메시지와 굴린 모든 숫자를 숨깁니다. 대신 아이템마다 승자와 그 주사위를 담은 한 줄을 다음과 같이 표시합니다."
 L["MENU_ROLL_MESSAGES_STANDARD"] = "기본"
--- Arguments: the game's own words for Need, Greed and Pass.
-L["MENU_ROLL_MESSAGES_STANDARD_DESCRIPTION"] =
-	"각 주사위에서 누가 %s, %s, %s 중 무엇을 선택했는지, 굴린 모든 숫자, 누가 이겼는지 알려 주는 게임 자체의 대화창 메시지를 보여 줍니다."
 -- The row's word while the game's roll lines are hidden and no winner summary prints, a mix only the Automated Rolls page makes.
 L["MENU_ROLL_MESSAGES_HIDDEN"] = "숨김"
 
@@ -495,13 +487,11 @@ L["MASTER_LOOTER_QUEST_ITEMS_DESCRIPTION"] =
 
 -- The pop-up's own title, which code joins with the add-on name: "Quick Settings // GogoLoot".
 L["QUICK_SETTINGS_TITLE"] = "빠른 설정"
--- The Quick Settings window's two headings, its Destination Announcements and Quick Settings Pop-up switches, and its Send All Loot To tooltip.
+-- The Quick Settings window's two headings, and its Destination Announcements and Quick Settings Pop-up switches.
 L["QUICK_SETTINGS_MASTER_LOOTING"] = "전리품 분배"
 L["QUICK_SETTINGS_GROUP_LOOT"] = "파티 전리품"
 L["QUICK_SETTINGS_DESTINATION_ANNOUNCEMENTS"] = "받을 사람 공지"
 L["QUICK_SETTINGS_POPUP"] = "빠른 설정 팝업"
-L["QUICK_SETTINGS_SEND_ALL_DESCRIPTION"] =
-	"모든 품질을 한 플레이어에게 보냅니다. 품질별 설정은 자동 전리품 분배 페이지에서 합니다."
 -- Argument: the game's own word for Master Looter.
 L["MASTER_LOOTER_POPUP_TOOLTIP"] = "%s 역할을 맡게 될 때마다 빠른 설정을 엽니다."
 L["MASTER_LOOTER_POPUP_ENABLE"] = "빠른 설정 팝업 사용"
@@ -1041,20 +1031,6 @@ L["OPENING_TAG_UNIQUE"] = "고유 아이템 가능"
 -- The gray lines under the mini-map menu's sealed containers, one for each of the two tags on show.
 L["MENU_SEALED_NOTE"] = "열지 않으면 거래하거나 판매할 수 있습니다."
 L["MENU_UNIQUE_NOTE"] = "직접 여세요. 고유 아이템이 들어 있을 수 있습니다."
-
---[[
-    Each tag explained, under the item's tooltip on the Openables List. The
-    item's own tooltip is directly above, so these never name the item.
-]]
--- Argument: the game's own name for the Rogue class.
-L["OPENING_REASON_LOCKED_CLASS"] =
-	"%s에게 따 달라고 해야 합니다. 자물쇠를 따고 나면 다른 상자처럼 열립니다."
-L["OPENING_REASON_RAID"] =
-	"공격대 또는 필드 우두머리가 떨어뜨립니다. 열지 않은 상자는 거래하거나 판매할 수 있으며, 내용물보다 비싸게 팔리는 경우가 많습니다."
-L["OPENING_REASON_BIND_ON_PICKUP"] =
-	"획득 시 귀속 아이템이 들어 있을 수 있습니다. 열지 않으면 거래하거나 판매할 수 있습니다."
-L["OPENING_REASON_UNIQUE"] =
-	"고유 아이템이 들어 있을 수 있습니다. 이미 가지고 있으면 열 때 오류가 발생합니다."
 
 --------------------------------------------------------------------------------
 -- Roll Calls: Sent to the Group

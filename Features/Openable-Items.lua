@@ -45,23 +45,12 @@ local DEFAULT_ACTIONS = {
 	[ns.OPENING_IGNORE_UNIQUE] = ns.OPENING_IGNORE,
 }
 
---[[
-    Both sell-sealed reasons share a tag, since the advice is the same. Item
-    names stay out of the notes: the client's localized tooltip sits right
-    above, and naming the loot would ship English item names into every locale.
-]]
+-- Both sell-sealed reasons share a tag, since the advice is the same.
 local DEFAULT_TAGS = {
 	[ns.OPENING_UNLOCKED] = LOCKED,
 	[ns.OPENING_IGNORE_RAID] = L["OPENING_TAG_SEALED"],
 	[ns.OPENING_IGNORE] = L["OPENING_TAG_SEALED"],
 	[ns.OPENING_IGNORE_UNIQUE] = L["OPENING_TAG_UNIQUE"],
-}
-
-local DEFAULT_NOTES = {
-	[ns.OPENING_UNLOCKED] = L["OPENING_REASON_LOCKED_CLASS"]:format(LOCALIZED_CLASS_NAMES_MALE.ROGUE or ""),
-	[ns.OPENING_IGNORE_RAID] = L["OPENING_REASON_RAID"],
-	[ns.OPENING_IGNORE] = L["OPENING_REASON_BIND_ON_PICKUP"],
-	[ns.OPENING_IGNORE_UNIQUE] = L["OPENING_REASON_UNIQUE"],
 }
 
 -- The raw default, reason and all (ns.OPENING_UNLOCKED, ns.OPENING_IGNORE_RAID, ...), not just Open or Ignore.
@@ -205,12 +194,6 @@ function ns:GetOpeningTag(itemIdentifier)
 	return DEFAULT_TAGS[ns:GetOpeningDefault(itemIdentifier)]
 end
 
----@param itemIdentifier number|nil
----@return string|nil
-function ns:GetOpeningNote(itemIdentifier)
-	return DEFAULT_NOTES[ns:GetOpeningDefault(itemIdentifier)]
-end
-
 --------------------------------------------------------------------------------
 -- Bag Rows
 --------------------------------------------------------------------------------
@@ -272,7 +255,6 @@ function ns.GetSealedContainers()
 	end)
 	for _, row in ipairs(rows) do
 		row.tag = ns:GetOpeningTag(row.itemIdentifier)
-		row.note = ns:GetOpeningNote(row.itemIdentifier)
 	end
 	return rows
 end

@@ -179,12 +179,10 @@ L["MENU_OPENING_WAITING"] = "Esperando %d huecos libres en las bolsas."
 L["MENU_OPENING_FISHING_POLE"] = "En pausa mientras tengas una caña de pescar equipada."
 L["MENU_OPENING_INSTANCE"] = "En pausa dentro de estancias."
 L["MENU_OPENING_GROUP"] = "En pausa mientras estés en un grupo."
--- Open Now, a blue row under the hold's note while Automated Opening holds off by the player's choice (fishing pole, instance or group), with how many containers wait on its right; then its tooltip.
+-- Open Now, a blue row under the hold's note while Automated Opening holds off by the player's choice (fishing pole, instance or group), with how many containers wait on its right.
 L["MENU_OPEN_NOW"] = "Abrir ahora"
 L["MENU_OPEN_NOW_COUNT_ONE"] = "%d contenedor"
 L["MENU_OPEN_NOW_COUNT"] = "%d contenedores"
-L["MENU_OPEN_NOW_DESCRIPTION"] =
-	"Abre ahora, de uno en uno, los contenedores que esperan en tus bolsas. Después, Apertura automática vuelve a esperar."
 L["MINIMAP_ANNOUNCEMENTS_DESCRIPTION"] =
 	"Publica en el chat los resúmenes de comercio, los destinos del botín y los repartos."
 -- The Loot Announcements flyout's switch labels, each its options caption without the leading Enable.
@@ -203,13 +201,7 @@ L["MENU_ROLLS_AUTOMATION"] = "Tirada"
 
 -- Roll Messages, after Raid in Automated Rolls, and the two picks in its submenu; its row and heading are ROLLS_MESSAGES_HEADER.
 L["MENU_ROLL_MESSAGES_SUMMARY"] = "Resumen"
--- Summary's tooltip. Arguments: the game's own words for Need, Greed and Pass. The winner summary's sample line follows it.
-L["MENU_ROLL_MESSAGES_SUMMARY_DESCRIPTION"] =
-	"Oculta las líneas de chat del juego que dicen quién eligió %s, %s o %s en cada tirada, y cada número sacado. En su lugar, muestra una línea por objeto con el ganador y su tirada, como esta."
 L["MENU_ROLL_MESSAGES_STANDARD"] = "Estándar"
--- Arguments: the game's own words for Need, Greed and Pass.
-L["MENU_ROLL_MESSAGES_STANDARD_DESCRIPTION"] =
-	"Muestra las líneas de chat propias del juego que dicen quién eligió %s, %s o %s en cada tirada, cada número sacado y quién ganó."
 -- The row's word while the game's roll lines are hidden and no winner summary prints, a mix only the Automated Rolls page makes.
 L["MENU_ROLL_MESSAGES_HIDDEN"] = "Ocultos"
 
@@ -485,13 +477,11 @@ L["MASTER_LOOTER_QUEST_ITEMS_DESCRIPTION"] =
 
 -- The pop-up's own title, which code joins with the add-on name: "Quick Settings // GogoLoot".
 L["QUICK_SETTINGS_TITLE"] = "Ajustes rápidos"
--- The Quick Settings window's two headings, its Destination Announcements and Quick Settings Pop-up switches, and its Send All Loot To tooltip.
+-- The Quick Settings window's two headings, and its Destination Announcements and Quick Settings Pop-up switches.
 L["QUICK_SETTINGS_MASTER_LOOTING"] = "Reparto de botín"
 L["QUICK_SETTINGS_GROUP_LOOT"] = "Botín del grupo"
 L["QUICK_SETTINGS_DESTINATION_ANNOUNCEMENTS"] = "Anuncios de destino"
 L["QUICK_SETTINGS_POPUP"] = "Ventana de Ajustes rápidos"
-L["QUICK_SETTINGS_SEND_ALL_DESCRIPTION"] =
-	"Envía todas las calidades a un solo jugador. Asigna cada calidad por separado en la página Reparto automático."
 -- Argument: the game's own word for Master Looter.
 L["MASTER_LOOTER_POPUP_TOOLTIP"] = "Abre Ajustes rápidos cada vez que pasas a ser %s."
 L["MASTER_LOOTER_POPUP_ENABLE"] = "Activar ventana de Ajustes rápidos"
@@ -1023,19 +1013,6 @@ L["OPENING_TAG_UNIQUE"] = "Posible único"
 -- The gray lines under the mini-map menu's sealed containers, one for each of the two tags on show.
 L["MENU_SEALED_NOTE"] = "Cerrados, aún se pueden comerciar o vender."
 L["MENU_UNIQUE_NOTE"] = "Ábrelos tú. Pueden contener un objeto único."
-
---[[
-    Each tag explained, under the item's tooltip on the Openables List. The
-    item's own tooltip is directly above, so these never name the item.
-]]
--- Argument: the game's own name for the Rogue class.
-L["OPENING_REASON_LOCKED_CLASS"] =
-	"Necesita que un %s lo fuerce. Una vez forzado, se abre como cualquier otro contenedor."
-L["OPENING_REASON_RAID"] =
-	"Lo suelta un jefe de banda o del mundo. Un contenedor sin abrir se puede comerciar o vender, a menudo por más de lo que contiene."
-L["OPENING_REASON_BIND_ON_PICKUP"] =
-	"Puede contener botín ligado al recogerlo. Cerrado, aún se puede comerciar o vender."
-L["OPENING_REASON_UNIQUE"] = "Puede contener un objeto único. Abrirlo falla con un error si ya llevas uno."
 
 --------------------------------------------------------------------------------
 -- Roll Calls: Sent to the Group

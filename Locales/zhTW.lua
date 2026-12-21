@@ -174,11 +174,10 @@ L["MENU_OPENING_WAITING"] = "正在等待 %d 個空閒背包格。"
 L["MENU_OPENING_FISHING_POLE"] = "裝備釣竿時暫停。"
 L["MENU_OPENING_INSTANCE"] = "在副本中暫停。"
 L["MENU_OPENING_GROUP"] = "在隊伍中時暫停。"
--- Open Now, a blue row under the hold's note while Automated Opening holds off by the player's choice (fishing pole, instance or group), with how many containers wait on its right; then its tooltip.
+-- Open Now, a blue row under the hold's note while Automated Opening holds off by the player's choice (fishing pole, instance or group), with how many containers wait on its right.
 L["MENU_OPEN_NOW"] = "立即開啟"
 L["MENU_OPEN_NOW_COUNT_ONE"] = "%d 個容器"
 L["MENU_OPEN_NOW_COUNT"] = "%d 個容器"
-L["MENU_OPEN_NOW_DESCRIPTION"] = "立即逐一開啟背包中等待的容器。之後自動開啟會恢復暫停。"
 L["MINIMAP_ANNOUNCEMENTS_DESCRIPTION"] = "將交易摘要、戰利品去向和分配結果發送到聊天頻道。"
 -- The Loot Announcements flyout's switch labels, each its options caption without the leading Enable.
 L["MENU_ANNOUNCE_TRADE"] = "交易通報"
@@ -196,13 +195,7 @@ L["MENU_ROLLS_AUTOMATION"] = "擲骰"
 
 -- Roll Messages, after Raid in Automated Rolls, and the two picks in its submenu; its row and heading are ROLLS_MESSAGES_HEADER.
 L["MENU_ROLL_MESSAGES_SUMMARY"] = "摘要"
--- Summary's tooltip. Arguments: the game's own words for Need, Greed and Pass. The winner summary's sample line follows it.
-L["MENU_ROLL_MESSAGES_SUMMARY_DESCRIPTION"] =
-	"隱藏遊戲的聊天訊息，即每次擲骰時誰選擇了%s、%s或%s，以及擲出的每個點數。改為每件物品顯示一行，列出贏家及其擲骰結果，如下所示。"
 L["MENU_ROLL_MESSAGES_STANDARD"] = "標準"
--- Arguments: the game's own words for Need, Greed and Pass.
-L["MENU_ROLL_MESSAGES_STANDARD_DESCRIPTION"] =
-	"顯示遊戲內建的聊天訊息，即每次擲骰時誰選擇了%s、%s或%s、擲出的每個點數以及誰獲勝。"
 -- The row's word while the game's roll lines are hidden and no winner summary prints, a mix only the Automated Rolls page makes.
 L["MENU_ROLL_MESSAGES_HIDDEN"] = "已隱藏"
 
@@ -475,13 +468,11 @@ L["MASTER_LOOTER_QUEST_ITEMS_DESCRIPTION"] =
 
 -- The pop-up's own title, which code joins with the add-on name: "Quick Settings // GogoLoot".
 L["QUICK_SETTINGS_TITLE"] = "快速設定"
--- The Quick Settings window's two headings, its Destination Announcements and Quick Settings Pop-up switches, and its Send All Loot To tooltip.
+-- The Quick Settings window's two headings, and its Destination Announcements and Quick Settings Pop-up switches.
 L["QUICK_SETTINGS_MASTER_LOOTING"] = "隊長分配"
 L["QUICK_SETTINGS_GROUP_LOOT"] = "隊伍拾取"
 L["QUICK_SETTINGS_DESTINATION_ANNOUNCEMENTS"] = "戰利品去向通報"
 L["QUICK_SETTINGS_POPUP"] = "快速設定彈出視窗"
-L["QUICK_SETTINGS_SEND_ALL_DESCRIPTION"] =
-	"將所有品質都交給同一名玩家。各品質可在自動隊長分配頁面單獨設定。"
 -- Argument: the game's own word for Master Looter.
 L["MASTER_LOOTER_POPUP_TOOLTIP"] = "每當你接手%s時，開啟快速設定。"
 L["MASTER_LOOTER_POPUP_ENABLE"] = "啟用快速設定彈出視窗"
@@ -994,19 +985,6 @@ L["OPENING_TAG_UNIQUE"] = "可能含唯一"
 -- The gray lines under the mini-map menu's sealed containers, one for each of the two tags on show.
 L["MENU_SEALED_NOTE"] = "保持未開啟時仍可交易或出售。"
 L["MENU_UNIQUE_NOTE"] = "請自己開啟。可能含有唯一物品。"
-
---[[
-    Each tag explained, under the item's tooltip on the Openables List. The
-    item's own tooltip is directly above, so these never name the item.
-]]
--- Argument: the game's own name for the Rogue class.
-L["OPENING_REASON_LOCKED_CLASS"] = "需要%s開鎖。開鎖後就會像其他容器一樣開啟。"
-L["OPENING_REASON_RAID"] =
-	"由團隊首領或世界首領掉落。未開啟的容器仍可交易或出售，售價常常比裡面的東西還高。"
-L["OPENING_REASON_BIND_ON_PICKUP"] =
-	"可能含有拾取後綁定的戰利品。保持未開啟時仍可交易或出售。"
-L["OPENING_REASON_UNIQUE"] =
-	"可能含有唯一物品。若你身上已有一件，開啟時會失敗並出現錯誤。"
 
 --------------------------------------------------------------------------------
 -- Roll Calls: Sent to the Group

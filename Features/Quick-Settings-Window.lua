@@ -62,12 +62,10 @@ end
 
 ---@return table
 local function AutomationToggle()
-	local feature = ns.GetFeature("autoMasterLoot")
 	return {
 		kind = "toggle",
 		left = L["TAB_MASTER_LOOTER"],
 		on = ns.db.profile.autoMasterLoot and true or false,
-		tooltip = Kit.OptionTooltip(L[feature.caption], ns.FeatureDescription(feature)),
 		onClick = function()
 			ns.FlipFeature("autoMasterLoot")
 		end,
@@ -81,10 +79,6 @@ local function DestinationAnnouncementsToggle()
 		kind = "toggle",
 		left = L["QUICK_SETTINGS_DESTINATION_ANNOUNCEMENTS"],
 		on = profile.announceDestinations and true or false,
-		tooltip = Kit.OptionTooltip(
-			L["MASTER_LOOTER_ANNOUNCE_DESTINATION"],
-			L["MASTER_LOOTER_ANNOUNCE_DESTINATION_DESCRIPTION"]
-		),
 		onClick = function()
 			profile.announceDestinations = not profile.announceDestinations
 		end,
@@ -100,7 +94,6 @@ local function SendAllRow()
 		left = L["MASTER_LOOTER_SEND_ALL"],
 		right = choice and names[choice] or nil,
 		submenu = "sendAll",
-		tooltip = Kit.OptionTooltip(L["MASTER_LOOTER_SEND_ALL"], L["QUICK_SETTINGS_SEND_ALL_DESCRIPTION"]),
 	}
 end
 
@@ -155,10 +148,6 @@ local function OptionsFlyout()
 			kind = "toggle",
 			left = L["QUICK_SETTINGS_POPUP"],
 			on = profile.masterLooterPopup and true or false,
-			tooltip = Kit.OptionTooltip(
-				L["MASTER_LOOTER_POPUP_ENABLE"],
-				L["MASTER_LOOTER_POPUP_TOOLTIP"]:format(MASTER_LOOTER)
-			),
 			onClick = function()
 				profile.masterLooterPopup = not profile.masterLooterPopup
 			end,
@@ -209,7 +198,6 @@ function ns.BuildQuickSettingsEntries()
 		right = methods[ns:SafeGetLootMethod()],
 		submenu = "lootMethod",
 		disabled = notLeader,
-		tooltip = Kit.OptionTooltip(LOOT_METHOD, L["MASTER_LOOTER_LOOT_METHOD_DESCRIPTION"]),
 	}
 	-- Free for all, round robin and personal loot never consult quality.
 	if not ns.IsLootThresholdIrrelevant() then
@@ -219,7 +207,6 @@ function ns.BuildQuickSettingsEntries()
 			right = ns.LootThresholdValues()[ns:SafeGetLootThreshold()],
 			submenu = "lootThreshold",
 			disabled = notLeader,
-			tooltip = Kit.OptionTooltip(LOOT_THRESHOLD, L["MASTER_LOOTER_LOOT_THRESHOLD_DESCRIPTION"]),
 		}
 	end
 
@@ -248,7 +235,6 @@ end
 local function FaceOpenSide(menu)
 	local x = menu.frame:GetCenter()
 	menu.state.openLeft = (x or 0) > UIParent:GetWidth() / 2
-	menu.frame.tooltipAnchor = menu.state.openLeft and "ANCHOR_LEFT" or "ANCHOR_RIGHT"
 end
 
 local function CreateWindow()
