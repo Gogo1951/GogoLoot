@@ -17,7 +17,7 @@ Speedy auto loot empties corpses without the loot window, auto rolls Need, Greed
 
 <img width="800" alt="README-Infographic-Automated-Rolls" src="https://github.com/user-attachments/assets/93d4eb5b-b54f-42dc-856f-1ab3827b1328" />
 
-* **Gear You Want Waits for You** // Tick the stats, armor, and weapons each character uses, and matching gear is left for you to roll.
+* **Gear You Want Waits for You** // Tick the stats, armor, and weapons each character uses, and matching gear is left for you to roll until you outgrow it.
 * **Upgrades Are Your Roll** // Gear for a slot that's empty, or holding only a gray or white item, waits for you to roll on it.
 * **The Rest Rolls Itself** // Everything else gets Need, Greed, or Pass up to the quality you pick, set apart for parties and raids.
 * **Any Item, Its Own Roll** // Give a specific item a roll of its own, quest items included.
@@ -29,7 +29,7 @@ Speedy auto loot empties corpses without the loot window, auto rolls Need, Greed
 <img width="800" alt="README-Infographic-Automated-Opening" src="https://github.com/user-attachments/assets/2059f515-4703-40c6-bb4d-2194ef3e8d50" />
 
 * **Bags Open Themselves** // Clams, crates, coin purses, and unlocked lockboxes open while you keep playing.
-* **Lockboxes Sorted** // Lockbox tooltips show the Lockpicking skill each one needs, and the mini-map menu lists any still waiting on a Rogue.
+* **Lockboxes Sorted** // The mini-map menu lists any still waiting on a Rogue, and Rogues see the Lockpicking skill each one needs on its tooltip (not in Mists of Pandaria Classic).
 * **Safety First** // Raid boss containers stay sealed so you can trade or sell them, and nothing opens in combat.
 * **Your List** // Set any container to Open or Ignore, or switch it off entirely.
 
@@ -39,7 +39,7 @@ Speedy auto loot empties corpses without the loot window, auto rolls Need, Greed
 
 * **Drops Go Where You Say** // Pick who gets each quality, and every drop is handed out the moment you open the loot window.
 * **The Raid Stays in the Loop** // Your group hears who holds each quality and who got what, even items you hand out yourself.
-* **Set Up in Seconds** // Quick Settings pops up the moment you become Master Looter, with your group's loot rules and who gets what in one window.
+* **Set Up in Seconds** // Quick Settings pops up the moment you become Master Looter. Switch it on, send all the loot to one player, and check the loot rules in one window.
 * **Safety First** // Recipes, books, mounts, pets, legendaries, and anything on your Ignore List wait for you to hand out.
 * **Off Until You Want It** // Starts off. Turn it on when you're leading the raid.
 
@@ -72,7 +72,7 @@ Sample Messages
 | --- | --- |
 | Left-Click, or rest your cursor on it | Opens the mini-map menu |
 
-The menu switches each feature on or off, shows what Automated Rolls rolls in a party and in a raid, sets how roll messages show in chat, shows Recent Rolls: who rolled what in this instance, opens waiting containers on demand, and lists any lockboxes still waiting on a Rogue.
+The menu switches each feature on or off, sets what you roll in parties and raids, shows who rolled what in this instance, and lists the containers still sealed in your bags.
 
 ### Game Settings
 

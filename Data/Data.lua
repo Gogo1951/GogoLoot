@@ -349,17 +349,15 @@ ns.CHARACTER_RULE_UNWANTED_DEFAULTS = {
         Gear whose required level is at least this many levels below the
         character's Greeds whatever it matches, so outgrown gear never waits
         on a leveling player; 0 is off (maintainer, 2026-11-07; default
-        Your Level - 10, maintainer, 2026-12-18).
+        10 levels below, maintainer, 2026-12-18).
     ]]
 	lowLevelGear = 10,
 }
 
--- Automatically Greed on Low-Level Gear's choices: Off, then Your Level - 1 to - 15 (maintainer, 2026-12-18).
+-- Automatically Greed on Low-Level Gear's choices: Off, then 1 to 15 levels below the character's (maintainer, 2026-12-18).
 ns.CHARACTER_RULE_LOW_LEVEL_ORDER = { 0 }
-ns.CHARACTER_RULE_LOW_LEVEL_LABELS = { [0] = ns.L["CHARACTER_RULES_LOW_LEVEL_OFF"] }
 for levelsBelow = 1, 15 do
 	ns.CHARACTER_RULE_LOW_LEVEL_ORDER[#ns.CHARACTER_RULE_LOW_LEVEL_ORDER + 1] = levelsBelow
-	ns.CHARACTER_RULE_LOW_LEVEL_LABELS[levelsBelow] = ns.L["CHARACTER_RULES_LOW_LEVEL_BELOW"]:format(levelsBelow)
 end
 
 ns.CHARACTER_RULE_UNWANTED_LABELS = {
@@ -609,16 +607,6 @@ ns.LOOT_TOAST_FONT_SIZES = { 8, 10, 12, 14, 16, 18, 20, 22, 24 }
 -- SetFont flag strings in dropdown order. "NONE" is ours, for the empty string SetFont wants.
 ns.LOOT_TOAST_FONT_FLAGS = { "NONE", "OUTLINE", "THICKOUTLINE", "MONOCHROME", "MONOCHROMEOUTLINE" }
 
--- The position preview's sample toasts, a potion colored to each quality.
-ns.LOOT_TOAST_SAMPLE_ICONS = {
-	[0] = "Interface\\Icons\\inv_potion_132", -- Poor (gray)
-	[1] = "Interface\\Icons\\inv_potion_133", -- Common (white)
-	[2] = "Interface\\Icons\\inv_potion_138", -- Uncommon (green)
-	[3] = "Interface\\Icons\\inv_potion_137", -- Rare (blue)
-	[4] = "Interface\\Icons\\inv_potion_134", -- Epic (purple)
-	[5] = "Interface\\Icons\\inv_potion_135", -- Legendary (orange)
-}
-
 ns.MONEY_ICON_GOLD = "Interface\\Icons\\INV_Misc_Coin_02"
 ns.MONEY_ICON_SILVER = "Interface\\Icons\\INV_Misc_Coin_04"
 ns.MONEY_ICON_COPPER = "Interface\\Icons\\INV_Misc_Coin_06"
@@ -638,9 +626,9 @@ ns.ROLL_MACRO_BODY =
 	'/run local b,n=GetMouseButtonClicked(),GetNumGroupMembers() RandomRoll(1,b=="MiddleButton" and n>0 and n or b=="RightButton" and 99 or 100)'
 
 --[[
-    Raid Roll Winner's raidRollOutput values, and the wait per roster place
-    before posting, so the first GogoLoot user posts and the rest hear its
-    claim and stay quiet.
+    Raid Roll Winner's raidRollOutput values, and the wait before posting, the
+    same for every roster place: long enough to hear the other GogoLoot users'
+    claims, so only the earliest place posts and the rest stay quiet.
 ]]
 ns.RAID_ROLL_OUTPUT_SELF = "SELF"
 ns.RAID_ROLL_OUTPUT_GROUP = "GROUP"

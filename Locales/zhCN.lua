@@ -179,8 +179,7 @@ L["MENU_OPEN_NOW"] = "立即开启"
 L["MENU_OPEN_NOW_COUNT_ONE"] = "%d个容器"
 L["MENU_OPEN_NOW_COUNT"] = "%d个容器"
 L["MENU_OPEN_NOW_DESCRIPTION"] = "立即逐个开启背包中等待的容器。之后自动开启会恢复暂停。"
-L["MINIMAP_ANNOUNCEMENTS_DESCRIPTION"] =
-	"将交易摘要、战利品去向、分配结果和团队掷骰发到聊天频道。"
+L["MINIMAP_ANNOUNCEMENTS_DESCRIPTION"] = "将交易摘要、战利品去向和分配结果发到聊天频道。"
 -- The Loot Announcements flyout's switch labels, each its options caption without the leading Enable.
 L["MENU_ANNOUNCE_TRADE"] = "交易通报"
 L["MENU_ANNOUNCE_DESTINATIONS"] = "去向通报"
@@ -386,7 +385,7 @@ L["ROLL_MACRO_LEFT_CLICK"] = "掷骰 1-100"
 L["ROLL_MACRO_RIGHT_CLICK"] = "掷骰 1-99"
 L["ROLL_MACRO_MIDDLE_CLICK"] = "团队掷骰"
 L["ROLL_MACRO_ENABLE"] = "启用掷骰宏"
--- Under the three rows, in silver: what Middle-Click's raid roll is.
+-- Directly under the Raid Rolls header, in the default description color: what a raid roll is.
 L["ROLL_MACRO_RAID_ROLL_NOTE"] = "团队掷骰从1掷到队伍中的玩家人数，每个数字代表一名玩家。"
 -- The Roll Macro panel's Raid Rolls section, shown whether or not the macro is on, since it reads anyone's raid roll.
 L["RAID_ROLL_HEADER"] = "团队掷骰"
@@ -620,9 +619,18 @@ L["CHARACTER_RULES_CLASS"] = "职业：%s"
 L["CHARACTER_RULES_LOW_LEVEL"] = "对低等级装备自动贪婪"
 L["CHARACTER_RULES_LOW_LEVEL_DESCRIPTION"] =
 	'需求等级至少比你低这么多的护甲和武器，无论是否匹配，都会在你"队伍中"或"团队中"设置的品质以内选择贪婪，让升级途中已经用不上的装备不再耽误你。'
--- The dropdown beside it: Off, then a level gap. Argument: how many levels below the character's own, 1 to 15.
+-- The dropdown beside it, 1 to 15 levels below the character's own, after Off.
 L["CHARACTER_RULES_LOW_LEVEL_OFF"] = "关闭"
-L["CHARACTER_RULES_LOW_LEVEL_BELOW"] = "你的等级 - %d"
+-- Argument: the highest required level that counts as low-level, worded as the quality choices are.
+L["CHARACTER_RULES_LOW_LEVEL_LOWER"] = "%d级及以下"
+-- For a character whose level isn't known or is still too low. Argument: how many levels below; _ONE is for one.
+L["CHARACTER_RULES_LOW_LEVEL_BELOW"] = "比你低%d级"
+L["CHARACTER_RULES_LOW_LEVEL_BELOW_ONE"] = "比你低%d级"
+-- The silver line under the dropdown. Argument: how many levels below; _ONE is for one.
+L["CHARACTER_RULES_LOW_LEVEL_NOTE"] = "比你低%d级。随你升级而提高。"
+L["CHARACTER_RULES_LOW_LEVEL_NOTE_ONE"] = "比你低%d级。随你升级而提高。"
+-- The same line while the character is too low for the choice. Argument: the level it takes effect at.
+L["CHARACTER_RULES_LOW_LEVEL_STARTS"] = "从%d级开始生效。"
 -- Printed once per account, at the first login where Automated Rolls is on by default.
 L["MESSAGE_AUTOMATED_ROLLS_ON"] =
 	"自动掷骰现已开启。每个角色想要的装备留给你掷骰，其余的选择贪婪。可在 选项 > 插件 > GogoLoot > 自动掷骰 中更改。"
@@ -735,24 +743,21 @@ L["LOOT_TOASTS_TOOLTIPS_ENABLE"] = "启用拾取提示物品鼠标提示"
 L["LOOT_TOASTS_TOOLTIPS_DESCRIPTION"] =
 	"指向拾取提示时显示物品的鼠标提示。关闭时拾取提示不响应鼠标，可以指向并点击其后方的怪物和尸体。"
 --[[
-    The checkboxes under Enable Tooltips on Loot Toast Items, one per game loot
-    pop-up (the "You Won" window, the "You Received" window, the boss kill
-    banner's loot rows), shown only on clients that have them: each caption,
-    its tooltip, and its _MENU label in the Roll Messages flyout.
+    The Blizzard Windows switches, one per game loot pop-up (the "You Won"
+    window, the "You Received" window, the boss kill banner's loot rows), shown
+    only on clients that have them: each one's tooltip, and its name on the
+    Loot Toasts panel and in the Roll Messages flyout.
 ]]
-L["LOOT_TOASTS_BLIZZARD_ROLL_WON_ENABLE"] = "启用暴雪默认掷骰获胜窗口"
 L["LOOT_TOASTS_BLIZZARD_ROLL_WON_DESCRIPTION"] =
 	"掷骰获胜时，在拾取提示旁显示游戏自带的窗口。关闭时只有拾取提示会告诉你赢得了什么。"
 L["LOOT_TOASTS_BLIZZARD_ROLL_WON_MENU"] = "掷骰获胜窗口"
-L["LOOT_TOASTS_BLIZZARD_LOOT_RECEIVED_ENABLE"] = "启用暴雪默认获得物品窗口"
 L["LOOT_TOASTS_BLIZZARD_LOOT_RECEIVED_DESCRIPTION"] =
 	'获得物品、金币和货币时，在拾取提示旁显示游戏自带的"你获得了"窗口。关闭时只有拾取提示会告诉你获得了什么。'
 L["LOOT_TOASTS_BLIZZARD_LOOT_RECEIVED_MENU"] = "获得物品窗口"
-L["LOOT_TOASTS_BLIZZARD_BOSS_LOOT_ENABLE"] = "启用暴雪默认首领战利品横幅"
 L["LOOT_TOASTS_BLIZZARD_BOSS_LOOT_DESCRIPTION"] =
 	"首领死亡时，在拾取提示旁于游戏横幅下列出每件物品及获得者。关闭时横幅只显示首领名字。"
 L["LOOT_TOASTS_BLIZZARD_BOSS_LOOT_MENU"] = "首领战利品横幅"
--- The Roll Messages flyout's section of switches for the game's own loot windows.
+-- The section of switches for the game's own loot windows, on the Loot Toasts panel and in the Roll Messages flyout.
 L["MENU_BLIZZARD_POPUPS"] = "暴雪窗口"
 -- The dropdown beside Enable Loot Toasts: the game's Item Loot and Money Loot chat settings for the General tab.
 L["LOOT_TOASTS_STANDARD_MESSAGES_DISABLE"] = "禁用标准拾取消息"
@@ -881,7 +886,7 @@ L["LOOT_TOASTS_RIGHT_CLICK_LOCK"] = "右键点击或按Esc以锁定"
 -- The drag handle's title, before " // GogoLoot".
 L["LOOT_TOASTS_HANDLE_TITLE"] = "拾取提示"
 L["LOOT_TOASTS_DISABLE_BUTTON"] = "禁用拾取提示"
--- The stand-in item on the sample toasts the position preview shows; Example lines link real items.
+-- What a sample toast in the position preview reads while its real item's name loads.
 L["LOOT_TOASTS_EXAMPLE_ITEM"] = "示例物品"
 
 -- Loot Sounds
@@ -985,6 +990,9 @@ L["OPENING_ACTION_IGNORE"] = "忽略"
 ]]
 L["OPENING_TAG_SEALED"] = "原封出售"
 L["OPENING_TAG_UNIQUE"] = "可能含唯一"
+-- The gray lines under the mini-map menu's sealed containers, one for each of the two tags on show.
+L["MENU_SEALED_NOTE"] = "保持原封时仍可交易或出售。"
+L["MENU_UNIQUE_NOTE"] = "请自己打开。可能含有唯一物品。"
 
 --[[
     Each tag explained, under the item's tooltip on the Openables List. The

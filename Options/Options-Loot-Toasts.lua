@@ -114,13 +114,13 @@ function ns.BuildLootToastOptions()
 		end
 		args[key] = entry
 	end
-	local function AddSpacer(key)
-		Add(key, Kit.Spacer(0))
+	local function AddSpacer(key, hidden)
+		Add(key, Kit.Spacer(0, hidden))
 	end
-	local function AddHeader(key, titleKey)
-		AddSpacer("spacerBefore_" .. key)
-		Add(key, Kit.Header(L[titleKey], 0))
-		AddSpacer("spacerAfter_" .. key)
+	local function AddHeader(key, titleKey, hidden)
+		AddSpacer("spacerBefore_" .. key, hidden)
+		Add(key, Kit.Header(L[titleKey], 0, hidden))
+		AddSpacer("spacerAfter_" .. key, hidden)
 	end
 	local function AddSettingRows(rows)
 		for index, entry in ipairs(rows) do
@@ -146,34 +146,11 @@ function ns.BuildLootToastOptions()
 		end,
 	})
 
-	-- The game's own loot pop-ups the toasts repeat, one switch each, only on a client that has that pop-up.
-	for _, splash in ipairs(ns.BLIZZARD_LOOT_SPLASHES) do
-		local function NoSplash()
-			return not ns.HasBlizzardLootSplash(splash.key)
-		end
-		local spacer = Kit.Spacer(0)
-		spacer.hidden = NoSplash
-		Add("spacerBefore_" .. splash.option, spacer)
-		Add(splash.option, {
-			type = "toggle",
-			name = L[splash.label .. "_ENABLE"],
-			desc = L[splash.label .. "_DESCRIPTION"],
-			width = "full",
-			hidden = NoSplash,
-			get = Kit.Get("profile", splash.setting),
-			set = function(_, value)
-				ns.db.profile[splash.setting] = value and true or false
-				ns.SyncBlizzardRollWonWindow()
-				ns.RefreshSettings()
-			end,
-		})
-	end
-
 	--[[
-        The position controls come next, after the switch's tooltips and the
-        Blizzard pop-up toggles, since where the toasts sit is the first thing
-        a player sets. They hide with the rest rather than graying out: dead
-        buttons under a switched-off toggle read as the feature being unfinished.
+        The position controls come next, right after the switch's tooltips,
+        since where the toasts sit is the first thing a player sets. They hide
+        with the rest rather than graying out: dead buttons under a switched-off
+        toggle read as the feature being unfinished.
     ]]
 	AddSpacer("spacerBeforePosition")
 	Add(
@@ -281,6 +258,41 @@ function ns.BuildLootToastOptions()
 			}, "lootToastFontFlags"),
 		},
 	})
+
+	-- The game's own loot pop-ups the toasts repeat, one switch each, only on a client that has that pop-up.
+	AddHeader("blizzardHeader", "MENU_BLIZZARD_POPUPS", function()
+		return not ns.HasBlizzardLootSplashes()
+	end)
+	for index, splash in ipairs(ns.BLIZZARD_LOOT_SPLASHES) do
+		local function NoSplash()
+			return not ns.HasBlizzardLootSplash(splash.key)
+		end
+		-- The header's own spacer is the gap above whichever switch shows first.
+		AddSpacer("spacerBefore_" .. splash.option, function()
+			if NoSplash() then
+				return true
+			end
+			for earlier = 1, index - 1 do
+				if ns.HasBlizzardLootSplash(ns.BLIZZARD_LOOT_SPLASHES[earlier].key) then
+					return false
+				end
+			end
+			return true
+		end)
+		Add(splash.option, {
+			type = "toggle",
+			name = L[splash.label .. "_MENU"],
+			desc = L[splash.label .. "_DESCRIPTION"],
+			width = "full",
+			hidden = NoSplash,
+			get = Kit.Get("profile", splash.setting),
+			set = function(_, value)
+				ns.db.profile[splash.setting] = value and true or false
+				ns.SyncBlizzardRollWonWindow()
+				ns.RefreshSettings()
+			end,
+		})
+	end
 
 	return {
 		type = "group",

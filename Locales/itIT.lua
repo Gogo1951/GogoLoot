@@ -184,7 +184,7 @@ L["MENU_OPEN_NOW_COUNT"] = "%d contenitori"
 L["MENU_OPEN_NOW_DESCRIPTION"] =
 	"Apre ora, uno alla volta, i contenitori in attesa nelle tue sacche. Dopo, Apertura automatica torna ad attendere."
 L["MINIMAP_ANNOUNCEMENTS_DESCRIPTION"] =
-	"Pubblica in chat i riepiloghi degli scambi, le destinazioni del bottino, le consegne e i tiri d'incursione."
+	"Pubblica in chat i riepiloghi degli scambi, le destinazioni del bottino e le consegne."
 -- The Loot Announcements flyout's switch labels, each its options caption without the leading Enable.
 L["MENU_ANNOUNCE_TRADE"] = "Annunci di scambio"
 L["MENU_ANNOUNCE_DESTINATIONS"] = "Annunci di destinazione"
@@ -392,7 +392,7 @@ L["ROLL_MACRO_LEFT_CLICK"] = "Tira 1-100"
 L["ROLL_MACRO_RIGHT_CLICK"] = "Tira 1-99"
 L["ROLL_MACRO_MIDDLE_CLICK"] = "Tiro d'incursione"
 L["ROLL_MACRO_ENABLE"] = "Attiva Macro dei tiri"
--- Under the three rows, in silver: what Middle-Click's raid roll is.
+-- Directly under the Raid Rolls header, in the default description color: what a raid roll is.
 L["ROLL_MACRO_RAID_ROLL_NOTE"] =
 	"Un tiro d'incursione tira da 1 al numero di giocatori del tuo gruppo, un numero per giocatore."
 -- The Roll Macro panel's Raid Rolls section, shown whether or not the macro is on, since it reads anyone's raid roll.
@@ -639,9 +639,18 @@ L["CHARACTER_RULES_CLASS"] = "Classe: %s"
 L["CHARACTER_RULES_LOW_LEVEL"] = "Bramosia automatica sull'equipaggiamento di basso livello"
 L["CHARACTER_RULES_LOW_LEVEL_DESCRIPTION"] =
 	"Tira Bramosia su armature e armi il cui livello richiesto è almeno così inferiore al tuo, che corrispondano o no, fino alla tua qualità In gruppo o In incursione, così l'equipaggiamento superato non ti trattiene mentre sali di livello."
--- The dropdown beside it: Off, then a level gap. Argument: how many levels below the character's own, 1 to 15.
+-- The dropdown beside it, 1 to 15 levels below the character's own, after Off.
 L["CHARACTER_RULES_LOW_LEVEL_OFF"] = "Disattivato"
-L["CHARACTER_RULES_LOW_LEVEL_BELOW"] = "Il tuo livello - %d"
+-- Argument: the highest required level that counts as low-level, worded as the quality choices are.
+L["CHARACTER_RULES_LOW_LEVEL_LOWER"] = "Livello %d e inferiore"
+-- For a character whose level isn't known or is still too low. Argument: how many levels below; _ONE is for one.
+L["CHARACTER_RULES_LOW_LEVEL_BELOW"] = "%d livelli sotto di te"
+L["CHARACTER_RULES_LOW_LEVEL_BELOW_ONE"] = "%d livello sotto di te"
+-- The silver line under the dropdown. Argument: how many levels below; _ONE is for one.
+L["CHARACTER_RULES_LOW_LEVEL_NOTE"] = "%d livelli sotto di te. Sale con il tuo livello."
+L["CHARACTER_RULES_LOW_LEVEL_NOTE_ONE"] = "%d livello sotto di te. Sale con il tuo livello."
+-- The same line while the character is too low for the choice. Argument: the level it takes effect at.
+L["CHARACTER_RULES_LOW_LEVEL_STARTS"] = "Inizia quando raggiungi il livello %d."
 -- Printed once per account, at the first login where Automated Rolls is on by default.
 L["MESSAGE_AUTOMATED_ROLLS_ON"] =
 	"I Tiri automatici ora sono attivi. L'equipaggiamento che vuole ogni personaggio resta a te da tirare, e sul resto si tira Bramosia. Cambialo in Opzioni > AddOn > GogoLoot > Tiri automatici."
@@ -756,24 +765,21 @@ L["LOOT_TOASTS_TOOLTIPS_ENABLE"] = "Attiva tooltip degli oggetti negli Avvisi de
 L["LOOT_TOASTS_TOOLTIPS_DESCRIPTION"] =
 	"Mostra il tooltip di un oggetto quando punti il suo avviso. Disattivato, gli avvisi ignorano il mouse, così puoi puntare e cliccare mostri e cadaveri dietro di essi."
 --[[
-    The checkboxes under Enable Tooltips on Loot Toast Items, one per game loot
-    pop-up (the "You Won" window, the "You Received" window, the boss kill
-    banner's loot rows), shown only on clients that have them: each caption,
-    its tooltip, and its _MENU label in the Roll Messages flyout.
+    The Blizzard Windows switches, one per game loot pop-up (the "You Won"
+    window, the "You Received" window, the boss kill banner's loot rows), shown
+    only on clients that have them: each one's tooltip, and its name on the
+    Loot Toasts panel and in the Roll Messages flyout.
 ]]
-L["LOOT_TOASTS_BLIZZARD_ROLL_WON_ENABLE"] = "Attiva la finestra predefinita di Blizzard del vincitore del tiro"
 L["LOOT_TOASTS_BLIZZARD_ROLL_WON_DESCRIPTION"] =
 	"Mostra la finestra del gioco quando vinci un tiro, accanto ai tuoi avvisi. Disattivato, solo gli avvisi ti dicono cosa hai vinto."
 L["LOOT_TOASTS_BLIZZARD_ROLL_WON_MENU"] = "Finestra del vincitore del tiro"
-L["LOOT_TOASTS_BLIZZARD_LOOT_RECEIVED_ENABLE"] = "Attiva la finestra predefinita di Blizzard del bottino ricevuto"
 L["LOOT_TOASTS_BLIZZARD_LOOT_RECEIVED_DESCRIPTION"] =
 	'Mostra la finestra "Hai ricevuto" del gioco per oggetti, denaro e valute che ottieni, accanto ai tuoi avvisi. Disattivato, solo gli avvisi ti dicono cosa hai ottenuto.'
 L["LOOT_TOASTS_BLIZZARD_LOOT_RECEIVED_MENU"] = "Finestra del bottino ricevuto"
-L["LOOT_TOASTS_BLIZZARD_BOSS_LOOT_ENABLE"] = "Attiva lo stendardo predefinito di Blizzard del bottino del boss"
 L["LOOT_TOASTS_BLIZZARD_BOSS_LOOT_DESCRIPTION"] =
 	"Elenca ogni oggetto e chi l'ha ottenuto sotto lo stendardo del gioco quando muore un boss, accanto ai tuoi avvisi. Disattivato, lo stendardo mostra solo il nome del boss."
 L["LOOT_TOASTS_BLIZZARD_BOSS_LOOT_MENU"] = "Stendardo del bottino del boss"
--- The Roll Messages flyout's section of switches for the game's own loot windows.
+-- The section of switches for the game's own loot windows, on the Loot Toasts panel and in the Roll Messages flyout.
 L["MENU_BLIZZARD_POPUPS"] = "Finestre di Blizzard"
 -- The dropdown beside Enable Loot Toasts: the game's Item Loot and Money Loot chat settings for the General tab.
 L["LOOT_TOASTS_STANDARD_MESSAGES_DISABLE"] = "Disattiva messaggi standard del bottino"
@@ -906,7 +912,7 @@ L["LOOT_TOASTS_RIGHT_CLICK_LOCK"] = "Clic destro o Esc per bloccare"
 -- The drag handle's title, before " // GogoLoot".
 L["LOOT_TOASTS_HANDLE_TITLE"] = "Avvisi del bottino"
 L["LOOT_TOASTS_DISABLE_BUTTON"] = "Disattiva Avvisi del bottino"
--- The stand-in item on the sample toasts the position preview shows; Example lines link real items.
+-- What a sample toast in the position preview reads while its real item's name loads.
 L["LOOT_TOASTS_EXAMPLE_ITEM"] = "Oggetto di esempio"
 
 -- Loot Sounds
@@ -1012,6 +1018,9 @@ L["OPENING_ACTION_IGNORE"] = "Ignora"
 ]]
 L["OPENING_TAG_SEALED"] = "Vendi sigillato"
 L["OPENING_TAG_UNIQUE"] = "Può contenere unico"
+-- The gray lines under the mini-map menu's sealed containers, one for each of the two tags on show.
+L["MENU_SEALED_NOTE"] = "Sigillati, si possono ancora scambiare o vendere."
+L["MENU_UNIQUE_NOTE"] = "Aprili tu. Possono contenere un oggetto unico."
 
 --[[
     Each tag explained, under the item's tooltip on the Openables List. The

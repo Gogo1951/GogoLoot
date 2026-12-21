@@ -191,7 +191,7 @@ L["MENU_OPEN_NOW_COUNT"] = "보관함 %d개"
 L["MENU_OPEN_NOW_DESCRIPTION"] =
 	"가방에서 기다리는 보관함을 지금 하나씩 엽니다. 그 후 자동 열기는 다시 대기합니다."
 L["MINIMAP_ANNOUNCEMENTS_DESCRIPTION"] =
-	"거래 요약, 전리품 받을 사람, 분배 내역, 공격대 주사위를 대화창에 게시합니다."
+	"거래 요약, 전리품 받을 사람, 분배 내역을 대화창에 게시합니다."
 -- The Loot Announcements flyout's switch labels, each its options caption without the leading Enable.
 L["MENU_ANNOUNCE_TRADE"] = "거래 공지"
 L["MENU_ANNOUNCE_DESTINATIONS"] = "받을 사람 공지"
@@ -403,7 +403,7 @@ L["ROLL_MACRO_LEFT_CLICK"] = "1-100 굴리기"
 L["ROLL_MACRO_RIGHT_CLICK"] = "1-99 굴리기"
 L["ROLL_MACRO_MIDDLE_CLICK"] = "공격대 주사위"
 L["ROLL_MACRO_ENABLE"] = "주사위 매크로 사용"
--- Under the three rows, in silver: what Middle-Click's raid roll is.
+-- Directly under the Raid Rolls header, in the default description color: what a raid roll is.
 L["ROLL_MACRO_RAID_ROLL_NOTE"] =
 	"공격대 주사위는 1부터 파티 인원 수까지 굴리며, 숫자 하나가 플레이어 한 명입니다."
 -- The Roll Macro panel's Raid Rolls section, shown whether or not the macro is on, since it reads anyone's raid roll.
@@ -654,9 +654,19 @@ L["CHARACTER_RULES_CLASS"] = "직업: %s"
 L["CHARACTER_RULES_LOW_LEVEL"] = "저레벨 장비에 자동 차비"
 L["CHARACTER_RULES_LOW_LEVEL_DESCRIPTION"] =
 	"요구 레벨이 내 레벨보다 이만큼 이상 낮은 방어구와 무기에는 일치 여부와 관계없이 '파티에서' 또는 '공격대에서'에 설정한 품질까지 차비를 선택하므로, 레벨업 중 이미 지난 장비가 발목을 잡지 않습니다."
--- The dropdown beside it: Off, then a level gap. Argument: how many levels below the character's own, 1 to 15.
+-- The dropdown beside it, 1 to 15 levels below the character's own, after Off.
 L["CHARACTER_RULES_LOW_LEVEL_OFF"] = "끄기"
-L["CHARACTER_RULES_LOW_LEVEL_BELOW"] = "내 레벨 - %d"
+-- Argument: the highest required level that counts as low-level, worded as the quality choices are.
+L["CHARACTER_RULES_LOW_LEVEL_LOWER"] = "레벨 %d 이하"
+-- For a character whose level isn't known or is still too low. Argument: how many levels below; _ONE is for one.
+L["CHARACTER_RULES_LOW_LEVEL_BELOW"] = "내 레벨보다 %d 낮음"
+L["CHARACTER_RULES_LOW_LEVEL_BELOW_ONE"] = "내 레벨보다 %d 낮음"
+-- The silver line under the dropdown. Argument: how many levels below; _ONE is for one.
+L["CHARACTER_RULES_LOW_LEVEL_NOTE"] = "내 레벨보다 %d 낮습니다. 레벨이 오르면 함께 올라갑니다."
+L["CHARACTER_RULES_LOW_LEVEL_NOTE_ONE"] =
+	"내 레벨보다 %d 낮습니다. 레벨이 오르면 함께 올라갑니다."
+-- The same line while the character is too low for the choice. Argument: the level it takes effect at.
+L["CHARACTER_RULES_LOW_LEVEL_STARTS"] = "레벨 %d부터 적용됩니다."
 -- Printed once per account, at the first login where Automated Rolls is on by default.
 L["MESSAGE_AUTOMATED_ROLLS_ON"] =
 	"자동 주사위가 이제 켜져 있습니다. 각 캐릭터가 원하는 장비는 직접 굴리도록 남겨 두고, 나머지는 차비를 선택합니다. 설정 > 애드온 > GogoLoot > 자동 주사위에서 바꿀 수 있습니다."
@@ -773,24 +783,21 @@ L["LOOT_TOASTS_TOOLTIPS_ENABLE"] = "획득 알림 아이템 툴팁 사용"
 L["LOOT_TOASTS_TOOLTIPS_DESCRIPTION"] =
 	"알림을 가리키면 아이템 툴팁을 보여줍니다. 끄면 알림이 마우스를 무시하므로 뒤에 있는 몹과 시체를 가리키고 클릭할 수 있습니다."
 --[[
-    The checkboxes under Enable Tooltips on Loot Toast Items, one per game loot
-    pop-up (the "You Won" window, the "You Received" window, the boss kill
-    banner's loot rows), shown only on clients that have them: each caption,
-    its tooltip, and its _MENU label in the Roll Messages flyout.
+    The Blizzard Windows switches, one per game loot pop-up (the "You Won"
+    window, the "You Received" window, the boss kill banner's loot rows), shown
+    only on clients that have them: each one's tooltip, and its name on the
+    Loot Toasts panel and in the Roll Messages flyout.
 ]]
-L["LOOT_TOASTS_BLIZZARD_ROLL_WON_ENABLE"] = "블리자드 기본 주사위 승자 창 사용"
 L["LOOT_TOASTS_BLIZZARD_ROLL_WON_DESCRIPTION"] =
 	"주사위에서 이기면 알림 옆에 게임 자체 창을 보여줍니다. 끄면 획득 알림만 무엇을 얻었는지 알려줍니다."
 L["LOOT_TOASTS_BLIZZARD_ROLL_WON_MENU"] = "주사위 승자 창"
-L["LOOT_TOASTS_BLIZZARD_LOOT_RECEIVED_ENABLE"] = "블리자드 기본 전리품 획득 창 사용"
 L["LOOT_TOASTS_BLIZZARD_LOOT_RECEIVED_DESCRIPTION"] =
 	'아이템, 골드, 화폐를 얻으면 알림 옆에 게임 자체 "획득" 창을 보여줍니다. 끄면 획득 알림만 무엇을 얻었는지 알려줍니다.'
 L["LOOT_TOASTS_BLIZZARD_LOOT_RECEIVED_MENU"] = "전리품 획득 창"
-L["LOOT_TOASTS_BLIZZARD_BOSS_LOOT_ENABLE"] = "블리자드 기본 우두머리 전리품 배너 사용"
 L["LOOT_TOASTS_BLIZZARD_BOSS_LOOT_DESCRIPTION"] =
 	"우두머리가 죽으면 알림 옆에 게임 배너 아래로 각 아이템과 획득자를 보여줍니다. 끄면 배너에 우두머리 이름만 표시됩니다."
 L["LOOT_TOASTS_BLIZZARD_BOSS_LOOT_MENU"] = "우두머리 전리품 배너"
--- The Roll Messages flyout's section of switches for the game's own loot windows.
+-- The section of switches for the game's own loot windows, on the Loot Toasts panel and in the Roll Messages flyout.
 L["MENU_BLIZZARD_POPUPS"] = "블리자드 창"
 -- The dropdown beside Enable Loot Toasts: the game's Item Loot and Money Loot chat settings for the General tab.
 L["LOOT_TOASTS_STANDARD_MESSAGES_DISABLE"] = "기본 획득 메시지 사용 안 함"
@@ -922,7 +929,7 @@ L["LOOT_TOASTS_RIGHT_CLICK_LOCK"] = "오른쪽 클릭 또는 Esc로 잠금"
 -- The drag handle's title, before " // GogoLoot".
 L["LOOT_TOASTS_HANDLE_TITLE"] = "획득 알림"
 L["LOOT_TOASTS_DISABLE_BUTTON"] = "획득 알림 끄기"
--- The stand-in item on the sample toasts the position preview shows; Example lines link real items.
+-- What a sample toast in the position preview reads while its real item's name loads.
 L["LOOT_TOASTS_EXAMPLE_ITEM"] = "예시 아이템"
 
 -- Loot Sounds
@@ -1031,6 +1038,9 @@ L["OPENING_ACTION_IGNORE"] = "무시"
 ]]
 L["OPENING_TAG_SEALED"] = "미개봉 판매"
 L["OPENING_TAG_UNIQUE"] = "고유 아이템 가능"
+-- The gray lines under the mini-map menu's sealed containers, one for each of the two tags on show.
+L["MENU_SEALED_NOTE"] = "열지 않으면 거래하거나 판매할 수 있습니다."
+L["MENU_UNIQUE_NOTE"] = "직접 여세요. 고유 아이템이 들어 있을 수 있습니다."
 
 --[[
     Each tag explained, under the item's tooltip on the Openables List. The

@@ -188,7 +188,7 @@ L["MENU_OPEN_NOW_COUNT"] = "%d conteneurs"
 L["MENU_OPEN_NOW_DESCRIPTION"] =
 	"Ouvre maintenant, un par un, les conteneurs en attente dans vos sacs. Ouverture automatique se remet ensuite en attente."
 L["MINIMAP_ANNOUNCEMENTS_DESCRIPTION"] =
-	"Publie dans la discussion les résumés d'échange, les destinataires du butin, les distributions et les jets de raid."
+	"Publie dans la discussion les résumés d'échange, les destinataires du butin et les distributions."
 -- The Loot Announcements flyout's switch labels, each its options caption without the leading Enable.
 L["MENU_ANNOUNCE_TRADE"] = "Annonces d'échange"
 L["MENU_ANNOUNCE_DESTINATIONS"] = "Annonces de destinataire"
@@ -398,7 +398,7 @@ L["ROLL_MACRO_LEFT_CLICK"] = "Jet 1-100"
 L["ROLL_MACRO_RIGHT_CLICK"] = "Jet 1-99"
 L["ROLL_MACRO_MIDDLE_CLICK"] = "Jet de raid"
 L["ROLL_MACRO_ENABLE"] = "Activer la macro de jet"
--- Under the three rows, in silver: what Middle-Click's raid roll is.
+-- Directly under the Raid Rolls header, in the default description color: what a raid roll is.
 L["ROLL_MACRO_RAID_ROLL_NOTE"] =
 	"Un jet de raid tire un nombre de 1 au nombre de joueurs de votre groupe, un nombre par joueur."
 -- The Roll Macro panel's Raid Rolls section, shown whether or not the macro is on, since it reads anyone's raid roll.
@@ -644,9 +644,18 @@ L["CHARACTER_RULES_CLASS"] = "Classe : %s"
 L["CHARACTER_RULES_LOW_LEVEL"] = "Cupidité automatique sur l'équipement de bas niveau"
 L["CHARACTER_RULES_LOW_LEVEL_DESCRIPTION"] =
 	"Fait Cupidité sur les armures et armes dont le niveau requis est au moins autant inférieur au vôtre, qu'elles correspondent ou non, jusqu'à votre qualité En groupe ou En raid, pour que l'équipement dépassé ne vous retienne jamais pendant la montée de niveau."
--- The dropdown beside it: Off, then a level gap. Argument: how many levels below the character's own, 1 to 15.
+-- The dropdown beside it, 1 to 15 levels below the character's own, after Off.
 L["CHARACTER_RULES_LOW_LEVEL_OFF"] = "Désactivé"
-L["CHARACTER_RULES_LOW_LEVEL_BELOW"] = "Votre niveau - %d"
+-- Argument: the highest required level that counts as low-level, worded as the quality choices are.
+L["CHARACTER_RULES_LOW_LEVEL_LOWER"] = "Niveau %d et inférieur"
+-- For a character whose level isn't known or is still too low. Argument: how many levels below; _ONE is for one.
+L["CHARACTER_RULES_LOW_LEVEL_BELOW"] = "%d niveaux en dessous de vous"
+L["CHARACTER_RULES_LOW_LEVEL_BELOW_ONE"] = "%d niveau en dessous de vous"
+-- The silver line under the dropdown. Argument: how many levels below; _ONE is for one.
+L["CHARACTER_RULES_LOW_LEVEL_NOTE"] = "%d niveaux en dessous de vous. Augmente avec votre niveau."
+L["CHARACTER_RULES_LOW_LEVEL_NOTE_ONE"] = "%d niveau en dessous de vous. Augmente avec votre niveau."
+-- The same line while the character is too low for the choice. Argument: the level it takes effect at.
+L["CHARACTER_RULES_LOW_LEVEL_STARTS"] = "Commence quand vous atteignez le niveau %d."
 -- Printed once per account, at the first login where Automated Rolls is on by default.
 L["MESSAGE_AUTOMATED_ROLLS_ON"] =
 	"Les Jets automatiques sont maintenant activés. L'équipement que veut chaque personnage vous est laissé pour lancer les dés, et le reste est joué en Cupidité. Modifiez-le dans Options > AddOns > GogoLoot > Jets automatiques."
@@ -763,24 +772,21 @@ L["LOOT_TOASTS_TOOLTIPS_ENABLE"] = "Activer les infobulles des objets des notifi
 L["LOOT_TOASTS_TOOLTIPS_DESCRIPTION"] =
 	"Affiche l'infobulle d'un objet quand vous pointez sa notification. Désactivé, les notifications ignorent la souris, pour que vous puissiez pointer et cliquer les monstres et les cadavres derrière elles."
 --[[
-    The checkboxes under Enable Tooltips on Loot Toast Items, one per game loot
-    pop-up (the "You Won" window, the "You Received" window, the boss kill
-    banner's loot rows), shown only on clients that have them: each caption,
-    its tooltip, and its _MENU label in the Roll Messages flyout.
+    The Blizzard Windows switches, one per game loot pop-up (the "You Won"
+    window, the "You Received" window, the boss kill banner's loot rows), shown
+    only on clients that have them: each one's tooltip, and its name on the
+    Loot Toasts panel and in the Roll Messages flyout.
 ]]
-L["LOOT_TOASTS_BLIZZARD_ROLL_WON_ENABLE"] = "Activer la fenêtre par défaut de Blizzard du gagnant du jet"
 L["LOOT_TOASTS_BLIZZARD_ROLL_WON_DESCRIPTION"] =
 	"Affiche la fenêtre du jeu quand vous gagnez un jet, à côté de vos notifications. Désactivé, seules les notifications vous disent ce que vous avez gagné."
 L["LOOT_TOASTS_BLIZZARD_ROLL_WON_MENU"] = "Fenêtre du gagnant du jet"
-L["LOOT_TOASTS_BLIZZARD_LOOT_RECEIVED_ENABLE"] = "Activer la fenêtre par défaut de Blizzard du butin reçu"
 L["LOOT_TOASTS_BLIZZARD_LOOT_RECEIVED_DESCRIPTION"] =
 	'Affiche la fenêtre "Vous avez reçu" du jeu pour les objets, l\'argent et les monnaies que vous obtenez, à côté de vos notifications. Désactivé, seules les notifications vous disent ce que vous avez obtenu.'
 L["LOOT_TOASTS_BLIZZARD_LOOT_RECEIVED_MENU"] = "Fenêtre du butin reçu"
-L["LOOT_TOASTS_BLIZZARD_BOSS_LOOT_ENABLE"] = "Activer la bannière de butin de boss par défaut de Blizzard"
 L["LOOT_TOASTS_BLIZZARD_BOSS_LOOT_DESCRIPTION"] =
 	"Liste chaque objet et qui l'a obtenu sous la bannière du jeu quand un boss meurt, à côté de vos notifications. Désactivé, la bannière n'affiche que le nom du boss."
 L["LOOT_TOASTS_BLIZZARD_BOSS_LOOT_MENU"] = "Bannière de butin de boss"
--- The Roll Messages flyout's section of switches for the game's own loot windows.
+-- The section of switches for the game's own loot windows, on the Loot Toasts panel and in the Roll Messages flyout.
 L["MENU_BLIZZARD_POPUPS"] = "Fenêtres de Blizzard"
 -- The dropdown beside Enable Loot Toasts: the game's Item Loot and Money Loot chat settings for the General tab.
 L["LOOT_TOASTS_STANDARD_MESSAGES_DISABLE"] = "Désactiver les messages de butin standard"
@@ -914,7 +920,7 @@ L["LOOT_TOASTS_RIGHT_CLICK_LOCK"] = "Clic droit ou Échap pour verrouiller"
 -- The drag handle's title, before " // GogoLoot".
 L["LOOT_TOASTS_HANDLE_TITLE"] = "Notifications de butin"
 L["LOOT_TOASTS_DISABLE_BUTTON"] = "Désactiver les notifications de butin"
--- The stand-in item on the sample toasts the position preview shows; Example lines link real items.
+-- What a sample toast in the position preview reads while its real item's name loads.
 L["LOOT_TOASTS_EXAMPLE_ITEM"] = "Objet d'exemple"
 
 -- Loot Sounds
@@ -1019,6 +1025,9 @@ L["OPENING_ACTION_IGNORE"] = "Ignorer"
 ]]
 L["OPENING_TAG_SEALED"] = "Vendre fermé"
 L["OPENING_TAG_UNIQUE"] = "Unique possible"
+-- The gray lines under the mini-map menu's sealed containers, one for each of the two tags on show.
+L["MENU_SEALED_NOTE"] = "Fermés, ils peuvent encore être échangés ou vendus."
+L["MENU_UNIQUE_NOTE"] = "Ouvrez-les vous-même. Ils peuvent contenir un objet unique."
 
 --[[
     Each tag explained, under the item's tooltip on the Openables List. The

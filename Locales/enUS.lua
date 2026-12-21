@@ -180,7 +180,7 @@ L["MENU_OPEN_NOW_COUNT_ONE"] = "%d Container"
 L["MENU_OPEN_NOW_COUNT"] = "%d Containers"
 L["MENU_OPEN_NOW_DESCRIPTION"] =
 	"Opens the containers waiting in your bags now, one at a time. Automated Opening goes back to holding off after."
-L["MINIMAP_ANNOUNCEMENTS_DESCRIPTION"] = "Posts trade summaries, loot destinations, hand-outs, and raid rolls to chat."
+L["MINIMAP_ANNOUNCEMENTS_DESCRIPTION"] = "Posts trade summaries, loot destinations, and hand-outs to chat."
 -- The Loot Announcements flyout's switch labels, each its options caption without the leading Enable.
 L["MENU_ANNOUNCE_TRADE"] = "Trade Announcements"
 L["MENU_ANNOUNCE_DESTINATIONS"] = "Destination Announcements"
@@ -387,7 +387,7 @@ L["ROLL_MACRO_LEFT_CLICK"] = "Roll 1-100"
 L["ROLL_MACRO_RIGHT_CLICK"] = "Roll 1-99"
 L["ROLL_MACRO_MIDDLE_CLICK"] = "Raid Roll"
 L["ROLL_MACRO_ENABLE"] = "Enable Roll Macro"
--- Under the three rows, in silver: what Middle-Click's raid roll is.
+-- Directly under the Raid Rolls header, in the default description color: what a raid roll is.
 L["ROLL_MACRO_RAID_ROLL_NOTE"] =
 	"A raid roll rolls from 1 to the number of players in your group, one number per player."
 -- The Roll Macro panel's Raid Rolls section, shown whether or not the macro is on, since it reads anyone's raid roll.
@@ -626,9 +626,18 @@ L["CHARACTER_RULES_CLASS"] = "Class: %s"
 L["CHARACTER_RULES_LOW_LEVEL"] = "Automatically Greed on Low-Level Gear"
 L["CHARACTER_RULES_LOW_LEVEL_DESCRIPTION"] =
 	"Greeds armor and weapons whose required level is at least this far below yours, matching or not, up to your In Party or In Raid quality, so gear you've outgrown never waits on you while leveling."
--- The dropdown beside it: Off, then a level gap. Argument: how many levels below the character's own, 1 to 15.
+-- The dropdown beside it, 1 to 15 levels below the character's own, after Off.
 L["CHARACTER_RULES_LOW_LEVEL_OFF"] = "Off"
-L["CHARACTER_RULES_LOW_LEVEL_BELOW"] = "Your Level - %d"
+-- Argument: the highest required level that counts as low-level, worded as the quality choices are.
+L["CHARACTER_RULES_LOW_LEVEL_LOWER"] = "Level %d & Lower"
+-- For a character whose level isn't known or is still too low. Argument: how many levels below; _ONE is for one.
+L["CHARACTER_RULES_LOW_LEVEL_BELOW"] = "%d Levels Below You"
+L["CHARACTER_RULES_LOW_LEVEL_BELOW_ONE"] = "%d Level Below You"
+-- The silver line under the dropdown. Argument: how many levels below; _ONE is for one.
+L["CHARACTER_RULES_LOW_LEVEL_NOTE"] = "%d levels below you. Rises as you level."
+L["CHARACTER_RULES_LOW_LEVEL_NOTE_ONE"] = "%d level below you. Rises as you level."
+-- The same line while the character is too low for the choice. Argument: the level it takes effect at.
+L["CHARACTER_RULES_LOW_LEVEL_STARTS"] = "Starts once you're level %d."
 -- Printed once per account, at the first login where Automated Rolls is on by default.
 L["MESSAGE_AUTOMATED_ROLLS_ON"] =
 	"Automated Rolls is now on. Gear each character wants is left for you to roll, and the rest is greeded. Change it under Options > AddOns > GogoLoot > Automated Rolls."
@@ -742,24 +751,21 @@ L["LOOT_TOASTS_TOOLTIPS_ENABLE"] = "Enable Tooltips on Loot Toast Items"
 L["LOOT_TOASTS_TOOLTIPS_DESCRIPTION"] =
 	"Shows an item's tooltip when you point at its toast. Off, the toasts ignore the mouse, so you can point at and click mobs and corpses behind them."
 --[[
-    The checkboxes under Enable Tooltips on Loot Toast Items, one per game loot
-    pop-up (the "You Won" window, the "You Received" window, the boss kill
-    banner's loot rows), shown only on clients that have them: each caption,
-    its tooltip, and its _MENU label in the Roll Messages flyout.
+    The Blizzard Windows switches, one per game loot pop-up (the "You Won"
+    window, the "You Received" window, the boss kill banner's loot rows), shown
+    only on clients that have them: each one's tooltip, and its name on the
+    Loot Toasts panel and in the Roll Messages flyout.
 ]]
-L["LOOT_TOASTS_BLIZZARD_ROLL_WON_ENABLE"] = "Enable Blizzard Default Roll Winner Window"
 L["LOOT_TOASTS_BLIZZARD_ROLL_WON_DESCRIPTION"] =
 	"Shows the game's own window when you win a roll, alongside your toasts. Off, the toasts alone tell you what you won."
 L["LOOT_TOASTS_BLIZZARD_ROLL_WON_MENU"] = "Roll Winner Window"
-L["LOOT_TOASTS_BLIZZARD_LOOT_RECEIVED_ENABLE"] = "Enable Blizzard Default Loot Received Window"
 L["LOOT_TOASTS_BLIZZARD_LOOT_RECEIVED_DESCRIPTION"] =
 	'Shows the game\'s own "You Received" window for items, money, and currency you get, alongside your toasts. Off, the toasts alone tell you what you got.'
 L["LOOT_TOASTS_BLIZZARD_LOOT_RECEIVED_MENU"] = "Loot Received Window"
-L["LOOT_TOASTS_BLIZZARD_BOSS_LOOT_ENABLE"] = "Enable Blizzard Default Boss Loot Banner"
 L["LOOT_TOASTS_BLIZZARD_BOSS_LOOT_DESCRIPTION"] =
 	"Lists each item and who got it under the game's banner when a boss dies, alongside your toasts. Off, the banner shows only the boss's name."
 L["LOOT_TOASTS_BLIZZARD_BOSS_LOOT_MENU"] = "Boss Loot Banner"
--- The Roll Messages flyout's section of switches for the game's own loot windows.
+-- The section of switches for the game's own loot windows, on the Loot Toasts panel and in the Roll Messages flyout.
 L["MENU_BLIZZARD_POPUPS"] = "Blizzard Windows"
 -- The dropdown beside Enable Loot Toasts: the game's Item Loot and Money Loot chat settings for the General tab.
 L["LOOT_TOASTS_STANDARD_MESSAGES_DISABLE"] = "Disable Standard Loot Messages"
@@ -885,7 +891,7 @@ L["LOOT_TOASTS_RIGHT_CLICK_LOCK"] = "Right-Click or Escape to lock"
 -- The drag handle's title, before " // GogoLoot".
 L["LOOT_TOASTS_HANDLE_TITLE"] = "Loot Toasts"
 L["LOOT_TOASTS_DISABLE_BUTTON"] = "Disable Loot Toasts"
--- The stand-in item on the sample toasts the position preview shows; Example lines link real items.
+-- What a sample toast in the position preview reads while its real item's name loads.
 L["LOOT_TOASTS_EXAMPLE_ITEM"] = "Example Item"
 
 -- Loot Sounds
@@ -990,6 +996,9 @@ L["OPENING_ACTION_IGNORE"] = "Ignore"
 ]]
 L["OPENING_TAG_SEALED"] = "Sell Sealed"
 L["OPENING_TAG_UNIQUE"] = "May Hold Unique"
+-- The gray lines under the mini-map menu's sealed containers, one for each of the two tags on show.
+L["MENU_SEALED_NOTE"] = "Sealed, these can still be traded or sold."
+L["MENU_UNIQUE_NOTE"] = "Open these yourself. They may hold a unique item."
 
 --[[
     Each tag explained, under the item's tooltip on the Openables List. The
@@ -1337,7 +1346,7 @@ L["LOOT_MASTER_END_EARLY"] = "End Early Once Everyone Has Rolled or Passed"
 L["LOOT_MASTER_END_EARLY_DESCRIPTION"] = "Closes the roll as soon as every group member has rolled or typed pass."
 L["LOOT_MASTER_REROLL_TIES"] = "Re-roll Ties Between the Tied Players"
 L["LOOT_MASTER_REROLL_TIES_DESCRIPTION"] =
-	"Calls a tie-break for the tied players straight away. Off, a tie waits for you to press Re-roll Tied."
+	"Calls a tie-break for the tied players right away. Off, a tie waits for you to press Re-roll Tied."
 L["LOOT_MASTER_ROLL_ALL_PAUSE"] = "Pause Between Items in Roll All"
 L["LOOT_MASTER_ROLL_ALL_PAUSE_DESCRIPTION"] = "How long Roll All waits after a roll before calling the next."
 

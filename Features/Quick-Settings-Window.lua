@@ -24,8 +24,9 @@ local window
 -- Rows
 --------------------------------------------------------------------------------
 
-local function IsAutomationOff()
-	return not ns.db.profile.autoMasterLoot
+-- False while automation is off or the group isn't on Master Looter: nothing would be handed out.
+local function IsHandingOut()
+	return ns.db.profile.autoMasterLoot and ns:SafeGetLootMethod() == "master"
 end
 
 local function IsNotLeader()
@@ -90,7 +91,6 @@ local function DestinationAnnouncementsToggle()
 	}
 end
 
--- Gray while automation is off or the group isn't on Master Looter: nothing would be handed out.
 ---@return table
 local function SendAllRow()
 	local names = ns:GetGroupMemberNames()
@@ -100,7 +100,6 @@ local function SendAllRow()
 		left = L["MASTER_LOOTER_SEND_ALL"],
 		right = choice and names[choice] or nil,
 		submenu = "sendAll",
-		disabled = IsAutomationOff() or ns:SafeGetLootMethod() ~= "master",
 		tooltip = Kit.OptionTooltip(L["MASTER_LOOTER_SEND_ALL"], L["QUICK_SETTINGS_SEND_ALL_DESCRIPTION"]),
 	}
 end
@@ -196,7 +195,9 @@ function ns.BuildQuickSettingsEntries()
 	if ns.db.profile.lootNotifications then
 		entries[#entries + 1] = DestinationAnnouncementsToggle()
 	end
-	entries[#entries + 1] = SendAllRow()
+	if IsHandingOut() then
+		entries[#entries + 1] = SendAllRow()
+	end
 
 	entries[#entries + 1] = Kit.Section(L["QUICK_SETTINGS_GROUP_LOOT"])
 	entries[#entries + 1] = { kind = "note", left = LeaderNote() }

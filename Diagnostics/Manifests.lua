@@ -116,9 +116,17 @@ ns.DIAGNOSTIC_API_CHECKS = {
 	-- Character Rules: suffix stats off the tooltip by link, and Gear Stats' equipped rows.
 	{ "C_TooltipInfo.GetHyperlink", MemberIsFunction("C_TooltipInfo", "GetHyperlink") },
 	{ "GetInventoryItemLink", GlobalIsType("GetInventoryItemLink", "function") },
-	-- Automated Rolls' open gear slots: a Poor or Common item in the slot counts as open.
+	-- Automated Rolls' open gear slots: an item below the chosen quality counts as open.
 	{ "GetInventoryItemQuality", GlobalIsType("GetInventoryItemQuality", "function") },
-	{ "C_Item.GetItemInfoInstant", MemberIsFunction("C_Item", "GetItemInfoInstant") },
+	-- The same check: an empty off hand counts as filled behind a bow, gun or crossbow, never behind a wand.
+	{
+		"Enum.ItemWeaponSubclass.Wand",
+		function()
+			return type(Enum) == "table"
+				and type(Enum.ItemWeaponSubclass) == "table"
+				and Enum.ItemWeaponSubclass.Wand ~= nil
+		end,
+	},
 	{ "C_Item.GetItemClassInfo", MemberIsFunction("C_Item", "GetItemClassInfo") },
 	{ "C_Item.GetItemSubClassInfo", MemberIsFunction("C_Item", "GetItemSubClassInfo") },
 	-- The "Equip:" opener the Equip-spell stat lines are matched behind; without it they match with no opener.
@@ -183,6 +191,8 @@ ns.DIAGNOSTIC_API_CHECKS = {
 	},
 	-- Speedy Loot hides the window through this frame's OnShow hook; without it the window flashes.
 	{ "LootFrame (frame)", GlobalIsType("LootFrame", "table") },
+	-- WoW Forever's own loot window is closed through it.
+	{ "HideUIPanel", GlobalIsType("HideUIPanel", "function") },
 	-- Speedy Loot's bag-space budget: a bag's family, and the keyring where the client has one, each read either way.
 	{ "C_Item.GetItemFamily", MemberIsFunction("C_Item", "GetItemFamily") },
 	{ "GetItemFamily (legacy)", GlobalIsType("GetItemFamily", "function") },
@@ -1271,8 +1281,9 @@ end
 
 --[[
     Bottom first, as the pass walks it. A LOCKED slot is skipped; a Bind on
-    Pickup or not-yet-loaded item keeps the window up. STACK, CARRIED and
-    FAMILY are what TakeSpaceFor weighs.
+    Pickup item keeps the window up, and so does a not-yet-loaded one unless
+    the loot came out of a bag item. STACK, CARRIED and FAMILY are what
+    TakeSpaceFor weighs.
 ]]
 local function AppendSpeedyLootSlots(lines)
 	local slotCount = GetNumLootItems()
@@ -1486,7 +1497,7 @@ end
 -- Open Sesame, which GogoLoot replaced, opens the same containers; with both loaded the two race.
 local OPEN_SESAME_FOLDER = "Open-Sesame"
 
--- IsSafeToOpen's and the open tick's inputs (Features/Automated-Opening.lua); items set aside are private there.
+-- IsSafeToOpen's and the open tick's inputs (Features/Automated-Opening.lua); Locked Boxes judges each item.
 function ns:BuildOpeningContextReport()
 	local lines = { GetClientHeader(), "" }
 	AppendProfileLines(lines)
@@ -1559,13 +1570,16 @@ end
 -- Locked Boxes
 --------------------------------------------------------------------------------
 
--- As ShouldOpen (Features/Automated-Opening.lua) reads it; an item set aside after refused opens still reads OPEN.
-local function OpeningVerdict(action, requiredLevel, locked)
+-- As ShouldOpen (Features/Automated-Opening.lua) reads it, in its order.
+local function OpeningVerdict(itemIdentifier, action, requiredLevel, locked)
 	if action == nil then
 		return "NOT LISTED"
 	end
 	if action ~= ns.OPENING_OPEN then
 		return "IGNORED"
+	end
+	if ns.IsOpeningSetAside(itemIdentifier) then
+		return "SET ASIDE"
 	end
 	if requiredLevel and requiredLevel > UnitLevel("player") then
 		return "WAITS FOR LEVEL"
@@ -1621,7 +1635,7 @@ function ns:BuildLockedBoxesReport()
 					tostring(locked),
 					tostring(lineCount),
 					requiredLevel and tostring(requiredLevel) or "",
-					OpeningVerdict(action, requiredLevel, locked),
+					OpeningVerdict(itemIdentifier, action, requiredLevel, locked),
 					requiredSkill and tostring(requiredSkill) or "",
 					requiredSkill and tostring(ClientStatesRequirement(bagIndex, slotIndex)) or "",
 				}, "\t")
@@ -1903,9 +1917,10 @@ function ns:BuildRollsContextReport()
 		YesNo(ns.RollsBindOnPickup(IsInRaid()))
 	)
 	lines[#lines + 1] = string.format(
-		"  Low-level gear: Greeds gear whose required level is at least %s below yours (%s), whatever the boxes say; 0 is off",
+		"  Low-level gear: Greeds gear whose required level is at least %s below yours (%s), whatever the boxes say; 0 is off; saved level the panel words its choices from: %s",
 		tostring(ns.CharacterRuleUnwanted(rules, "lowLevelGear")),
-		tostring(UnitLevel("player"))
+		tostring(UnitLevel("player")),
+		tostring(ns.db.char.level)
 	)
 	lines[#lines + 1] = "  Saved (anything not saved follows the class defaults): " .. (SavedRules() or "nothing")
 	lines[#lines + 1] = "  Stats this client offers: " .. table.concat(ns.CHARACTER_RULE_STAT_KEYS, ", ")
@@ -2037,7 +2052,7 @@ local function IsGear(itemLink)
 	return classId == ns.ITEM_CLASS_ARMOR or classId == ns.ITEM_CLASS_WEAPON
 end
 
--- Sources: ITEM (GetItemStats) and TOOLTIP ("+15 Intellect" lines).
+-- Sources: ITEM (GetItemStats), TOOLTIP ("+15 Intellect" lines) and EQUIP ("Equip:" lines).
 ---@param found table
 ---@return string
 local function StatsCell(found)
@@ -2895,6 +2910,7 @@ local UI_LABELS = {
 	"ERR_TRADE_COMPLETE",
 	"ERR_TRADE_CANCELLED",
 	"ITEM_STARTS_QUEST",
+	"ITEM_BIND_QUEST", -- The Sanity Check's reason on a quest item
 	"ITEM_MIN_SKILL",
 	"ITEM_REQ_SKILL",
 	"ITEM_QUALITY0_DESC",
@@ -2909,6 +2925,7 @@ local UI_LABELS = {
 	"LOOT_MASTER_LOOTER",
 	"LOOT_GROUP_LOOT",
 	"LOOT_NEED_BEFORE_GREED",
+	"LOOT_PERSONAL_LOOT", -- NIL where the client has no Personal Loot, which then isn't offered
 	"RANDOM_ROLL_RESULT",
 	"GOLD_AMOUNT",
 	"SILVER_AMOUNT",
@@ -3013,7 +3030,7 @@ for _, stat in ipairs(ns.CHARACTER_RULE_STATS) do
 	})
 end
 
--- Every full format Character Rules matches a stat's tooltip lines with (StatLinePatterns in Features/Character-Rules.lua).
+-- Every full format Character Rules matches a stat's tooltip lines with (StatLinePatterns in Features/Character-Rule-Stats.lua).
 do
 	local seen = {}
 	for _, stat in ipairs(ns.CHARACTER_RULE_STATS) do
@@ -3054,7 +3071,7 @@ do
 	end
 end
 
--- The real item at each quality the options panels' Example lines link, read as ns.OptionsExampleLink reads it.
+-- The real item at each quality that the options panels' Example lines and the sample toasts show.
 for quality = 0, 4 do
 	local itemIdentifier = ns.SAMPLE_ITEM_IDS[quality]
 	if itemIdentifier then
@@ -3553,7 +3570,7 @@ ns.DIAGNOSTIC_REPORTS_OWN = {
 			"Locked Boxes",
 			"Lists every openable item and lockbox in your bags with its action, the level it needs, whether "
 				.. TITLE
-				.. " reads it as locked, whether it would open, and the Lockpicking it needs. LOCKED false with 0 TOOLTIP_LINES means the tooltip read nothing.",
+				.. " reads it as locked, whether it would open, and the Lockpicking it needs. SET ASIDE means the game kept refusing to open it, so it's left alone until you level up or log in again. LOCKED false with 0 TOOLTIP_LINES means the tooltip read nothing.",
 			"BuildLockedBoxesReport"
 		),
 		Report(
