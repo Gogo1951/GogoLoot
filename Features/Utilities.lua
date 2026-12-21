@@ -325,13 +325,18 @@ local function StripRealmSuffix(fullName)
 	return fullName
 end
 
+--[[
+    Lowercases A to Z only. The result is sent to other players (a raid roll's
+    claim), so it must be the same bytes on every computer, and strlower can
+    change the first byte of a Cyrillic or accented letter on some of them.
+]]
 ---@param playerName string
 ---@return string|nil
 function ns:NormalizePlayerName(playerName)
 	if not playerName or playerName == "" then
 		return nil
 	end
-	return strlower(StripRealmSuffix(playerName))
+	return (string.gsub(StripRealmSuffix(playerName), "[A-Z]", string.lower))
 end
 
 -- nil once the roster no longer holds them.
@@ -383,13 +388,20 @@ function ns:GetLowercaseUnitName(unitIdentifier)
 	return self:NormalizePlayerName(self:GetCleanUnitName(unitIdentifier))
 end
 
+--[[
+    ASCII only. string.upper works on bytes, and under a UTF-8 locale it maps
+    a byte over 127 as a Latin-1 letter: the first byte of a Hangul or Chinese
+    name (0xEA "ê") becomes 0xCA, which is no longer UTF-8, and the client then
+    refuses the whole chat message. [a-z] is a byte range, unlike %l, which
+    follows the locale too. Issue #180.
+]]
 ---@param text string
 ---@return string
 function ns:CapitalizeFirstLetter(text)
 	if not text or text == "" then
 		return text
 	end
-	return string.upper(string.sub(text, 1, 1)) .. string.sub(text, 2)
+	return (string.gsub(text, "^[a-z]", string.upper))
 end
 
 --[[

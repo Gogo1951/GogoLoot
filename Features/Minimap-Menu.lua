@@ -123,6 +123,19 @@ local function SealedContainerRows()
 	if #containers > LIST_MAX then
 		rows[#rows + 1] = { kind = "note", left = L["MENU_MORE"]:format(#containers - LIST_MAX) }
 	end
+	-- Why they stay sealed, a line per tag; one the player set to Ignore has no tag, and needs no reason.
+	local tags = {}
+	for _, container in ipairs(containers) do
+		if container.tag then
+			tags[container.tag] = true
+		end
+	end
+	if tags[L["OPENING_TAG_SEALED"]] then
+		rows[#rows + 1] = { kind = "note", left = L["MENU_SEALED_NOTE"] }
+	end
+	if tags[L["OPENING_TAG_UNIQUE"]] then
+		rows[#rows + 1] = { kind = "note", left = L["MENU_UNIQUE_NOTE"] }
+	end
 	return rows
 end
 
@@ -475,7 +488,7 @@ local function BlizzardSplashRows(rows)
 				kind = "toggle",
 				left = L[splash.label .. "_MENU"],
 				on = ns.db.profile[splash.setting] and true or false,
-				tooltip = Kit.OptionTooltip(L[splash.label .. "_ENABLE"], L[splash.label .. "_DESCRIPTION"]),
+				tooltip = Kit.OptionTooltip(L[splash.label .. "_MENU"], L[splash.label .. "_DESCRIPTION"]),
 				onClick = function()
 					local profile = ns.db.profile
 					profile[splash.setting] = not profile[splash.setting]

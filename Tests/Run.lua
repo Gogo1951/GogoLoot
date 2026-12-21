@@ -246,6 +246,50 @@ local function fire(ns, event, ...)
 	end
 end
 
+--- Runs `body` with lowercasing as some players' computers do it: a byte over
+--- 127 read as a Latin-1 capital is moved too, which breaks a UTF-8 letter.
+---@param env table
+---@param body function
+---@return nil
+local function withLatin1Lowercase(env, body)
+	local realString, realLower = env.string, env.strlower
+	local function latin1Lower(text)
+		return (
+			string.lower(text):gsub("[\192-\214\216-\222]", function(byte)
+				return string.char(byte:byte() + 32)
+			end)
+		)
+	end
+	env.string, env.strlower = setmetatable({ lower = latin1Lower }, { __index = string }), latin1Lower
+	local ok, err = pcall(body)
+	env.string, env.strlower = realString, realLower
+	if not ok then
+		error(err, 0)
+	end
+end
+
+--- The same for uppercasing: a byte over 127 read as a Latin-1 small letter is
+--- moved too, the first byte of a Hangul or Chinese letter among them.
+---@param env table
+---@param body function
+---@return nil
+local function withLatin1Uppercase(env, body)
+	local realString, realUpper = env.string, env.strupper
+	local function latin1Upper(text)
+		return (
+			string.upper(text):gsub("[\224-\246\248-\254]", function(byte)
+				return string.char(byte:byte() - 32)
+			end)
+		)
+	end
+	env.string, env.strupper = setmetatable({ upper = latin1Upper }, { __index = string }), latin1Upper
+	local ok, err = pcall(body)
+	env.string, env.strupper = realString, realUpper
+	if not ok then
+		error(err, 0)
+	end
+end
+
 --------------------------------------------------------------------------------
 -- Fixtures
 --------------------------------------------------------------------------------
@@ -1028,7 +1072,7 @@ local function quickRow(ns, label)
 	end
 end
 
-test("Quick Settings carries the automation switch, and Send All Loot To grays with it", function()
+test("Quick Settings carries the automation switch, and Send All Loot To leaves with it", function()
 	local ns, env = loadAddon()
 	local L = ns.L
 	local state = env.__state
@@ -1040,10 +1084,12 @@ test("Quick Settings carries the automation switch, and Send All Loot To grays w
 	local sendAll, sendAllAt = quickRow(ns, L["MASTER_LOOTER_SEND_ALL"])
 	checkEqual("toggle", switch and switch.kind, "the automation switch")
 	check(switchAt < announceAt and announceAt < sendAllAt, "then Destination Announcements, then Send All Loot To")
-	checkEqual(false, sendAll.disabled, "Send All Loot To is live while it is on")
+	check(not sendAll.disabled, "Send All Loot To is live while it is on")
 	switch.onClick()
 	checkEqual(false, ns.db.profile.autoMasterLoot, "the switch turns it off")
-	checkEqual(true, (quickRow(ns, L["MASTER_LOOTER_SEND_ALL"])).disabled, "and Send All Loot To grays")
+	checkEqual(nil, (quickRow(ns, L["MASTER_LOOTER_SEND_ALL"])), "and Send All Loot To leaves")
+	quickRow(ns, L["TAB_MASTER_LOOTER"]).onClick()
+	check(quickRow(ns, L["MASTER_LOOTER_SEND_ALL"]) ~= nil, "back on, it returns")
 end)
 
 --[[
@@ -1306,6 +1352,7 @@ test("Quick Settings reads as a window: its title, its two groups, and whose loo
 	state.leaderUnit = "player"
 	state.unitNames.party1 = "Zed"
 	state.unitNames.party2 = "Abe"
+	ns.db.profile.autoMasterLoot = true
 	local entries = ns.BuildQuickSettingsEntries()
 	checkEqual(ns.MenuKit.WindowTitle(L["QUICK_SETTINGS_TITLE"]), entries[1].left, "titled Quick Settings // GogoLoot")
 	checkEqual(L["QUICK_SETTINGS_MASTER_LOOTING"], entries[2].left, "Master Looting heads the first group")
@@ -1433,7 +1480,7 @@ test("the loot method and threshold are greyed out for non-leaders", function()
 	state.leaderUnit = "party1"
 	checkEqual(true, disabled(env.LOOT_METHOD), "loot method greyed out for a member")
 	checkEqual(true, disabled(env.LOOT_THRESHOLD), "loot threshold greyed out for a member")
-	checkEqual(false, disabled(L["MASTER_LOOTER_SEND_ALL"]), "the destination stays usable")
+	check(not disabled(L["MASTER_LOOTER_SEND_ALL"]), "the destination stays usable")
 	check(evaluate(panelArgs.lootMethod.args.cell2.disabled), "the options panel greys the method out too")
 	check(evaluate(panelArgs.lootThreshold.args.cell2.disabled), "and the threshold")
 
@@ -1474,7 +1521,7 @@ test("Quick Settings' Options line carries the pop-up switch, then GogoLoot Opti
 end)
 
 -- The destination only means anything under master loot.
-test("send all loot to grays unless the method is master loot", function()
+test("send all loot to shows only while the method is master loot", function()
 	local ns, env = loadAddon()
 	local L = ns.L
 	local state = env.__state
@@ -1482,16 +1529,20 @@ test("send all loot to grays unless the method is master loot", function()
 	state.groupMembers = 2
 	state.leaderUnit = "player"
 	ns.db.profile.autoMasterLoot = true
-	local function disabled()
-		return (quickRow(ns, L["MASTER_LOOTER_SEND_ALL"])).disabled
+	local function shown()
+		return quickRow(ns, L["MASTER_LOOTER_SEND_ALL"]) ~= nil
 	end
 
 	state.lootMethod = 2
-	checkEqual(false, disabled(), "live under master loot")
+	check(shown(), "on show under master loot")
 	state.lootMethod = 3
-	checkEqual(true, disabled(), "gray under group loot")
+	check(not shown(), "gone under group loot")
 	state.lootMethod = 0
-	checkEqual(true, disabled(), "gray under free for all")
+	check(not shown(), "gone under free for all")
+	state.lootMethod = 2
+	ns.db.profile.autoMasterLoot = false
+	check(not shown(), "gone under master loot while automation is off")
+	ns.db.profile.autoMasterLoot = true
 
 	-- The Master Looter panel keeps its row on show whatever the method, while automation is on.
 	local panelArgs = ns.BuildMasterLooterOptions().args
@@ -2243,6 +2294,8 @@ test("a panel below its switch leaves with it, gaps included", function()
 				spacerAfterDesc = true,
 				lootToastsRow = true,
 			},
+			-- The section header's own gap stands in for it.
+			neverShown = { spacerBefore_blizzardRollWonToggle = true },
 		},
 		{
 			name = "Automated Opening",
@@ -2262,10 +2315,78 @@ test("a panel below its switch leaves with it, gaps included", function()
 
 		ns.db.profile[case.setting] = true
 		for key, entry in pairs(case.args) do
-			check(not evaluate(entry.hidden), case.name .. ": " .. key .. " comes back with it")
+			if case.neverShown and case.neverShown[key] then
+				check(evaluate(entry.hidden), case.name .. ": " .. key .. " stays away")
+			else
+				check(not evaluate(entry.hidden), case.name .. ": " .. key .. " comes back with it")
+			end
 		end
 	end
 end)
+
+-- One frame per pop-up owner, listening for exactly the events given, as a client that has only some of them would.
+local function withBlizzardWindows(windows)
+	return function(env)
+		for frameName, events in pairs(windows) do
+			local frame = env.CreateFrame("Frame")
+			env[frameName] = frame
+			function frame:IsEventRegistered(event)
+				return self.events[event] ~= nil
+			end
+			for _, event in ipairs(events) do
+				frame:RegisterEvent(event)
+			end
+		end
+	end
+end
+
+test(
+	"Loot Toasts closes on Blizzard Windows, one gap above the first switch, only where the client has them",
+	function()
+		local SWITCHES = { "blizzardRollWonToggle", "blizzardLootReceivedToggle", "blizzardBossLootToggle" }
+		local HEADER = { "spacerBefore_blizzardHeader", "blizzardHeader", "spacerAfter_blizzardHeader" }
+		for _, case in ipairs({
+			{
+				name = "all three",
+				windows = {
+					AlertFrame = { "LOOT_ITEM_ROLL_WON", "SHOW_LOOT_TOAST" },
+					BossBanner = { "ENCOUNTER_LOOT_RECEIVED" },
+				},
+				shown = { true, true, true },
+			},
+			{
+				name = "all but the first",
+				windows = { AlertFrame = { "SHOW_LOOT_TOAST" }, BossBanner = { "ENCOUNTER_LOOT_RECEIVED" } },
+				shown = { false, true, true },
+			},
+			{ name = "none", windows = { AlertFrame = {}, BossBanner = {} }, shown = { false, false, false } },
+		}) do
+			local ns = loadAddon(nil, withBlizzardWindows(case.windows))
+			ns.db.profile.lootToasts = true
+			local args = ns.BuildLootToastOptions().args
+			check(
+				args.tooltipsToggle.order < args.positionRow.order,
+				case.name .. ": Toast Position follows the tooltips"
+			)
+			check(args.positionRow.order < args.blizzardHeader.order, case.name .. ": and comes before the section")
+			check(args.outlineRow.order < args.blizzardHeader.order, case.name .. ": which comes after the Text rows")
+
+			local any = false
+			for index, key in ipairs(SWITCHES) do
+				checkEqual(case.shown[index], not evaluate(args[key].hidden), case.name .. ": " .. key)
+				checkEqual(
+					case.shown[index] and any,
+					not evaluate(args["spacerBefore_" .. key].hidden),
+					case.name .. ": a gap above " .. key .. " only when a switch sits above it"
+				)
+				any = any or case.shown[index]
+			end
+			for _, key in ipairs(HEADER) do
+				checkEqual(any, not evaluate(args[key].hidden), case.name .. ": " .. key)
+			end
+		end
+	end
+)
 
 -- It works with nothing opening, so nothing on it hides behind the Automated Opening switch.
 test("Automated Opening shows the line it prints when the bags fill, after its sub-toggles", function()
@@ -3347,6 +3468,24 @@ test("elsewhere the second half of a name is a realm and is dropped", function()
 
 	checkEqual("bob", ns:GetLowercaseUnitName("party1"), "the roster keys the bare name")
 	checkEqual("Bob", ns:FormatPlayerName("Bob-OtherRealm"), "and chat shows it without the realm")
+end)
+
+-- Issue #180: a byte-wise capital turned a Hangul name into text chat refuses.
+test("a Korean or Chinese name reaches chat byte for byte", function()
+	local ns, env = loadAddon()
+	withLatin1Uppercase(env, function()
+		checkEqual(
+			"가나다 라마바",
+			ns:FormatPlayerName("가나다 라마바"),
+			"a Hangul first and last name are untouched"
+		)
+		checkEqual("张伟", ns:FormatPlayerName("张伟"), "so is a Chinese name")
+		checkEqual(
+			"Hippobob Bramblefoot",
+			ns:FormatPlayerName("hippobob bramblefoot"),
+			"and a Latin name still gets its capitals"
+		)
+	end)
 end)
 
 -- UI_INFO_MESSAGE fires with the id alone: the trade watcher matches on it, as from a client with no ERR_* string.
@@ -4705,7 +4844,65 @@ test("a box saved on the character wins over its class starter", function()
 	)
 end)
 
-test("gear far enough below the character's level Greeds whatever it matches, Your Level - 10 by default", function()
+test("Low-Level Gear names the level it works out to for the character on the page", function()
+	local ns = loadAddon()
+	local HIPPO = "Hippo - Realm"
+	ns.db.sv.char[HIPPO] = { classFile = "ROGUE" }
+	local other = ns.db.sv.char[HIPPO]
+
+	-- A character's page, rebuilt as the panel rebuilds it.
+	local function read(characterKey)
+		local page = ns.BuildCharacterRulesOptions().args[characterKey]
+		local control = page.args.lowLevelGear.args.cell2
+		local note = page.args.lowLevelGearNote
+		local text
+		if not evaluate(note.hidden) then
+			text = note.args.cell2.name()
+		end
+		return control.values()[control.get()], text, control, page
+	end
+	local function expect(characterKey, label, note, message)
+		local shownLabel, shownNote = read(characterKey)
+		checkEqual(label, shownLabel, message .. ": the choice")
+		checkEqual(note and ns.OptionsKit.Color("HELP", note) or nil, shownNote, message .. ": the line under it")
+	end
+
+	expect(HIPPO, "10 Levels Below You", nil, "a level nobody has recorded")
+	other.level = 42
+	expect(HIPPO, "Level 32 & Lower", "10 levels below you. Rises as you level.", "level 42")
+	other.level = 8
+	expect(HIPPO, "10 Levels Below You", "Starts once you're level 11.", "level 8")
+	other.level = 10
+	expect(HIPPO, "10 Levels Below You", "Starts once you're level 11.", "level 10")
+	other.level = 11
+	expect(HIPPO, "Level 1 & Lower", "10 levels below you. Rises as you level.", "level 11")
+
+	other.level = 42
+	local _, _, control, page = read(HIPPO)
+	control.set(nil, 1)
+	expect(HIPPO, "Level 41 & Lower", "1 level below you. Rises as you level.", "one level below")
+	control.set(nil, 0)
+	expect(HIPPO, "Off", nil, "Off")
+	control.set(nil, 10)
+	checkEqual(nil, other.characterRules, "and the default saves nothing")
+	check(page.args.lowLevelGear.order < page.args.lowLevelGearNote.order, "the line sits under its row")
+	checkEqual(
+		ns.L["CHARACTER_RULES_LOW_LEVEL_DESCRIPTION"],
+		page.args.lowLevelGear.args.cell1.desc,
+		"the caption explains itself on hover too"
+	)
+
+	-- The one being played: saved at login, then from the level-up itself.
+	local mine = ns.db.keys.char
+	fire(ns, "PLAYER_LOGIN")
+	check(type(ns.db.char.level) == "number", "login saves the level")
+	fire(ns, "PLAYER_LEVEL_UP", 30)
+	checkEqual(30, ns.db.char.level, "a level-up saves the new one")
+	expect(mine, "Level 20 & Lower", "10 levels below you. Rises as you level.", "level 30")
+	expect(HIPPO, "Level 32 & Lower", "10 levels below you. Rises as you level.", "another character keeps its own")
+end)
+
+test("gear far enough below the character's level Greeds whatever it matches, ten levels below by default", function()
 	local ns, env = loadAddon()
 	local outgrown = { stats = STRENGTH, playerLevel = 30, requiredLevel = 20 }
 	checkEqual(
@@ -4729,7 +4926,7 @@ test("gear far enough below the character's level Greeds whatever it matches, Yo
 				{ unwanted = { lowLevelGear = 1 } }
 			)
 		),
-		"Your Level - 1 Greeds gear one level down"
+		"one level below Greeds gear one level down"
 	)
 	checkEqual(
 		0,
@@ -5204,6 +5401,7 @@ test("the Character Rules panel lists every character in its class color and edi
 			"classLine",
 			"spacerAfterClassLine",
 			"lowLevelGear",
+			"lowLevelGearNote",
 			"spacerBeforeARMOR",
 			"headerARMOR",
 			"listARMOR",
@@ -5305,11 +5503,11 @@ test("the Character Rules panel lists every character in its class color and edi
 	checkEqual(ns.GREED, action.get(), "Everything Else starts on Greed")
 	checkEqual(nil, alt.args.unwantedThreshold, "with no quality of its own: In Party and In Raid set that")
 	local lowLevel = alt.args.lowLevelGear.args.cell2
-	checkEqual(10, lowLevel.get(), "Low-Level Gear starts on Your Level - 10")
-	checkEqual("Your Level - 10", lowLevel.values[10], "worded from the player's level")
-	checkEqual("Off", lowLevel.values[0], "with Off first")
-	checkEqual(16, #lowLevel.sorting, "then Your Level - 1 to - 15")
-	checkEqual(15, lowLevel.sorting[16], "ending on Your Level - 15")
+	checkEqual(10, lowLevel.get(), "Low-Level Gear starts on ten levels below")
+	checkEqual("10 Levels Below You", lowLevel.values()[10], "worded as a gap while the character's level isn't known")
+	checkEqual("Off", lowLevel.values()[0], "with Off first")
+	checkEqual(16, #lowLevel.sorting, "then 1 to 15 levels below")
+	checkEqual(15, lowLevel.sorting[16], "ending on 15")
 	lowLevel.set(nil, 0)
 	checkEqual(0, ns.db.sv.char["Hippo - Realm"].characterRules.unwanted.lowLevelGear, "and Off saves")
 	lowLevel.set(nil, 10)
@@ -6645,6 +6843,42 @@ test("the menu lists the containers kept sealed inside Automated Opening, with t
 	checkEqual(nil, SealedRow(), "and gone while opening is off")
 end)
 
+test("the menu says why containers stay sealed, a gray line for each reason on show", function()
+	local GEMS = { BLUE_SACK_OF_GEMS, "Blue Sack of Gems" }
+	local FOOTLOCKER = { PIRATES_FOOTLOCKER, "Pirate's Footlocker" }
+	local PLAIN_CLAM = { CLAM, "Big-mouth Clam" }
+	for _, case in ipairs({
+		{ name = "sell sealed", bags = { GEMS }, notes = { "MENU_SEALED_NOTE" } },
+		{ name = "may hold a unique", bags = { FOOTLOCKER }, notes = { "MENU_UNIQUE_NOTE" } },
+		{ name = "both", bags = { FOOTLOCKER, GEMS }, notes = { "MENU_SEALED_NOTE", "MENU_UNIQUE_NOTE" } },
+		{ name = "ignored by the player", bags = { PLAIN_CLAM }, notes = {} },
+		{ name = "opening off", bags = { FOOTLOCKER, GEMS }, notes = {}, off = true },
+	}) do
+		local ns, env = loadAddon()
+		local L = ns.L
+		ns.db.profile.autoOpen = not case.off
+		ns:SetOpeningAction(CLAM, ns.OPENING_IGNORE)
+		for slotIndex, item in ipairs(case.bags) do
+			putInBag(env, 0, slotIndex, item[1], item[2])
+		end
+		local notes, itemAt, noteAt = {}, 0, math.huge
+		for index, entry in ipairs(ns.BuildMenuEntries()) do
+			if entry.kind == "item" then
+				itemAt = index
+			elseif entry.left == L["MENU_SEALED_NOTE"] or entry.left == L["MENU_UNIQUE_NOTE"] then
+				checkEqual("note", entry.kind, case.name .. ": in gray")
+				notes[#notes + 1] = entry.left
+				noteAt = math.min(noteAt, index)
+			end
+		end
+		checkEqual(#case.notes, #notes, case.name .. ": how many reasons")
+		for index, key in ipairs(case.notes) do
+			checkEqual(L[key], notes[index], case.name .. ": reason " .. index)
+		end
+		check(itemAt < noteAt, case.name .. ": under the containers")
+	end
+end)
+
 test("looting a lockbox says it will open once unlocked, for a rogue by default", function()
 	local ns, env = loadAddon()
 	local link = itemLink(BATTERED_JUNKBOX, "Battered Junkbox")
@@ -7034,6 +7268,36 @@ test("speedy loot always hides the window for a container opened in the bags", f
 	fire(ns, "LOOT_READY")
 	env.LootFrame:Show()
 	check(env.LootFrame:IsShown(), "while a corpse's window still stays up for what it left")
+end)
+
+test("speedy loot empties containers opened back to back and hides each one's window", function()
+	local ns, env = loadAddon()
+	env.__state.itemNames[2589] = { name = "Linen Cloth", quality = 1, bindType = 0 }
+	local window = env.CreateFrame("Button", "ElvLootFrame")
+	rawset(env, "ElvLootFrame", window)
+	for open = 1, 4 do
+		env.__state.lootedSlots = {}
+		openLootWindow(env, { { link = itemLink(2589, "Linen Cloth"), source = "Item-0-1-2-3-4-5" } })
+		fire(ns, "LOOT_READY")
+		window:Show()
+		fire(ns, "LOOT_OPENED")
+		checkEqual(1, #env.__state.lootedSlots, "container " .. open .. " is looted")
+		check(not window:IsShown(), "container " .. open .. " shows no window")
+		fire(ns, "LOOT_CLOSED")
+		Fake.advance(env, ns.OPEN_TICK_INTERVAL)
+	end
+end)
+
+test("speedy loot hides a bag item's window for an item the client hasn't loaded, with room to spare", function()
+	local ns, env = loadAddon()
+	local window = env.CreateFrame("Button", "ElvLootFrame")
+	rawset(env, "ElvLootFrame", window)
+	openLootWindow(env, { { link = itemLink(900004, "Unloaded Ring"), source = "Item-0-1-2-3-4-5" } })
+	fire(ns, "LOOT_READY")
+	window:Show()
+	fire(ns, "LOOT_OPENED")
+	checkEqual(1, #env.__state.lootedSlots, "the item is taken")
+	check(not window:IsShown(), "and its window stays hidden")
 end)
 
 -- A Show() on a frame already up fires no OnShow, so the late source is caught on LOOT_OPENED.
@@ -8215,6 +8479,102 @@ test("the handle's Lock Position button locks it and keeps the toasts on", funct
 	check(not ns.AreLootToastsUnlocked(), "a click locks the handle")
 	check(ns.db.profile.lootToasts, "and leaves Loot Toasts on")
 	check(ns.db.profile.lootToastsIntroSeen, "and counts as meeting the handle")
+end)
+
+-- How many modules are listening for item names; the options' own item watcher may be one.
+local function nameWatchers(ns)
+	return #(ns.eventHandlers.GET_ITEM_INFO_RECEIVED or {})
+end
+
+test("the sample toasts are real items, each quality once before any repeats", function()
+	local ns, env = loadAddon()
+	local L = ns.L
+	local watchers = nameWatchers(ns)
+	local NAMES = { [0] = "Rabbit's Foot", "Linen Cloth", "Moss Agate", "Arcanite Reaper", "Earthshaker" }
+	for quality, name in pairs(NAMES) do
+		knownItem(env, ns.SAMPLE_ITEM_IDS[quality], name, quality)
+	end
+	local icons = {}
+	local iconOf = ns.GetItemIconByID
+	ns.GetItemIconByID = function(itemIdentifier)
+		icons[itemIdentifier] = true
+		return iconOf(itemIdentifier)
+	end
+	ns.db.profile.lootToasts = true
+	ns.db.profile.lootToastMaxVisible = 5
+	for _, row in ipairs(ns.LOOT_TOAST_FILTER_ROWS) do
+		if row.rarity then
+			ns.db.profile.lootToastMine[row.key] = false
+		end
+	end
+	ns.SetLootToastsUnlocked(true)
+	checkEqual(5, #visibleToastTexts(env), "a sample per row")
+	for quality, name in pairs(NAMES) do
+		check(toastShowing(env, ns.GetQualityColor(quality) .. name .. "|r"), name .. " shows in its own color")
+		check(icons[ns.SAMPLE_ITEM_IDS[quality]], name .. " brings its own icon")
+	end
+	check(not toastShowing(env, L["LOOT_TOASTS_EXAMPLE_ITEM"]), "with no stand-in left")
+	checkEqual(watchers, nameWatchers(ns), "and nothing to wait for")
+
+	-- Only Rare and better ticked under Mine: two qualities, taking turns.
+	for _, row in ipairs(ns.LOOT_TOAST_FILTER_ROWS) do
+		if row.rarity then
+			ns.db.profile.lootToastMine[row.key] = true
+			ns.db.profile.lootToastMineQuality[row.key] = 3
+		end
+	end
+	ns.db.profile.lootToastMaxVisible = 3
+	ns.ApplyLootToastLimit()
+	checkEqual(3, #visibleToastTexts(env), "three rows")
+	check(toastShowing(env, NAMES[3]) and toastShowing(env, NAMES[4]), "both qualities show before one repeats")
+	for quality = 0, 2 do
+		check(not toastShowing(env, NAMES[quality]), NAMES[quality] .. " is below the lowest quality ticked")
+	end
+end)
+
+test("a sample toast stands in until its item's name loads", function()
+	local ns, env = loadAddon()
+	local L = ns.L
+	local watchers = nameWatchers(ns)
+	ns.db.profile.lootToasts = true
+	ns.db.profile.lootToastMaxVisible = 5
+	for _, row in ipairs(ns.LOOT_TOAST_FILTER_ROWS) do
+		if row.rarity then
+			ns.db.profile.lootToastMine[row.key] = false
+		end
+	end
+	ns.SetLootToastsUnlocked(true)
+	check(toastShowing(env, L["LOOT_TOASTS_EXAMPLE_ITEM"]), "the stand-in shows while nothing has loaded")
+
+	local before = visibleToastTexts(env)
+	knownItem(env, ns.SAMPLE_ITEM_IDS[4], "Earthshaker", 4)
+	fire(ns, "GET_ITEM_INFO_RECEIVED", ns.SAMPLE_ITEM_IDS[4], true)
+	local after = visibleToastTexts(env)
+	local changed = 0
+	for index, text in ipairs(after) do
+		if text ~= before[index] then
+			changed = changed + 1
+			checkEqual(ns.GetQualityColor(4) .. "Earthshaker|r", text, "the name lands on its own sample")
+		end
+	end
+	checkEqual(1, changed, "and the others stay where they are")
+
+	fire(ns, "GET_ITEM_INFO_RECEIVED", ns.SAMPLE_ITEM_IDS[3], false)
+	check(toastShowing(env, L["LOOT_TOASTS_EXAMPLE_ITEM"]), "an item the server won't send keeps its stand-in")
+
+	ns.SetLootToastsUnlocked(false)
+	checkEqual(watchers, nameWatchers(ns), "locking stops the wait")
+	knownItem(env, ns.SAMPLE_ITEM_IDS[2], "Moss Agate", 2)
+	fire(ns, "GET_ITEM_INFO_RECEIVED", ns.SAMPLE_ITEM_IDS[2], true)
+	check(not toastShowing(env, "Moss Agate"), "and a late name puts nothing on screen")
+
+	ns.SetLootToastsUnlocked(true)
+	for _, itemIdentifier in pairs(ns.SAMPLE_ITEM_IDS) do
+		fire(ns, "GET_ITEM_INFO_RECEIVED", itemIdentifier, false)
+	end
+	checkEqual(watchers + 1, nameWatchers(ns), "the watcher never leaves inside its own event")
+	Fake.advance(env, 0.1)
+	checkEqual(watchers, nameWatchers(ns), "but goes right after the last answer")
 end)
 
 -- Titled as every window is, and Escape puts it away as a right-click does.
@@ -10771,6 +11131,27 @@ test("drops go under the boss that was killed, trash under Trash, and print as o
 	check(printedContaining(env, "Trash: ") ~= nil, "and so does the trash")
 end)
 
+test("the Loot Tracker's Pass button says the client's own word, never broken text", function()
+	local function passMessage(word)
+		local ns, env = loadLootWindows(nil, function(loadingEnv)
+			loadingEnv.PASS = word
+		end)
+		joinRaid(env, { "Aero" })
+		withLatin1Lowercase(env, function()
+			ns:ShowLootTracker()
+			for _, created in ipairs(env.__state.createdFrames) do
+				if rawget(created, "textValue") == word and created.scripts.OnClick then
+					created.scripts.OnClick(created)
+				end
+			end
+		end)
+		checkEqual(1, #env.__state.chat, word .. " is sent once")
+		return env.__state.chat[1] and env.__state.chat[1].message
+	end
+	checkEqual("Пас", passMessage("Пас"), "a Russian word goes out byte for byte")
+	checkEqual("pass", passMessage("Pass"), "and an English one in lowercase")
+end)
+
 --------------------------------------------------------------------------------
 -- Raid Roll Winner
 --------------------------------------------------------------------------------
@@ -10893,6 +11274,22 @@ test("Group Chat claims at once and posts once, unless an earlier roster place c
 	fire(ns, "CHAT_MSG_ADDON", ns.ADDON_MESSAGE_PREFIX, "RAIDROLL:aero:4:10", "RAID", "Bob")
 	Fake.advance(env, ns.RAID_ROLL_CLAIM_WAIT)
 	checkEqual(0, #state.chat, "an older GogoLoot's claim, with no place, holds it back too")
+end)
+
+-- Every computer has to send the same bytes for a name, or two claims for one roll never match and both post.
+test("a raid roll claim carries a Russian or accented name byte for byte", function()
+	local ns, env = loadAddon()
+	local state = env.__state
+	joinRaid(env, { "Дарья", "Bob" })
+	ns.db.profile.raidRollOutput = ns.RAID_ROLL_OUTPUT_GROUP
+	withLatin1Lowercase(env, function()
+		checkEqual("Дарья", ns:NormalizePlayerName("Дарья"), "a Russian name is untouched")
+		checkEqual("Éowyn", ns:NormalizePlayerName("Éowyn"), "so is an accented letter")
+		checkEqual("bob", ns:NormalizePlayerName("Bob-OtherRealm"), "a plain name still loses its capital and realm")
+		roll(ns, env, "Дарья", 3, 1, 3)
+	end)
+	local claim = state.addonMessages and state.addonMessages[1]
+	checkEqual("RAIDROLL:1:Дарья:3:3", claim and claim.message, "and the claim holds the name unchanged")
 end)
 
 -- In a party every client counts itself first, so every claim says place 1 and the name decides.

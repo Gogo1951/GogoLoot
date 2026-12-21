@@ -303,6 +303,24 @@ local function RecordCharacterClass()
 	end
 end
 
+-- Character Rules words Automatically Greed on Low-Level Gear from it, on every character's page.
+---@param level number|nil
+local function RecordCharacterLevel(level)
+	if type(level) == "number" and level > 0 then
+		ns.db.char.level = level
+	end
+end
+
+local function OnPlayerLogin()
+	RecordCharacterLevel(UnitLevel("player"))
+end
+
+-- The event's own level: UnitLevel can still read the old one here.
+local function OnPlayerLevelUp(level)
+	RecordCharacterLevel(level)
+	ns.RefreshSettings()
+end
+
 --[[
     Characters from another game version, dropped without a word. AceDB keys
     a character "Name - Realm" on realm clients and "First Last" on the
@@ -507,3 +525,5 @@ local function OnAddonLoaded(loadedAddonName)
 end
 
 ns:RegisterModuleEvent("ADDON_LOADED", OnAddonLoaded)
+ns:RegisterModuleEvent("PLAYER_LOGIN", OnPlayerLogin)
+ns:RegisterModuleEvent("PLAYER_LEVEL_UP", OnPlayerLevelUp)

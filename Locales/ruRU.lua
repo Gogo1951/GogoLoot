@@ -197,7 +197,7 @@ L["MENU_OPEN_NOW_COUNT"] = "Контейнеры: %d"
 L["MENU_OPEN_NOW_DESCRIPTION"] =
 	"Открывает контейнеры, ждущие в сумках, прямо сейчас, по одному. Потом Автооткрытие снова ждёт."
 L["MINIMAP_ANNOUNCEMENTS_DESCRIPTION"] =
-	"Публикует в чате итоги обменов, получателей добычи, раздачу и рейдовые броски."
+	"Публикует в чате итоги обменов, получателей добычи и раздачу."
 -- The Loot Announcements flyout's switch labels, each its options caption without the leading Enable.
 L["MENU_ANNOUNCE_TRADE"] = "Оповещения об обмене"
 L["MENU_ANNOUNCE_DESTINATIONS"] = "Оповещения о получателях"
@@ -412,7 +412,7 @@ L["ROLL_MACRO_LEFT_CLICK"] = "Бросок 1-100"
 L["ROLL_MACRO_RIGHT_CLICK"] = "Бросок 1-99"
 L["ROLL_MACRO_MIDDLE_CLICK"] = "Рейдовый бросок"
 L["ROLL_MACRO_ENABLE"] = "Включить макрос бросков"
--- Under the three rows, in silver: what Middle-Click's raid roll is.
+-- Directly under the Raid Rolls header, in the default description color: what a raid roll is.
 L["ROLL_MACRO_RAID_ROLL_NOTE"] =
 	"Рейдовый бросок бросает от 1 до числа игроков в вашей группе, по одному числу на игрока."
 -- The Roll Macro panel's Raid Rolls section, shown whether or not the macro is on, since it reads anyone's raid roll.
@@ -676,9 +676,20 @@ L["CHARACTER_RULES_LOW_LEVEL"] =
 	'Автоматически "Не откажусь" на низкоуровневое снаряжение'
 L["CHARACTER_RULES_LOW_LEVEL_DESCRIPTION"] =
 	'Выбирает "Не откажусь" для брони и оружия, требуемый уровень которых хотя бы настолько ниже вашего, подходят они или нет, до качества, заданного в "В группе" или "В рейде", чтобы при прокачке переросшее снаряжение вас не задерживало.'
--- The dropdown beside it: Off, then a level gap. Argument: how many levels below the character's own, 1 to 15.
+-- The dropdown beside it, 1 to 15 levels below the character's own, after Off.
 L["CHARACTER_RULES_LOW_LEVEL_OFF"] = "Выкл."
-L["CHARACTER_RULES_LOW_LEVEL_BELOW"] = "Ваш уровень - %d"
+-- Argument: the highest required level that counts as low-level, worded as the quality choices are.
+L["CHARACTER_RULES_LOW_LEVEL_LOWER"] = "Уровень %d и ниже"
+-- For a character whose level isn't known or is still too low. Argument: how many levels below; _ONE is for one.
+L["CHARACTER_RULES_LOW_LEVEL_BELOW"] = "На %d ур. ниже вашего"
+L["CHARACTER_RULES_LOW_LEVEL_BELOW_ONE"] = "На %d ур. ниже вашего"
+-- The silver line under the dropdown. Argument: how many levels below; _ONE is for one.
+L["CHARACTER_RULES_LOW_LEVEL_NOTE"] =
+	"На %d ур. ниже вашего. Растет вместе с вашим уровнем."
+L["CHARACTER_RULES_LOW_LEVEL_NOTE_ONE"] =
+	"На %d ур. ниже вашего. Растет вместе с вашим уровнем."
+-- The same line while the character is too low for the choice. Argument: the level it takes effect at.
+L["CHARACTER_RULES_LOW_LEVEL_STARTS"] = "Начнет действовать с уровня %d."
 -- Printed once per account, at the first login where Automated Rolls is on by default.
 L["MESSAGE_AUTOMATED_ROLLS_ON"] =
 	'Автоброски теперь включены. Снаряжение, нужное каждому персонажу, остается вам для броска, а на остальное выбирается "Не откажусь". Изменить можно в меню Настройки > Модификации > GogoLoot > Автоброски.'
@@ -801,27 +812,21 @@ L["LOOT_TOASTS_TOOLTIPS_ENABLE"] =
 L["LOOT_TOASTS_TOOLTIPS_DESCRIPTION"] =
 	"Показывает подсказку предмета при наведении на его уведомление. Если выключено, уведомления не реагируют на мышь, и можно наводить курсор и щёлкать по существам и трупам за ними."
 --[[
-    The checkboxes under Enable Tooltips on Loot Toast Items, one per game loot
-    pop-up (the "You Won" window, the "You Received" window, the boss kill
-    banner's loot rows), shown only on clients that have them: each caption,
-    its tooltip, and its _MENU label in the Roll Messages flyout.
+    The Blizzard Windows switches, one per game loot pop-up (the "You Won"
+    window, the "You Received" window, the boss kill banner's loot rows), shown
+    only on clients that have them: each one's tooltip, and its name on the
+    Loot Toasts panel and in the Roll Messages flyout.
 ]]
-L["LOOT_TOASTS_BLIZZARD_ROLL_WON_ENABLE"] =
-	"Включить стандартное окно Blizzard о победе в розыгрыше"
 L["LOOT_TOASTS_BLIZZARD_ROLL_WON_DESCRIPTION"] =
 	"Показывает собственное окно игры, когда вы выигрываете розыгрыш, рядом с уведомлениями. Если выключено, о выигрыше сообщают только уведомления."
 L["LOOT_TOASTS_BLIZZARD_ROLL_WON_MENU"] = "Окно победы в розыгрыше"
-L["LOOT_TOASTS_BLIZZARD_LOOT_RECEIVED_ENABLE"] =
-	"Включить стандартное окно Blizzard о полученной добыче"
 L["LOOT_TOASTS_BLIZZARD_LOOT_RECEIVED_DESCRIPTION"] =
 	'Показывает собственное окно игры "Получено" для предметов, денег и валюты, которые вы получаете, рядом с уведомлениями. Если выключено, о полученном сообщают только уведомления.'
 L["LOOT_TOASTS_BLIZZARD_LOOT_RECEIVED_MENU"] = "Окно полученной добычи"
-L["LOOT_TOASTS_BLIZZARD_BOSS_LOOT_ENABLE"] =
-	"Включить стандартный баннер Blizzard с добычей босса"
 L["LOOT_TOASTS_BLIZZARD_BOSS_LOOT_DESCRIPTION"] =
 	"Перечисляет каждый предмет и того, кто его получил, под баннером игры, когда босс погибает, рядом с уведомлениями. Если выключено, баннер показывает только имя босса."
 L["LOOT_TOASTS_BLIZZARD_BOSS_LOOT_MENU"] = "Баннер добычи босса"
--- The Roll Messages flyout's section of switches for the game's own loot windows.
+-- The section of switches for the game's own loot windows, on the Loot Toasts panel and in the Roll Messages flyout.
 L["MENU_BLIZZARD_POPUPS"] = "Окна Blizzard"
 -- The dropdown beside Enable Loot Toasts: the game's Item Loot and Money Loot chat settings for the General tab.
 L["LOOT_TOASTS_STANDARD_MESSAGES_DISABLE"] =
@@ -961,7 +966,7 @@ L["LOOT_TOASTS_RIGHT_CLICK_LOCK"] = "Правый клик или Esc, чтоб�
 -- The drag handle's title, before " // GogoLoot".
 L["LOOT_TOASTS_HANDLE_TITLE"] = "Уведомления о добыче"
 L["LOOT_TOASTS_DISABLE_BUTTON"] = "Отключить уведомления о добыче"
--- The stand-in item on the sample toasts the position preview shows; Example lines link real items.
+-- What a sample toast in the position preview reads while its real item's name loads.
 L["LOOT_TOASTS_EXAMPLE_ITEM"] = "Пример предмета"
 
 -- Loot Sounds
@@ -1072,6 +1077,10 @@ L["OPENING_ACTION_IGNORE"] = "Игнорировать"
 ]]
 L["OPENING_TAG_SEALED"] = "Продать закрытым"
 L["OPENING_TAG_UNIQUE"] = "Возможен уникальный"
+-- The gray lines under the mini-map menu's sealed containers, one for each of the two tags on show.
+L["MENU_SEALED_NOTE"] = "Закрытыми их еще можно передать или продать."
+L["MENU_UNIQUE_NOTE"] =
+	"Откройте их сами. В них может быть уникальный предмет."
 
 --[[
     Each tag explained, under the item's tooltip on the Openables List. The

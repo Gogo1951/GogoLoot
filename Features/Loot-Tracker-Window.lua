@@ -476,7 +476,8 @@ local function BuildRollsPanel(content)
 	panel.pass = ns.LootWindowButton(panel, PASS, nil, function()
 		local channel = ns:GetGroupChatChannel()
 		if channel then
-			C_ChatInfo.SendChatMessage(string.lower(PASS or "pass"), channel)
+			-- A to Z only: string.lower can break a Cyrillic letter's bytes, and chat refuses broken text.
+			C_ChatInfo.SendChatMessage((string.gsub(PASS or "pass", "[A-Z]", string.lower)), channel)
 		end
 	end)
 	panel.pass:SetPoint("LEFT", panel.roll, "RIGHT", 4, 0)

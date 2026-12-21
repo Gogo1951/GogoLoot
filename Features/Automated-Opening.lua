@@ -64,6 +64,13 @@ function ns:IsAutomatedOpeningPaused()
 	return isPaused
 end
 
+-- For Diagnostics: left alone after ns.OPEN_REFUSAL_LIMIT refused opens, until the next level-up or login.
+---@param itemIdentifier number
+---@return boolean
+function ns.IsOpeningSetAside(itemIdentifier)
+	return refusedItems[itemIdentifier] == true
+end
+
 --------------------------------------------------------------------------------
 -- Safety Checks
 --------------------------------------------------------------------------------

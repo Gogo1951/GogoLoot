@@ -174,10 +174,7 @@ function ns:StatusPrint(text)
 	return true
 end
 
---[[
-    The two Ignore notices share the stamp on purpose: a player just told Speedy
-    Loot left an item behind doesn't also need telling it won't be opened.
-]]
+-- An item's Ignore notice prints at most once per ns.ITEM_ANNOUNCE_COOLDOWN, however many of it are looted.
 local lastAnnouncedAt = {}
 
 ---@param formatKey string

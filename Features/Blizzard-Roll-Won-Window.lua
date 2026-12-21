@@ -32,7 +32,7 @@ local _, ns = ...
     out. Whether each event was listened for is read once, before GogoLoot
     first touches it, so an event a client never listened for is never added.
 ]]
--- option: its row in Loot Toasts; label: its strings (_ENABLE, _DESCRIPTION, _MENU).
+-- option: its row in Loot Toasts; label: its strings (_DESCRIPTION, _MENU).
 local SPLASHES = {
 	{
 		key = "rollWon",

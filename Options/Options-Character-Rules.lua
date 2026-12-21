@@ -68,6 +68,49 @@ local function GetCharacterSex(characterKey)
 	return type(data) == "table" and data.sex or nil
 end
 
+-- Nil for a character not logged in since levels were recorded.
+---@param characterKey string
+---@return number|nil
+local function GetCharacterLevel(characterKey)
+	local characters = ns.db.sv.char
+	local data = characterKey == ns.db.keys.char and ns.db.char or characters and characters[characterKey]
+	return type(data) == "table" and data.level or nil
+end
+
+---@param key string # an L key with a _ONE form
+---@param count number
+---@return string
+local function CountText(key, count)
+	return (count == 1 and L[key .. "_ONE"] or L[key]):format(count)
+end
+
+-- The highest required level that counts as low, or how far below when that level isn't known or isn't reached yet.
+---@param levelsBelow number
+---@param level number|nil
+---@return string
+local function LowLevelLabel(levelsBelow, level)
+	if levelsBelow == 0 then
+		return L["CHARACTER_RULES_LOW_LEVEL_OFF"]
+	end
+	if level and level > levelsBelow then
+		return L["CHARACTER_RULES_LOW_LEVEL_LOWER"]:format(level - levelsBelow)
+	end
+	return CountText("CHARACTER_RULES_LOW_LEVEL_BELOW", levelsBelow)
+end
+
+---@param levelsBelow number
+---@param level number|nil
+---@return string|nil
+local function LowLevelNote(levelsBelow, level)
+	if levelsBelow == 0 or not level then
+		return nil
+	end
+	if level > levelsBelow then
+		return CountText("CHARACTER_RULES_LOW_LEVEL_NOTE", levelsBelow)
+	end
+	return L["CHARACTER_RULES_LOW_LEVEL_STARTS"]:format(levelsBelow + 1)
+end
+
 -- Class names change with sex in several locales (Krieger, Kriegerin); with none saved, the male form.
 ---@param classFile string|nil
 ---@param sex number|nil
@@ -175,14 +218,21 @@ local function BuildCharacterArgs(characterKey)
 	end
 	args.spacerAfterClassLine = Kit.Spacer(0.25)
 	args.lowLevelGear = Kit.Row(0.5, nil, {
-		Kit.Label(L["CHARACTER_RULES_LOW_LEVEL"], 0, Kit.TREE_LABEL_WIDTH),
+		Kit.Label(L["CHARACTER_RULES_LOW_LEVEL"], 0, Kit.TREE_LABEL_WIDTH, L["CHARACTER_RULES_LOW_LEVEL_DESCRIPTION"]),
 		{
 			type = "select",
 			name = "",
 			desc = L["CHARACTER_RULES_LOW_LEVEL_DESCRIPTION"],
 			style = "dropdown",
 			width = Kit.CONTROL_WIDTH,
-			values = ns.CHARACTER_RULE_LOW_LEVEL_LABELS,
+			values = function()
+				local level = GetCharacterLevel(characterKey)
+				local labels = {}
+				for _, levelsBelow in ipairs(ns.CHARACTER_RULE_LOW_LEVEL_ORDER) do
+					labels[levelsBelow] = LowLevelLabel(levelsBelow, level)
+				end
+				return labels
+			end,
 			sorting = ns.CHARACTER_RULE_LOW_LEVEL_ORDER,
 			get = function()
 				return ns.CharacterRuleUnwanted(Rules(), "lowLevelGear")
@@ -195,6 +245,18 @@ local function BuildCharacterArgs(characterKey)
 				ns.RefreshSettings()
 			end,
 		},
+	})
+	-- Not Kit.Helper, whose blank cell is as wide as a full page's label column.
+	local function LowLevelGearNote()
+		return LowLevelNote(ns.CharacterRuleUnwanted(Rules(), "lowLevelGear"), GetCharacterLevel(characterKey))
+	end
+	args.lowLevelGearNote = Kit.Row(0.6, function()
+		return LowLevelGearNote() == nil
+	end, {
+		Kit.Label(" ", nil, Kit.TREE_LABEL_WIDTH),
+		Kit.Label(function()
+			return Kit.Color("HELP", LowLevelGearNote() or "")
+		end, nil, Kit.CONTROL_WIDTH),
 	})
 	local function AddHeader(key, caption)
 		args["spacerBefore" .. key] = Kit.Spacer(order)

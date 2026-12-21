@@ -557,6 +557,7 @@ function ns.ReleaseLootToast(toast, skipRestack)
 		toast.itemLink = nil
 		toast.merge = nil
 		toast.isSample = nil
+		toast.awaitedItem = nil
 		toast.hovered = nil
 		toast.flashColor = nil
 		toast.enter:Stop()
@@ -861,6 +862,7 @@ function ns.ApplyLootToastTooltips()
 	end
 end
 
+-- Epic, the top of ns.SAMPLE_ITEM_IDS.
 local MAX_SAMPLE_QUALITY = 4
 
 local function LowestMineQuality()
@@ -875,15 +877,84 @@ local function LowestMineQuality()
 	return math.min(lowest or 0, MAX_SAMPLE_QUALITY)
 end
 
+local SAMPLE_NAMES_TIMER = "lootToastSampleNames"
+local awaitingSampleNames = false
+local OnSampleItemLoaded
+
+local function IsAwaitingSampleName()
+	for _, toast in ipairs(samples) do
+		if toast.awaitedItem then
+			return true
+		end
+	end
+	return false
+end
+
+local function StopAwaitingSampleNames()
+	if awaitingSampleNames and not IsAwaitingSampleName() then
+		awaitingSampleNames = false
+		ns:UnregisterModuleEvent("GET_ITEM_INFO_RECEIVED", OnSampleItemLoaded)
+	end
+end
+
+local function SetSampleName(toast, quality, name)
+	toast.text:SetText(ns.GetQualityColor(quality) .. name .. "|r")
+end
+
 --[[
-    While the handle is up it stands in one "Example Item" sample per row the
-    cap allows, each in a random quality at or above the lowest quality ticked
-    on a Mine rarity row (Poor when none is), with a potion icon to match. The
+    A name that arrives goes on the sample already standing there, so the stack
+    never reshuffles for it. A toast released meanwhile awaits nothing. The
+    watcher leaves on a timer, since a handler can't unregister inside its event.
+]]
+OnSampleItemLoaded = function(itemIdentifier, success)
+	local information = success ~= false and ns:SafeGetItemInfo(itemIdentifier) or nil
+	local named = false
+	for _, toast in ipairs(samples) do
+		if toast.awaitedItem == itemIdentifier and (information or success == false) then
+			toast.awaitedItem = nil
+			if information then
+				SetSampleName(toast, toast.sampleQuality, information.name)
+				named = true
+			end
+		end
+	end
+	if named then
+		Restack()
+	end
+	if not IsAwaitingSampleName() then
+		ns:After(SAMPLE_NAMES_TIMER, 0, StopAwaitingSampleNames)
+	end
+end
+
+local function FillSample(toast, quality)
+	local itemIdentifier = ns.SAMPLE_ITEM_IDS[quality]
+	local information = ns:SafeGetItemInfo(itemIdentifier)
+	toast.isSample = true
+	toast.sampleQuality = quality
+	toast.icon:SetTexture(ns.GetItemIconByID(itemIdentifier))
+	SetToastQuality(toast, quality)
+	SetSampleName(toast, quality, information and information.name or L["LOOT_TOASTS_EXAMPLE_ITEM"])
+	if information then
+		return
+	end
+	toast.awaitedItem = itemIdentifier
+	if not awaitingSampleNames then
+		awaitingSampleNames = true
+		ns:RegisterModuleEvent("GET_ITEM_INFO_RECEIVED", OnSampleItemLoaded)
+	end
+	C_Item.RequestLoadItemDataByID(itemIdentifier)
+end
+
+--[[
+    While the handle is up it stands in one sample per row the cap allows, each
+    the real item ns.SAMPLE_ITEM_IDS has for its quality, from the lowest
+    quality ticked on a Mine rarity row (Poor when none is) to Epic. The
     preview shows at once where the stack sits, how many rows it holds, what
     the font looks like, and which qualities the Mine rarity rows let through.
-    The samples are rebuilt on every appearance change, and the reshuffled
-    colors make the preview visibly answer each one. Samples never fade; they
-    go when the handle does.
+    The samples are rebuilt on every appearance change, running through the
+    qualities in turn from a random one, so every item shows before any repeats
+    and the preview visibly answers each change. Samples never fade; they go
+    when the handle does.
 ]]
 ---@return nil
 function ns.RefreshLootToastSamples()
@@ -896,20 +967,18 @@ function ns.RefreshLootToastSamples()
 			rows = SAMPLE_COUNT_UNLIMITED
 		end
 		local lowestQuality = LowestMineQuality()
-		for _ = 1, rows do
-			-- 5 is Legendary, the top of ns.LOOT_TOAST_SAMPLE_ICONS.
-			local quality = math.random(lowestQuality, 5)
+		local span = MAX_SAMPLE_QUALITY - lowestQuality + 1
+		local start = math.random(0, span - 1)
+		for row = 1, rows do
 			local toast = AcquireToast()
-			toast.icon:SetTexture(ns.LOOT_TOAST_SAMPLE_ICONS[quality])
-			SetToastQuality(toast, quality)
-			toast.isSample = true
-			toast.text:SetText(ns.GetQualityColor(quality) .. L["LOOT_TOASTS_EXAMPLE_ITEM"] .. "|r")
 			toast:SetAlpha(1)
 			toast:Show()
 			active[#active + 1] = toast
 			samples[#samples + 1] = toast
+			FillSample(toast, lowestQuality + (start + row) % span)
 		end
 	end
+	StopAwaitingSampleNames()
 	Restack()
 end
 

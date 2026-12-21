@@ -12,8 +12,8 @@ local lastLootAttemptTime = nil
     True when the last pass left nothing behind but locked slots, which are
     still being rolled for, with bag space to spare. A Hide() on LOOT_READY is
     a no-op (the frame isn't shown yet), so the show hook below re-hides it,
-    after whatever showed it. Cleared on LOOT_CLOSED,
-    so a throttled LOOT_READY can't carry one corpse's verdict to the next.
+    after whatever showed it. Cleared on LOOT_CLOSED, so one loot's verdict
+    never carries to the next.
 ]]
 local suppressLootWindow = false
 
@@ -26,9 +26,9 @@ local passRanThisSession = false
 
 --[[
     True when the pass left a Bind on Pickup item for the player to take by
-    hand, or took one not yet loaded, which may ask a bind question. Either way
-    the window stays up, a bag item's included (maintainer, 2026-12-19).
-    Cleared on LOOT_CLOSED.
+    hand, which keeps the window up, a bag item's included (maintainer,
+    2026-12-19). An item not yet loaded never sets it, so a container's window
+    stays hidden (maintainer, 2026-12-21). Cleared on LOOT_CLOSED.
 ]]
 local holdForBind = false
 
@@ -159,7 +159,7 @@ local function RunSpeedyLoot()
 		return
 	end
 
-	-- Throttle to avoid double-firing on closely spaced LOOT_READY events.
+	-- Only for repeat LOOT_READY events within one loot session: containers open closer together than this, so LOOT_CLOSED resets it.
 	local currentTime = GetTime()
 	if lastLootAttemptTime and (currentTime - lastLootAttemptTime) < LOOT_THROTTLE_SECONDS then
 		return
@@ -185,13 +185,14 @@ local function RunSpeedyLoot()
 	local space = ReadBagSpace()
 
 	--[[
-        Set whenever the window has to stay up: an item with nowhere to go, a
-        Bind on Pickup item left for the player, or an item not yet loaded,
-        which may ask a bind question the client only asks while the loot
-        session is open. It drives both re-showing the window and the
-        suppression flag below: the window is only suppressed when this pass
-        took everything, or the loot came out of a bag item with nothing held
-        for a bind.
+        Set whenever a corpse's window has to stay up: an item with nowhere to
+        go, a Bind on Pickup item left for the player, or an item not yet
+        loaded, which may ask a bind question the client only asks while the
+        loot session is open. A bag item's window stays up only for the Bind on
+        Pickup item. It drives both re-showing the window and the suppression
+        flag below: the window is only suppressed when this pass took
+        everything, or the loot came out of a bag item with nothing held for a
+        bind.
     ]]
 	local leftBehind = false
 	local tookItem = false
@@ -227,10 +228,14 @@ local function RunSpeedyLoot()
 				elseif TakeSpaceFor(space, itemLink, itemIdentifier, quantity or 1) then
 					LootSlot(slotIndex)
 					tookItem = true
-					-- A nil bind type is an uncached item, which may be Bind on Pickup and ask its bind question.
+					--[[
+                        A nil bind type is an uncached item, which may be Bind
+                        on Pickup and ask its bind question, so a corpse's
+                        window stays up for it. A bag item's stays hidden:
+                        anything not taken stays in the container.
+                    ]]
 					if itemLink and bindType == nil then
 						leftBehind = true
-						holdForBind = true
 					end
 				else
 					leftBehind = true
@@ -412,6 +417,7 @@ local function OnLootClosed()
 	suppressLootWindow = false
 	passRanThisSession = false
 	holdForBind = false
+	lastLootAttemptTime = nil
 end
 
 ns:RegisterModuleEvent("LOOT_READY", OnLootReady)

@@ -1758,7 +1758,7 @@ end
 function Menu:OnUpdate(elapsed)
 	local state = self.state
 	local anchor = state.anchor
-	if anchor and not anchor:IsVisible() then
+	if anchor and not anchor:IsVisible() and not self:IsCursorOver() and not self:IsAiming() then
 		self:Hide()
 		return
 	end
