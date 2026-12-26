@@ -6,7 +6,7 @@ Speedy auto loot empties corpses without the loot window, auto rolls Need, Greed
 
 ### Speedy Loot
 
-<img width="800" alt="README-Infographic-Speedy-Loot" src="https://github.com/user-attachments/assets/524cd956-b617-47df-b2e2-d657ecc359a4" />
+<img width="800" alt="README-Infographic-Speedy-Loot" src="https://github.com/user-attachments/assets/8bc1ac72-82c9-465c-a3bd-0bd44b6f5ad7" />
 
 * **Corpses Empty Instantly** // Everything lands in your bags the moment you open a corpse, with no loot window in the way.
 * **Peek When You Want** // Hold Shift as you loot to see the window like always.
@@ -15,7 +15,7 @@ Speedy auto loot empties corpses without the loot window, auto rolls Need, Greed
 
 ### Automated Rolls
 
-<img width="800" alt="README-Infographic-Automated-Rolls" src="https://github.com/user-attachments/assets/93d4eb5b-b54f-42dc-856f-1ab3827b1328" />
+<img width="800" alt="README-Infographic-Automated-Rolls" src="https://github.com/user-attachments/assets/94acdd63-c168-4f5f-bd78-104459731c18" />
 
 * **Gear You Want Waits for You** // Tick the stats, armor, and weapons each character uses, and matching gear is left for you to roll until you outgrow it.
 * **Upgrades Are Your Roll** // Gear for a slot that's empty, or holding only a gray or white item, waits for you to roll on it.
@@ -26,7 +26,7 @@ Speedy auto loot empties corpses without the loot window, auto rolls Need, Greed
 
 ### Automated Opening
 
-<img width="800" alt="README-Infographic-Automated-Opening" src="https://github.com/user-attachments/assets/2059f515-4703-40c6-bb4d-2194ef3e8d50" />
+<img width="800" alt="README-Infographic-Automated-Opening" src="https://github.com/user-attachments/assets/9daee659-80e9-4c3b-9ce8-22b8ef8be18d" />
 
 * **Bags Open Themselves** // Clams, crates, coin purses, and unlocked lockboxes open while you keep playing.
 * **Lockboxes Sorted** // The mini-map menu lists any still waiting on a Rogue, and Rogues see the Lockpicking skill each one needs on its tooltip (not in Mists of Pandaria Classic).
@@ -35,7 +35,7 @@ Speedy auto loot empties corpses without the loot window, auto rolls Need, Greed
 
 ### Automated Master Looting
 
-<img width="800" alt="README-Infographic-Automated-Master-Looting" src="https://github.com/user-attachments/assets/e7cce303-5050-4708-80dc-fd9fab4f219c" />
+<img width="800" alt="README-Infographic-Automated-Master-Looting" src="https://github.com/user-attachments/assets/d550b7f8-f2cd-4705-bb14-e1124aaa313b" />
 
 * **Drops Go Where You Say** // Pick who gets each quality, and every drop is handed out the moment you open the loot window.
 * **The Raid Stays in the Loop** // Your group hears who holds each quality and who got what, even items you hand out yourself.
@@ -49,12 +49,14 @@ Sample Messages
 
 ### Loot Toasts
 
-<img width="800" src="https://github.com/user-attachments/assets/2463f74c-084a-46de-8ae9-c6aea3ffe9c0" />
+<img width="800" alt="README-Infographic-Loot-Toasts" src="https://github.com/user-attachments/assets/454a5822-2ac3-43f4-85d8-e4fe11f5d358" />
 
 * **See Every Drop** // Each item and coin you loot pops up on screen, so nothing slips past while Speedy Loot skips the window.
 * **Your Group's Loot Too** // See what your party or raid picks up, who looted it, and the roll that won it.
 * **Show What Matters** // Pick which loot gets a toast, by type and quality, for you and your group.
 * **Off Until You Want It** // New and off to start. Turn it on and tell us what you think!
+
+<img width="800" src="https://github.com/user-attachments/assets/2463f74c-084a-46de-8ae9-c6aea3ffe9c0" />
 
 ## Setup
 
