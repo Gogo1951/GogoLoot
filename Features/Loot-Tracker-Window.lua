@@ -379,7 +379,7 @@ local function ShowCopyFrame(text)
 		copyFrame:EnableMouse(true)
 		table.insert(UISpecialFrames, "GogoLootDropsCopyFrame")
 		if type(copyFrame.TitleText) == "table" then
-			copyFrame.TitleText:SetText(L["LOOT_TRACKER_COPY_TITLE"])
+			copyFrame.TitleText:SetText(ns.MenuKit.WindowTitle(L["LOOT_TRACKER_COPY_TITLE"]))
 		end
 		local scroll = CreateFrame("ScrollFrame", nil, copyFrame, "UIPanelScrollFrameTemplate")
 		scroll:SetPoint("TOPLEFT", 14, -32)

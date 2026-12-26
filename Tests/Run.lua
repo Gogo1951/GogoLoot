@@ -2866,6 +2866,10 @@ test("each announcement's example is its real message", function()
 		printed:find("<printed " .. link(2) .. " x2 to " .. ns.GetClassColor("DRUID") .. "Aero|r", 1, true) ~= nil,
 		"naming the partner in their class color"
 	)
+	check(
+		printed:find("5" .. ns.GetMoneyColor("GOLD") .. "g|r", 1, true) ~= nil,
+		"with the coin letter colored, as printed"
+	)
 	checkEqual(nil, printed:find("UI-RaidTargetingIcon", 1, true), "with no marker, since nobody else sees it")
 end)
 
@@ -3466,6 +3470,7 @@ test("a Korean or Chinese name reaches chat byte for byte", function()
 			"a Hangul first and last name are untouched"
 		)
 		checkEqual("张伟", ns:FormatPlayerName("张伟"), "so is a Chinese name")
+		checkEqual("Bàtman", ns:FormatPlayerName("Bàtman"), "and an accented one")
 		checkEqual(
 			"Hippobob Bramblefoot",
 			ns:FormatPlayerName("hippobob bramblefoot"),
@@ -3528,7 +3533,37 @@ test("a trade summary writes coin in the client's own symbols", function()
 	state.chat = {}
 	fire(ns, "UI_INFO_MESSAGE", completeId)
 
-	check(chatContaining(env, "5po 2pa 3pc") ~= nil, "gold, silver and copper take the client's own symbols")
+	check(chatContaining(env, "5po 02pa 03pc") ~= nil, "gold, silver and copper take the client's own symbols")
+end)
+
+test("money is written one way: the largest coin first, then every coin below it in two digits", function()
+	local ns = loadAddon()
+	for copper, expected in pairs({
+		[0] = "0c",
+		[7] = "7c",
+		[77] = "77c",
+		[100] = "1s",
+		[1209] = "12s 09c",
+		[10000] = "1g",
+		[17219] = "1g 72s 19c",
+		[10500] = "1g 05s 00c",
+		[50007] = "5g 00s 07c",
+		[12340000] = "1,234g",
+		[12340001] = "1,234g 00s 01c",
+	}) do
+		checkEqual(expected, ns.FormatMoney(copper), copper .. " copper")
+	end
+	checkEqual(
+		"5"
+			.. ns.GetMoneyColor("GOLD")
+			.. "g|r 00"
+			.. ns.GetMoneyColor("SILVER")
+			.. "s|r 07"
+			.. ns.GetMoneyColor("COPPER")
+			.. "c|r",
+		ns.FormatMoney(50007, true),
+		"a print colors each letter"
+	)
 end)
 
 -- WoW Forever's order: our item goes in, we accept, then our slot empties as the trade executes, just before the result.
@@ -3630,6 +3665,13 @@ test("a Me Only trade summary is printed and sent to nobody", function()
 	check(
 		trade():find(ns.L["MESSAGE_GAVE_PRINT"]:format("|Hitem:2001|h[Given Item]|h", "Hippobob"), 1, true) ~= nil,
 		"a gift prints on its own line"
+	)
+
+	state.tradeTargetMoney = 50203
+	check(trade():find("5g 02s 03c", 1, true) ~= nil, "coin is printed in the same shape as it is sent")
+	check(
+		state.prints[#state.prints]:find("5" .. ns.GetMoneyColor("GOLD") .. "g|r", 1, true) ~= nil,
+		"with its letters colored"
 	)
 
 	ns.db.profile.lootNotifications = false
@@ -7093,7 +7135,8 @@ test("a pickup refused after speedy loot closed the window is reported once", fu
 
 	local soundsBefore = #env.__state.sounds
 	fire(ns, "UI_ERROR_MESSAGE", env.LE_GAME_ERR_INV_FULL, "Inventory is full.")
-	check(printedContaining(env, "Inventory is full. Some loot was left behind on the corpse."), "chat says why")
+	check(printedContaining(env, "Inventory is full. Some loot was left behind."), "chat says why")
+	check(not printedContaining(env, "corpse"), "without naming a corpse, since a chest's loot prints it too")
 	checkEqual(soundsBefore + 1, #env.__state.sounds, "and the inventory-full line plays")
 
 	env.__state.prints = {}
@@ -7192,8 +7235,8 @@ test("speedy loot keeps the window up when the bags are nearly full", function()
 	check(env.LootFrame:IsShown(), "but leaves the window up in case something bounces")
 end)
 
--- The player takes Bind on Pickup loot by hand, from a corpse or a bag item alike (maintainer, 2026-12-19).
-test("speedy loot leaves a Bind on Pickup item in the window for the player to take", function()
+-- The player takes a corpse's Bind on Pickup loot by hand (maintainer, 2026-12-19); a container's is taken (2026-12-25).
+test("speedy loot leaves a corpse's Bind on Pickup item in the window, and takes a container's", function()
 	local ns, env = loadAddon()
 	env.__state.itemNames[900003] = { name = "Bound Ring", quality = 3, bindType = ns.BIND_ON_PICKUP }
 	env.__state.itemNames[2589] = { name = "Linen Cloth", quality = 1, bindType = 0 }
@@ -7215,9 +7258,42 @@ test("speedy loot leaves a Bind on Pickup item in the window for the player to t
 		{ link = itemLink(2589, "Linen Cloth"), source = "Item-0-1-2-3-4-5" },
 	})
 	fire(ns, "LOOT_READY")
-	checkEqual(1, #env.__state.lootedSlots, "from a bag item too, only the cloth is taken")
+	checkEqual(2, #env.__state.lootedSlots, "from a bag item, the ring is taken too")
+	env.LootFrame:Hide()
 	env.LootFrame:Show()
-	check(env.LootFrame:IsShown(), "and that window stays up for the ring as well")
+	check(not env.LootFrame:IsShown(), "and no window shows")
+end)
+
+-- The bind question dies with the loot session, which hiding the window ends.
+test("speedy loot keeps a container's window up while the game asks a bind question", function()
+	-- "during" asks from inside LootSlot, "after" once the pass is done.
+	for _, asked in ipairs({ "during", "after" }) do
+		local ns, env = loadAddon()
+		env.__state.itemNames[900003] = { name = "Bound Ring", quality = 3, bindType = ns.BIND_ON_PICKUP }
+		if asked == "during" then
+			env.LootSlot = function(slotIndex)
+				fire(ns, "LOOT_BIND_CONFIRM", slotIndex)
+			end
+		end
+		openLootWindow(env, { { link = itemLink(900003, "Bound Ring", "0070dd"), source = "Item-0-1-2-3-4-5" } })
+		fire(ns, "LOOT_READY")
+		if asked == "after" then
+			fire(ns, "LOOT_BIND_CONFIRM", 1)
+		end
+		env.LootFrame:Show()
+		fire(ns, "LOOT_OPENED")
+		check(env.LootFrame:IsShown(), "asked " .. asked .. " the pass: the window stays up for the answer")
+
+		fire(ns, "LOOT_CLOSED")
+		env.LootFrame:Hide()
+		Fake.advance(env, 1)
+		env.__state.itemNames[2589] = { name = "Linen Cloth", quality = 1, bindType = 0 }
+		env.LootSlot = function() end
+		openLootWindow(env, { { link = itemLink(2589, "Linen Cloth"), source = "Item-0-1-2-3-4-5" } })
+		fire(ns, "LOOT_READY")
+		env.LootFrame:Show()
+		check(not env.LootFrame:IsShown(), "asked " .. asked .. " the pass: the next container shows none")
+	end
 end)
 
 test("speedy loot keeps the window up for an item the client hasn't loaded yet", function()
@@ -9112,23 +9188,25 @@ test("the mini-map menu reads back what Automated Rolls rolls in each context", 
 	checkEqual("rollsRaid", raid and raid.submenu, "and opens the raid flyout")
 end)
 
-test("a pick in the roll flyout keeps the menu open, and the flyout links the Sanity Check", function()
+test("a pick in a roll flyout keeps the menu open, and the flyout leaves the Sanity Check to the block", function()
 	local ns = loadAddon()
 	local L = ns.L
-	local rows = ns.BuildMenuFlyout("rollsParty")
-	local pick, link
-	for _, row in ipairs(rows) do
-		if row.kind == "choice" and not pick then
-			pick = row
+	for _, key in ipairs({ "rollsParty", "rollsRaid" }) do
+		local rows = ns.BuildMenuFlyout(key)
+		local pick, link
+		for _, row in ipairs(rows) do
+			if row.kind == "choice" and not pick then
+				pick = row
+			end
+			if row.left == L["TAB_SANITY_CHECK"] then
+				link = row
+			end
 		end
-		if row.left == L["TAB_SANITY_CHECK"] then
-			link = row
-		end
+		check(pick ~= nil, key .. ": the flyout has picks")
+		checkEqual(nil, pick.closes, key .. ": a pick keeps the menu open and redraws it")
+		checkEqual(nil, link, key .. ": no Loot Roll Sanity Check link")
+		checkEqual(L["TAB_CHARACTER_RULES"], rows[#rows].left, key .. ": it ends on Character Overrides")
 	end
-	check(pick ~= nil, "the flyout has picks")
-	checkEqual(nil, pick.closes, "a pick keeps the menu open and redraws it")
-	check(link ~= nil and link.kind == "action" and link.closes, "the Loot Roll Sanity Check link is in the flyout")
-	checkEqual(L["TAB_SANITY_CHECK"], rows[#rows].left, "last, after the other pages")
 end)
 
 test("Loot Announcements opens a flyout of its four switches, only while it's on", function()
@@ -9255,6 +9333,54 @@ test("a roll context's flyout sets its roll, quality and Bind on Pickup, and lin
 		"with Item Overrides off, the note names Character Overrides alone"
 	)
 	checkEqual(L["MENU_OFF"], find(rows, L["TAB_ITEM_OVERRIDES"]).right, "and the Item Overrides link says Off")
+end)
+
+test("a roll context's flyout drops its quality and Bind on Pickup on Manual, and brings them back", function()
+	local ns = loadAddon()
+	local L = ns.L
+	local profile = ns.db.profile
+	profile.autoRollActionRaid = ns.MANUAL
+	profile.autoRollThresholdRaid = 3
+	profile.rollBindOnPickupRaid = true
+	profile.customRollList = true
+	local function read()
+		local rows, byLeft, noteText = ns.BuildMenuFlyout("rollsRaid"), {}, nil
+		for _, row in ipairs(rows) do
+			byLeft[row.left or ""] = row
+			if row.kind == "note" then
+				noteText = row.left
+			end
+		end
+		return rows, byLeft, noteText
+	end
+
+	local _, byLeft, note = read()
+	checkEqual(nil, byLeft[L["ROLLS_UP_TO_QUALITY"]], "no Up to Quality on Manual")
+	checkEqual(nil, byLeft[L["ROLLS_INCLUDE_BIND_ON_PICKUP"]], "nor Include Bind on Pickup")
+	checkEqual(L["MENU_ROLLS_MANUAL_NOTE"]:format(L["TAB_ITEM_OVERRIDES"]), note, "the note names Item Overrides alone")
+	check(byLeft[L["TAB_ITEM_OVERRIDES"]] and byLeft[L["TAB_CHARACTER_RULES"]], "both pages keep their links")
+
+	profile.customRollList = false
+	local rows
+	rows, byLeft, note = read()
+	checkEqual(nil, note, "with Item Overrides off too, nothing rolls, so there is no note")
+	for index, row in ipairs(rows) do
+		if row == byLeft[L["TAB_ITEM_OVERRIDES"]] then
+			checkEqual("separator", rows[index - 1].kind, "and the line sits right above the links")
+		end
+	end
+
+	profile.autoRollActionRaid = ns.GREED
+	rows, byLeft = read()
+	check(byLeft[L["ROLLS_UP_TO_QUALITY"]] ~= nil, "Greed brings Up to Quality back")
+	checkEqual(true, byLeft[L["ROLLS_INCLUDE_BIND_ON_PICKUP"]].on, "and Include Bind on Pickup, still on")
+	local picked
+	for _, row in ipairs(rows) do
+		if row.selected and row.left:find(ns.ROLL_THRESHOLD_LABELS[3], 1, true) then
+			picked = true
+		end
+	end
+	check(picked, "with Rare still picked")
 end)
 
 test("Include Bind on Pickup is set per group context", function()
@@ -9568,6 +9694,42 @@ test("an item's tooltip says what Automated Rolls would roll in a party and a ra
 	end
 	hook(tooltip)
 	checkEqual(0, #doubles, "nor while the item loads")
+end)
+
+-- TBC Anniversary and MoP Classic ship TooltipDataProcessor, but their tooltips still fire the script and never its post-call.
+test("the item tooltip's script is hooked even where TooltipDataProcessor exists", function()
+	local postCalls = 0
+	local _, env = loadAddon(nil, function(env)
+		env.Enum.TooltipDataType = { Item = 0 }
+		env.TooltipDataProcessor = {
+			AddTooltipPostCall = function()
+				postCalls = postCalls + 1
+			end,
+		}
+	end)
+	check(env.GameTooltip.scriptHooks.OnTooltipSetItem ~= nil, "the script is hooked")
+	checkEqual(0, postCalls, "and no post-call is registered")
+end)
+
+test("the item tooltip's post-call is used where the script is gone, as on WoW Forever", function()
+	local postCallType, postCall
+	local _, env = loadAddon(nil, function(env)
+		env.Enum.TooltipDataType = { Item = 0 }
+		env.TooltipDataProcessor = {
+			AddTooltipPostCall = function(dataType, callback)
+				postCallType, postCall = dataType, callback
+			end,
+		}
+		env.ItemRefTooltip = env.CreateFrame("GameTooltip", "ItemRefTooltip")
+		for _, tooltip in ipairs({ env.GameTooltip, env.ItemRefTooltip }) do
+			rawset(tooltip, "HasScript", function()
+				return false
+			end)
+		end
+	end)
+	checkEqual(0, postCallType, "registered for items")
+	check(type(postCall) == "function", "with the preview's callback")
+	check(env.GameTooltip.scriptHooks.OnTooltipSetItem == nil, "and no script is hooked")
 end)
 
 test("the roll preview reads the hovered link's random suffix, as the real roll does", function()
@@ -10645,16 +10807,25 @@ test("every item list carries the kind headers", function()
 end)
 
 test("case folding reaches Latin and Cyrillic capitals", function()
-	local ns = loadAddon()
+	local ns, env = loadAddon()
 	local function Matches(typed, itemName)
 		ns.SetItemListFilter("caseFoldingTest", typed, true)
 		return ns.ItemListRowMatchesFilter(ns.GetItemListFilterNeedle("caseFoldingTest"), 1, itemName, nil, nil)
 	end
-	check(Matches("идол", "ИДОЛ"), "Cyrillic")
-	check(Matches("ёж", "ЁЖ"), "including Ё")
-	check(Matches("ärger élan", "ÄRGER ÉLAN"), "Latin-1 accents")
-	check(Matches("×", "×"), "and × is left alone")
-	check(not Matches("÷", "×"), "without turning into another character")
+	local function checkFolding(where)
+		check(Matches("идол", "ИДОЛ"), "Cyrillic" .. where)
+		check(Matches("идол", "Идол"), "a leading Cyrillic capital" .. where)
+		check(Matches("ёж", "ЁЖ"), "including Ё" .. where)
+		check(Matches("ärger élan", "ÄRGER ÉLAN"), "Latin-1 accents" .. where)
+		check(Matches("SWORD", "Sword"), "plain letters" .. where)
+		check(Matches(" voilà ", "Voilà Blade"), "a search ending in à, trimmed" .. where)
+		check(Matches("×", "×"), "and × is left alone" .. where)
+		check(not Matches("÷", "×"), "without turning into another character" .. where)
+	end
+	checkFolding("")
+	withLatin1Lowercase(env, function()
+		checkFolding(", where lowercasing also moves bytes over 127")
+	end)
 end)
 
 --------------------------------------------------------------------------------
@@ -11057,6 +11228,16 @@ test("Floor Loot starts empty and rolls a whole stack", function()
 	checkEqual(entry, ns:GetFloorLootEntry(17011), "and the list knows it's on the Roll List")
 end)
 
+test("Floor Loot finds a name ending in an accented letter, typed with spaces around it", function()
+	local ns, env = loadLootWindows()
+	knownItem(env, 17010, "Fiery Coré", 3, 7)
+	knownItem(env, 17011, "Lava Lunità", 3, 7)
+	putInBag(env, 0, 1, 17010, "Fiery Coré", { count = 1 })
+	putInBag(env, 0, 2, 17011, "Lava Lunità", { count = 1 })
+	checkEqual(17011, ns:ResolveFloorLootInput("  Lunità  "), "the spaces go and the letter stays whole")
+	checkEqual(17011, ns:ResolveFloorLootInput(" à "), "even when the letter is all that was typed")
+end)
+
 test("drops go under the boss that was killed, trash under Trash, and print as one line each", function()
 	local ns, env = loadLootWindows()
 	knownItem(env, 16805, "Felheart Gloves", 4, 4)
@@ -11074,6 +11255,73 @@ test("drops go under the boss that was killed, trash under Trash, and print as o
 	ns:PrintDrops()
 	check(printedContaining(env, "Lucifron: ") ~= nil, "the boss prints as a line of its own")
 	check(printedContaining(env, "Trash: ") ~= nil, "and so does the trash")
+end)
+
+test("bosses are told apart by encounter ID, never by name", function()
+	local ns, env = loadLootWindows()
+	knownItem(env, 16805, "Felheart Gloves", 4, 4)
+	local gloves = itemLink(16805, "Felheart Gloves", "a335ee")
+	fire(ns, "ENCOUNTER_END", 663, "Twin", 9, 40, 1)
+	fire(ns, "ENCOUNTER_END", 664, "Twin", 9, 40, 1)
+	local bosses = ns:GetDropRaids()[1].bosses
+	checkEqual(2, #bosses, "two bosses with one name are two records")
+
+	-- A raider on another language sends the same boss under another name.
+	local drop = table.concat({ "DROP", 663, "Zwilling", "Creature-0-1-2-3-12118-0:1", 1, gloves }, "\t")
+	fire(ns, "CHAT_MSG_ADDON", ns.ADDON_MESSAGE_PREFIX, drop, "RAID", "Leader")
+	checkEqual(2, #bosses, "their drop opens no third record")
+	checkEqual(1, #bosses[1].items, "it goes under the boss with that ID")
+	checkEqual("Twin", bosses[1].name, "which keeps this client's name")
+
+	fire(ns, "CHAT_MSG_ADDON", ns.ADDON_MESSAGE_PREFIX, (drop:gsub("663", "665", 1)), "RAID", "Leader")
+	checkEqual("Zwilling", bosses[3].name, "a boss not seen here yet takes the sender's name")
+	fire(ns, "ENCOUNTER_END", 665, "Twin", 9, 40, 1)
+	checkEqual("Twin", bosses[3].name, "until this client names it")
+end)
+
+test("a new instance is told by its ID, though its name reads the same", function()
+	local ns, env = loadLootWindows()
+	fire(ns, "ENCOUNTER_END", 663, "Lucifron", 9, 40, 1)
+	env.__state.instanceID = 1234
+	fire(ns, "ENCOUNTER_END", 663, "Lucifron", 9, 40, 1)
+	checkEqual(2, #ns:GetDropRaids(), "two instances, two records")
+end)
+
+test("a secret chat or add-on message is ignored by the loot windows without an error", function()
+	local secret = {}
+	local ns, env = loadLootWindows(nil, function(loadingEnv)
+		loadingEnv.issecretvalue = function(value)
+			return value == secret
+		end
+	end)
+	joinRaid(env, { "Leader" })
+	fire(ns, "CHAT_MSG_ADDON", secret, "START", "RAID", "Leader")
+	fire(ns, "CHAT_MSG_ADDON", ns.ADDON_MESSAGE_PREFIX, secret, "RAID", "Leader")
+	fire(ns, "CHAT_MSG_ADDON", ns.ADDON_MESSAGE_PREFIX, "START\tleader:1:5\t1\t20\t\t" .. STRIKERS_MARK, "RAID", secret)
+	fire(ns, "CHAT_MSG_RAID_WARNING", "Roll for " .. STRIKERS_MARK, secret)
+	check(ns.currentRoll == nil, "none of them opens a roll")
+end)
+
+test("a loot window moves by its title bar, and Reset Position centers it again", function()
+	local ns, env = loadLootWindows()
+	local frame = ns.CreateLootWindow("GogoLootTestWindow", "Test", 400, 300)
+	check(frame.scripts.OnDragStart == nil, "the window itself doesn't drag")
+	check(frame.titleBar.scripts.OnDragStart ~= nil, "its title bar does")
+	check(ns.AreLootWindowsCentered(), "nothing to reset at first")
+	rawset(frame, "GetPoint", function()
+		return "TOPLEFT", nil, "TOPLEFT", 10, -10
+	end)
+	frame.titleBar.scripts.OnDragStop(frame.titleBar)
+	checkEqual("TOPLEFT", ns.db.global.lootWindowPositions.GogoLootTestWindow[1], "its place is saved")
+	check(not ns.AreLootWindowsCentered(), "so there is something to reset")
+	local placedAt
+	rawset(frame, "SetPoint", function(_, point)
+		placedAt = point
+	end)
+	ns.ResetLootWindowPositions()
+	checkEqual("CENTER", placedAt, "Reset puts it back in the center")
+	check(ns.AreLootWindowsCentered(), "and forgets the place")
+	check(env.GogoLootTestWindow ~= nil, "the window is still there")
 end)
 
 test("the Loot Tracker's Pass button says the client's own word, never broken text", function()
@@ -11345,6 +11593,11 @@ test("Raid Rolls follows the click rows, and its example follows the output and 
 		exampleText():find("Fathom raid rolled 7 of 10, which lands on Katz", 1, true) ~= nil,
 		"Group Chat shows the sent line"
 	)
+	ns.db.profile.lootNotifications = false
+	check(exampleText():find("lands on", 1, true) ~= nil, "with Loot Announcements off the example still shows")
+	check(exampleText():find("[Party]", 1, true) == nil, "as the printed line, since nothing is sent")
+	ns.db.profile.lootNotifications = true
+	check(exampleText():find("[Party]", 1, true) ~= nil, "and the sent line returns with them on")
 	check(args.raidRollExample.hidden() == false, "shown while on")
 	row.args.toggle.set(nil, false)
 	check(args.raidRollExample.hidden() == true, "and leaves with the toggle")

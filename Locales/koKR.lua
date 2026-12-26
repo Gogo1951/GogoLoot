@@ -68,7 +68,7 @@ L["MESSAGE_ITEM_IGNORED_RAID"] =
 L["MESSAGE_ITEM_IGNORED_UNIQUE"] =
 	"%s에는 고유 아이템이 들어 있을 수 있어, 직접 열 수 있도록 자동 열기가 열지 않고 남겨 둡니다."
 -- A pickup the server refused after Speedy Loot had already closed the loot. %s is the client's own reason, such as "Inventory is full.", and leads, since it brings its own closing punctuation.
-L["MESSAGE_LOOT_LEFT_ON_CORPSE"] = "%s 일부 전리품이 시체에 남았습니다."
+L["MESSAGE_LOOT_LEFT_ON_CORPSE"] = "%s 일부 전리품이 남았습니다."
 
 -- The Openables List's Add Item refusing gear or a bag. Argument: the item's link, or its ID while uncached.
 L["MESSAGE_ITEM_NOT_OPENABLE"] =
@@ -164,7 +164,7 @@ L["TAB_ROLL_MACRO"] = "주사위 매크로"
 L["TAB_SANITY_CHECK"] = "전리품 주사위 점검"
 -- A child panel of Automated Rolls, holding the switch for the Automated Roll Preview on item tooltips.
 L["TAB_TOOLTIP_ROLL_PREVIEW"] = "자동 주사위 미리 보기 툴팁"
--- The panel after Roll Macro, for the Loot Master and Loot Tracker windows; also the Loot Master window's title.
+-- The panel after Roll Macro, for the Loot Master and Loot Tracker windows; also the Loot Master window's title, and the header over its lines on a bag item's tooltip.
 L["TAB_LOOT_MASTER"] = "전리품 관리자"
 
 --------------------------------------------------------------------------------
@@ -232,6 +232,8 @@ L["MENU_ROLL_AUDIT_EMPTY"] = "이 인스턴스에서 아직 주사위가 없습�
 ]]
 L["MENU_ROLLS_OVERRIDES_NOTE"] = "%s 및 %s 설정은 계속 적용됩니다."
 L["MENU_ROLLS_OVERRIDE_NOTE"] = "%s 설정은 계속 적용됩니다."
+-- In their place while the flyout's roll is Manual and Enable Global Item Overrides is on. Argument: TAB_ITEM_OVERRIDES.
+L["MENU_ROLLS_MANUAL_NOTE"] = "%s만 계속 주사위를 굴립니다."
 L["MENU_ON"] = "켜짐"
 L["MENU_OFF"] = "꺼짐"
 L["MENU_MORE_FEATURES"] = "추가 기능"
@@ -294,7 +296,7 @@ L["ITEM_LIST_EMPTY_REFILLS"] =
 -- The header over what the player just added to an item list, at its top until they filter it or close the window.
 L["ITEM_LIST_NEW"] = "새 항목"
 
--- The kind filter beside every item list's search box: its first choice (the rest are the list's headers) and its tooltip.
+-- The kind filter beside every item list's filter box: its first choice (the rest are the list's headers) and its tooltip.
 L["ITEM_LIST_KIND_ALL"] = "모든 종류의 아이템 표시"
 L["ITEM_LIST_KIND_DESCRIPTION"] =
 	"목록의 모든 아이템을 표시하거나, 한 종류의 아이템만 표시합니다."
@@ -317,7 +319,7 @@ L["LOADING_ITEM"] = "불러오는 중 ID: %d"
 
 -- Appended to the Automated Rolls description.
 L["SAFETY_SKIP_NOTE"] =
-	"제조법, 책, 탈것, 애완동물, 전설 아이템에는 절대 주사위를 굴리지 않으며, 퀘스트 아이템은 전역 아이템별 설정에 있을 때만, 획득 시 귀속 아이템은 전역 아이템별 설정에 있거나 획득 시 귀속 포함이 켜져 있을 때만 굴립니다."
+	"제조법, 책, 탈것, 애완동물, 전설 아이템은 항상 직접 굴리도록 남겨 둡니다. 퀘스트 아이템도 전역 아이템별 설정에 없으면 남겨 둡니다. 획득 시 귀속 아이템은 그 목록에 있거나 획득 시 귀속 포함이 켜져 있어야 합니다."
 
 -- The Automated Master Looting variant: quest items are a toggle there, so they are not on this list.
 L["SAFETY_SKIP_NOTE_MASTER_LOOTER"] =
@@ -337,7 +339,7 @@ L["SAMPLE_EXAMPLE"] = "예시"
 -- The tooltip on every sound row's speaker icon, which plays the row's sound.
 L["OPTIONS_SOUND_PREVIEW_DESCRIPTION"] = "소리가 켜져 있든 꺼져 있든 지금 이 소리를 재생합니다."
 
--- The button on a Reset row: Character Overrides' Reset to Class Defaults and the Loot Toasts position reset.
+-- The button on a Reset row: Character Overrides' Reset to Class Defaults, and the Loot Toasts and Loot Master position resets.
 L["OPTIONS_RESET"] = "초기화"
 
 --------------------------------------------------------------------------------
@@ -364,7 +366,7 @@ L["OPTIONS_FEATURES_HEADER"] = "기능"
 --------------------------------------------------------------------------------
 
 L["SPEEDY_LOOT_DESCRIPTION"] =
-	"시체를 여는 즉시 모든 것을 가져오므로, 전리품 창을 기다릴 필요가 없습니다."
+	"시체를 여는 즉시 전리품을 가져오므로, 전리품 창을 기다릴 일이 거의 없습니다. 획득 시 귀속 아이템은 직접 가져가도록 창에 남습니다."
 L["SPEEDY_LOOT_ENABLE"] = "빠른 획득 사용"
 --[[
     Shift is the game's default Auto Loot key; holding it shows the loot window
@@ -372,7 +374,7 @@ L["SPEEDY_LOOT_ENABLE"] = "빠른 획득 사용"
     for Master Looter.
 ]]
 L["SPEEDY_LOOT_SWITCH_DESCRIPTION"] =
-	"시체를 여는 즉시 전리품 창 없이 모두 획득합니다. 전리품 창을 보려면 Shift 키를 누른 채 획득하세요. 게임의 %s 설정을 켜며, %s 역할을 맡는 동안에는 작동하지 않습니다."
+	"시체를 여는 즉시 전리품 창 없이 모두 획득합니다. 획득 시 귀속 아이템은 직접 가져가도록 창에 남습니다. 전리품 창을 보려면 Shift 키를 누른 채 획득하세요. 게임의 %s 설정을 켜며, %s 역할을 맡는 동안에는 작동하지 않습니다."
 
 --------------------------------------------------------------------------------
 -- Options: Roll Macro
@@ -908,6 +910,7 @@ L["LOOT_TOASTS_OUTLINE_MONOCHROME_OUTLINE"] = "단색 외곽선"
 L["LOOT_TOASTS_POSITION"] = "알림 위치"
 L["LOOT_TOASTS_UNLOCK"] = "위치 잠금 해제"
 L["LOOT_TOASTS_LOCK"] = "위치 잠금"
+-- Also captions the Loot Master panel's reset of its two windows (LOOT_WINDOWS_RESET_*).
 L["LOOT_TOASTS_RESET"] = "위치 초기화"
 L["LOOT_TOASTS_RESET_CONFIRM"] = "획득 알림을 기본 위치로 되돌리시겠습니까?"
 L["LOOT_TOASTS_LOCK_DESCRIPTION"] = "알림을 새 위치로 끌어 옮기는 핸들을 표시하거나 숨깁니다."
@@ -1201,7 +1204,7 @@ L["LOOT_MASTER_EMPTY"] =
 	"아직 분배할 것이 없습니다. 획득한 거래 가능 전리품은 자동으로 여기에 추가되며, 다른 가방 아이템은 Alt + 왼쪽 클릭으로 추가하세요."
 -- The line beside the Roll List's buttons.
 L["LOOT_MASTER_STATE_PAUSED"] = "일시 중지됨."
-L["LOOT_MASTER_STATE_ROLL_ALL"] = "전체 주사위: %d개 남음."
+L["LOOT_MASTER_STATE_ROLL_ALL"] = "전체 주사위에서 %d개 남았습니다."
 L["LOOT_MASTER_STATE_ONE_AT_A_TIME"] = "한 번에 하나씩 진행합니다."
 L["LOOT_MASTER_STATE_WAITING"] = "%d개가 주사위를 기다리는 중."
 -- The foot of the Roll List. Arguments: how many items, then the time left on the soonest trade clock.
@@ -1215,7 +1218,8 @@ L["LOOT_MASTER_DISQUALIFY_TITLE"] = "주사위 실격"
 L["LOOT_MASTER_DISQUALIFY_BODY"] =
 	"%s님의 주사위(%d)를 %s 경쟁에서 제외하시겠습니까? 나중에 복원할 수 있습니다."
 L["LOOT_MASTER_DISQUALIFY_REASON"] = "사유"
-L["LOOT_MASTER_DISQUALIFY_TELLS"] = "GogoLoot가 파티에 알릴 내용:"
+-- Heads the preview of the line the group will get.
+L["LOOT_MASTER_DISQUALIFY_TELLS"] = "GogoLoot가 파티에 알릴 내용"
 -- Argument: the item.
 L["LOOT_MASTER_VOID_CONFIRM"] =
 	"%s에 대한 모든 주사위를 무효화하고 다시 주사위를 요청하시겠습니까?"
@@ -1357,6 +1361,10 @@ L["LOOT_MASTER_ENABLE_DESCRIPTION"] =
 	"아직 거래할 수 있는 전리품을 추적하고 주사위를 요청합니다. 끄면 전리품 관리자와 전리품 추적기가 열리지 않고 주사위도 읽지 않습니다."
 L["LOOT_MASTER_OPEN"] = "전리품 관리자 열기"
 L["LOOT_TRACKER_OPEN"] = "전리품 추적기 열기"
+L["LOOT_WINDOWS_RESET_CONFIRM"] =
+	"전리품 관리자와 전리품 추적기를 화면 중앙으로 되돌리시겠습니까?"
+L["LOOT_WINDOWS_RESET_DESCRIPTION"] =
+	"전리품 관리자와 전리품 추적기를 화면 중앙으로 되돌립니다."
 -- A dropdown choice. Argument: the number.
 L["LOOT_MASTER_SECONDS"] = "%d초"
 L["LOOT_MASTER_MINUTES"] = "%d분"

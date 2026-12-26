@@ -215,10 +215,11 @@ end
 --------------------------------------------------------------------------------
 
 --[[
-    One report per player per reason, not per item or retry pass. A raider with
-    full bags on a six-item kill would otherwise get six identical lines, and
-    the distribution ticker's retries would repeat them. Items already reported
-    stay remembered for the loot session, so a later pass stays quiet.
+    One report per player per reason, not per item. A raider with full bags on
+    a six-item kill would otherwise get six identical lines. Items already
+    reported stay remembered for the loot session, so a hand-out repeated by
+    hand, or a second copy of the same item, stays quiet. The distribution
+    ticker never repeats one: a slot is marked distributed before the give.
 ]]
 local lootErrors = {}
 
@@ -356,7 +357,7 @@ local function BuildCandidateMap()
 		for groupIndex = 1, groupSize do
 			local candidateName = GetMasterLootCandidate(slotIndex, groupIndex)
 			if candidateName then
-				slotCandidates[strlower(candidateName)] = groupIndex
+				slotCandidates[ns.LowerAtoZ(candidateName)] = groupIndex
 				local normalizedName = ns:NormalizePlayerName(candidateName)
 				if normalizedName then
 					normalizedCounts[normalizedName] = (normalizedCounts[normalizedName] or 0) + 1
@@ -393,7 +394,7 @@ local function ResolveDestinationCandidate(qualityKey, slotCandidates)
 	if not lookupKey then
 		return nil, nil
 	end
-	local candidateIndex = slotCandidates[lookupKey] or slotCandidates[strlower(resolvedName)]
+	local candidateIndex = slotCandidates[lookupKey] or slotCandidates[ns.LowerAtoZ(resolvedName)]
 	return resolvedName, candidateIndex
 end
 

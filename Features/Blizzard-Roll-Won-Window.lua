@@ -122,11 +122,6 @@ function ns.HasBlizzardLootSplashes()
 	return any
 end
 
----@return boolean # whether this client's AlertFrame puts up a window for a roll won
-function ns.HasBlizzardRollWonWindow()
-	return ns.HasBlizzardLootSplash("rollWon")
-end
-
 ---@param key string
 ---@return boolean # whether the pop-up is muted right now
 function ns.IsBlizzardLootSplashMuted(key)

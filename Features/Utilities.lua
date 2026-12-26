@@ -125,21 +125,28 @@ end
 ns.AddMessageEventFilter = (ChatFrameUtil and ChatFrameUtil.AddMessageEventFilter) or ChatFrame_AddMessageEventFilter
 
 --[[
-    Runs callback(tooltip) after the game fills an item tooltip. WoW Forever
-    has TooltipDataProcessor; the Classic engines hook OnTooltipSetItem on the
-    game's two item tooltips, each only where it has that script.
+    Runs callback(tooltip) after the game fills an item tooltip. The script
+    decides: where the game's two item tooltips have OnTooltipSetItem, it is
+    hooked on each. TooltipDataProcessor alone proves nothing, since TBC
+    Anniversary and MoP Classic ship it while their tooltips still fire the
+    script and never its post-call. WoW Forever dropped the script, so there
+    the post-call is the hook.
 ]]
 ---@param callback function
 ---@return nil
 function ns.HookItemTooltips(callback)
-	if TooltipDataProcessor and TooltipDataProcessor.AddTooltipPostCall and Enum and Enum.TooltipDataType then
-		TooltipDataProcessor.AddTooltipPostCall(Enum.TooltipDataType.Item, callback)
-		return
-	end
+	local hooked = false
 	for _, tooltip in ipairs({ GameTooltip, ItemRefTooltip }) do
 		if tooltip and tooltip.HookScript and tooltip.HasScript and tooltip:HasScript("OnTooltipSetItem") then
 			tooltip:HookScript("OnTooltipSetItem", callback)
+			hooked = true
 		end
+	end
+	if hooked then
+		return
+	end
+	if TooltipDataProcessor and TooltipDataProcessor.AddTooltipPostCall and Enum and Enum.TooltipDataType then
+		TooltipDataProcessor.AddTooltipPostCall(Enum.TooltipDataType.Item, callback)
 	end
 end
 
@@ -310,6 +317,59 @@ function ns:FormatCommaNumber(number)
 end
 
 --[[
+    Every amount of money GogoLoot writes: "7c", "1s", "12s 09c", "1g",
+    "5g 00s 07c", "1,123g". The largest coin comes first with no leading zero,
+    a whole amount of one coin stands alone, and otherwise every coin below the
+    first follows in two digits. The letters are the client's own. Plain by
+    default, for sent chat; a print colors the letters, and a toast its numbers
+    too.
+]]
+---@param copper number
+---@param colorLetters boolean|nil
+---@param numberColorKey string|nil # a palette key
+---@return string
+function ns.FormatMoney(copper, colorLetters, numberColorKey)
+	local coins = {
+		{
+			amount = math.floor(copper / ns.COPPER_PER_GOLD),
+			symbol = GOLD_AMOUNT_SYMBOL,
+			colorKey = "GOLD",
+		},
+		{
+			amount = math.floor((copper % ns.COPPER_PER_GOLD) / ns.COPPER_PER_SILVER),
+			symbol = SILVER_AMOUNT_SYMBOL,
+			colorKey = "SILVER",
+		},
+		{ amount = copper % ns.COPPER_PER_SILVER, symbol = COPPER_AMOUNT_SYMBOL, colorKey = "COPPER" },
+	}
+
+	-- No money at all reads as copper: "0c".
+	local first, filled = #coins, 0
+	for index = #coins, 1, -1 do
+		if coins[index].amount > 0 then
+			first = index
+			filled = filled + 1
+		end
+	end
+	local last = filled > 1 and #coins or first
+
+	local parts = {}
+	for index = first, last do
+		local coin = coins[index]
+		local digits = index == first and ns:FormatCommaNumber(coin.amount) or string.format("%02d", coin.amount)
+		local symbol = coin.symbol
+		if numberColorKey then
+			digits = ns.GetColor(numberColorKey) .. digits .. "|r"
+		end
+		if colorLetters then
+			symbol = ns.GetMoneyColor(coin.colorKey) .. symbol .. "|r"
+		end
+		parts[#parts + 1] = digits .. symbol
+	end
+	return table.concat(parts, " ")
+end
+
+--[[
     Cross-realm members read "Name-Realm" in some APIs (GetMasterLootCandidate)
     and "Name" in others (UnitName), so every name comparison goes through
     ns:NormalizePlayerName. A WoW Forever name has no dash and passes whole.
@@ -326,17 +386,24 @@ local function StripRealmSuffix(fullName)
 end
 
 --[[
-    Lowercases A to Z only. The result is sent to other players (a raid roll's
-    claim), so it must be the same bytes on every computer, and strlower can
-    change the first byte of a Cyrillic or accented letter on some of them.
+    Lowercases A to Z only, for matching names and other text. string.lower can
+    change the first byte of a Cyrillic, Korean or accented letter on some
+    computers, so both sides of a comparison go through here.
 ]]
+---@param text string
+---@return string
+function ns.LowerAtoZ(text)
+	return (string.gsub(text, "[A-Z]", string.lower))
+end
+
+-- The result is sent to other players (a raid roll's claim), so it must be the same bytes on every computer.
 ---@param playerName string
 ---@return string|nil
 function ns:NormalizePlayerName(playerName)
 	if not playerName or playerName == "" then
 		return nil
 	end
-	return (string.gsub(StripRealmSuffix(playerName), "[A-Z]", string.lower))
+	return ns.LowerAtoZ(StripRealmSuffix(playerName))
 end
 
 -- nil once the roster no longer holds them.
@@ -426,7 +493,8 @@ function ns:FormatPlayerName(playerName)
 		return ""
 	end
 	local baseName = string.match(playerName, "^([^%-]+)") or playerName
-	return (string.gsub(baseName, "%S+", function(word)
+	-- Split on a plain space: on some computers %S breaks a word at the second byte of "à".
+	return (string.gsub(baseName, "[^ ]+", function(word)
 		return ns:CapitalizeFirstLetter(word)
 	end))
 end

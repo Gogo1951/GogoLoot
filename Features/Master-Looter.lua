@@ -281,7 +281,7 @@ local function IsNonSelfDestination(targetPlayerName)
 	if not targetPlayerName then
 		return false
 	end
-	local targetLower = strlower(targetPlayerName)
+	local targetLower = ns.LowerAtoZ(targetPlayerName)
 	return targetLower ~= "self" and targetLower ~= "player"
 end
 

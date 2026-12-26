@@ -49,15 +49,6 @@ local function Changed()
 end
 
 --------------------------------------------------------------------------------
--- Secret Values
---------------------------------------------------------------------------------
-
--- WoW Forever can hand chat over as a secret value in instances; a secret string can't be matched.
-local IsSecretValue = issecretvalue or function()
-	return false
-end
-
---------------------------------------------------------------------------------
 -- Group Roster
 --------------------------------------------------------------------------------
 
@@ -914,7 +905,7 @@ end
 -- "pass" in group chat, in English or the client's own word, drops the player out of Hasn't rolled.
 local PASS_WORDS = { ["pass"] = true }
 if type(PASS) == "string" then
-	PASS_WORDS[string.lower(PASS)] = true
+	PASS_WORDS[ns.LowerAtoZ(PASS)] = true
 end
 
 -- GogoLoot's own lines are skipped: that caller's add-on messages carry the roll and its rulings.
@@ -922,26 +913,30 @@ local function IsRollCall(event, message)
 	if not string.find(message, "|Hitem:", 1, true) then
 		return false
 	end
-	if string.find(message, " // " .. L["ADDON_TITLE"], 1, true) then
+	if string.find(message, " // " .. L["ADDON_SHORT_NAME"], 1, true) then
 		return false
 	end
 	if event == "CHAT_MSG_RAID_WARNING" then
 		return true
 	end
-	local lowered = string.lower(message)
+	local lowered = ns.LowerAtoZ(message)
 	return string.find(lowered, "roll", 1, true) ~= nil
-		or string.find(lowered, string.lower(L["LOOT_TRACKER_ROLL_WORD"]), 1, true) ~= nil
+		or string.find(lowered, ns.LowerAtoZ(L["LOOT_TRACKER_ROLL_WORD"]), 1, true) ~= nil
 end
 
 local function OnGroupChat(event, message, author)
-	if not ns.db.profile.lootMaster or type(message) ~= "string" or IsSecretValue(message) then
+	-- WoW Forever can hand chat over as a secret value in instances: it can't be matched or compared.
+	if ns.IsSecretValue(message) or ns.IsSecretValue(author) then
+		return
+	end
+	if not ns.db.profile.lootMaster or type(message) ~= "string" then
 		return
 	end
 	local authorKey = ns:NormalizePlayerName(author)
 	local playerKey = ns:NormalizePlayerName(ns:GetCleanUnitName("player"))
 	local session = ns.currentRoll
 
-	local trimmed = string.lower(string.match(message, "^%s*(.-)%s*$") or "")
+	local trimmed = ns.LowerAtoZ(string.match(message, "^[ \t\r\n]*(.-)[ \t\r\n]*$") or "")
 	if PASS_WORDS[trimmed] then
 		if session and session.open and authorKey and (not session.eligible or session.eligible[authorKey]) then
 			session.passes[authorKey] = true
@@ -1128,6 +1123,10 @@ function RECEIVERS.CANCEL(_, id)
 end
 
 local function OnChatMsgAddon(prefix, message, _, sender)
+	-- A secret value can't be compared, so it's checked for before anything is.
+	if ns.IsSecretValue(prefix) or ns.IsSecretValue(message) or ns.IsSecretValue(sender) then
+		return
+	end
 	if prefix ~= ns.ADDON_MESSAGE_PREFIX or type(message) ~= "string" or not ns.db.profile.lootMaster then
 		return
 	end

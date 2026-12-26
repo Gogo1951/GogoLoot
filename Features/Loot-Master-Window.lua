@@ -178,9 +178,11 @@ local function EntryClock(entry)
 	end
 	local share = math.min(1, left / ns.TRADE_WINDOW_SECONDS)
 	if left < ns.TRADE_RED_SECONDS then
-		return Colored("OFF", ns.FormatClock(left)), share, 0.8, 0.2, 0.2, 0.25
+		local r, g, b = ns.GetColorRGB("OFF")
+		return Colored("OFF", ns.FormatClock(left)), share, r, g, b, 0.25
 	elseif left < ns.TRADE_YELLOW_SECONDS then
-		return Colored("TITLE", ns.FormatClock(left)), share, 1, 0.82, 0, 0.15
+		local r, g, b = ns.GetColorRGB("TITLE")
+		return Colored("TITLE", ns.FormatClock(left)), share, r, g, b, 0.15
 	end
 	return ns.FormatClock(left), share, 1, 1, 1, 0.06
 end
@@ -626,7 +628,7 @@ local function BuildDisqualifyDialog()
 	dialog:Hide()
 	table.insert(UISpecialFrames, "GogoLootDisqualifyDialog")
 	if type(dialog.TitleText) == "table" then
-		dialog.TitleText:SetText(L["LOOT_MASTER_DISQUALIFY_TITLE"])
+		dialog.TitleText:SetText(ns.MenuKit.WindowTitle(L["LOOT_MASTER_DISQUALIFY_TITLE"]))
 	end
 
 	dialog.body = dialog:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
@@ -769,12 +771,12 @@ local function RefreshFloorLoot()
 	local list = panel.list
 	list:Begin()
 
-	local needle = string.lower(floorFilter)
+	local needle = ns.LowerAtoZ(floorFilter)
 	local groups, order = {}, {}
 	for _, itemId in ipairs(ns:GetFloorLoot()) do
 		local name, itemLink = C_Item.GetItemInfo(itemId)
 		local shown = needle == ""
-			or (name and string.find(string.lower(name), needle, 1, true))
+			or (name and string.find(ns.LowerAtoZ(name), needle, 1, true))
 			or string.find(tostring(itemId), needle, 1, true)
 		if shown then
 			local kind = ItemKind(itemId)

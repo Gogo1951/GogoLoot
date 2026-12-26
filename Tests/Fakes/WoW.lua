@@ -571,7 +571,7 @@ function Fake.newEnvironment()
 		return "Test Realm"
 	end
 	env.GetInstanceInfo = function()
-		return "Test", state.instanceType or "raid"
+		return "Test", state.instanceType or "raid", nil, nil, nil, nil, nil, state.instanceID or 9999
 	end
 	env.GetLootMethod = nil
 	env.C_PartyInfo = {

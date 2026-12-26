@@ -682,7 +682,7 @@ end
 ---@param text string
 ---@return number|nil
 function ns:ResolveFloorLootInput(text)
-	text = string.match(text or "", "^%s*(.-)%s*$")
+	text = string.match(text or "", "^[ \t\r\n]*(.-)[ \t\r\n]*$")
 	if text == "" then
 		return nil
 	end
@@ -694,9 +694,9 @@ function ns:ResolveFloorLootInput(text)
 	if asNumber then
 		return asNumber
 	end
-	local needle = string.lower(text)
+	local needle = ns.LowerAtoZ(text)
 	for _, choice in ipairs(ns:GetFloorLootChoices()) do
-		if string.find(string.lower(choice.name), needle, 1, true) then
+		if string.find(ns.LowerAtoZ(choice.name), needle, 1, true) then
 			return choice.itemId
 		end
 	end
@@ -704,39 +704,39 @@ function ns:ResolveFloorLootInput(text)
 end
 
 -- Picked up in this instance: forgotten when a different instance starts.
-local function CurrentInstanceName()
-	local instanceName, instanceType = GetInstanceInfo()
+local function CurrentInstanceID()
+	local _, instanceType, _, _, _, _, _, instanceID = GetInstanceInfo()
 	if instanceType == "raid" or instanceType == "party" then
-		return instanceName
+		return instanceID
 	end
 	return nil
 end
 
-local function OnLootMessage(message)
+local function OnChatMsgLoot(message)
 	if not ns.db or not ns.db.profile.lootMaster then
 		return
 	end
-	local instanceName = CurrentInstanceName()
-	if not instanceName then
+	local instanceID = CurrentInstanceID()
+	if not instanceID then
 		return
 	end
 	local itemLink = ns.ParseOwnLootMessage(message)
 	local itemId = ItemIdFromLink(itemLink)
 	if itemId then
-		if ns.db.char.pickedUpInstance ~= instanceName then
-			ns.db.char.pickedUpInstance = instanceName
+		if ns.db.char.pickedUpInstance ~= instanceID then
+			ns.db.char.pickedUpInstance = instanceID
 			wipe(ns.db.char.pickedUp)
 		end
 		ns.db.char.pickedUp[itemId] = true
 	end
 end
 
-ns:RegisterModuleEvent("CHAT_MSG_LOOT", OnLootMessage)
+ns:RegisterModuleEvent("CHAT_MSG_LOOT", OnChatMsgLoot)
 
 -- Empty Floor Loot When I Leave the Raid.
 local wasInRaid = false
 
-local function OnRosterUpdate()
+local function OnGroupRosterUpdate()
 	if not ns.db then
 		return
 	end
@@ -748,7 +748,7 @@ local function OnRosterUpdate()
 	wasInRaid = inRaid
 end
 
-ns:RegisterModuleEvent("GROUP_ROSTER_UPDATE", OnRosterUpdate)
+ns:RegisterModuleEvent("GROUP_ROSTER_UPDATE", OnGroupRosterUpdate)
 
 --------------------------------------------------------------------------------
 -- Master Looter: Items Still on the Corpse
@@ -870,7 +870,6 @@ local function EntriesWonBy(partnerKey)
 	return won
 end
 
----@return number|nil
 -- The trade window shows an item a moment after it goes in, so used slots are remembered, not read back.
 local claimedTradeSlots = {}
 
@@ -1044,7 +1043,7 @@ local function AddBagTooltipLines(tooltip, bagIndex, slotIndex)
 		return
 	end
 	tooltip:AddLine(" ")
-	ns:AddTooltipLine(tooltip, L["ADDON_TITLE"], "TITLE")
+	ns:AddTooltipHeader(tooltip, L["TAB_LOOT_MASTER"])
 	if entry.boss then
 		ns:AddTooltipLine(tooltip, L["LOOT_MASTER_LOOTED_FROM"]:format(entry.boss), "HELP", true)
 	end

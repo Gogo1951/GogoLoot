@@ -11,7 +11,7 @@ local function LootMasterOff()
 	return not ns.db.profile.lootMaster
 end
 
-local EXAMPLE_PLAYER = "Aero"
+local EXAMPLE_PLAYER = ns.SAMPLE_NAMES.DRUID
 local EXAMPLE_ITEM_QUALITY = 4
 local EXAMPLE_REPEAT_ROLL = 92
 
@@ -41,13 +41,8 @@ local function Toggle(key, name, desc, order)
 		width = "full",
 		order = order,
 		hidden = LootMasterOff,
-		get = function()
-			return ns.db.profile[key]
-		end,
-		set = function(_, value)
-			ns.db.profile[key] = value
-			ns.RefreshLootWindows()
-		end,
+		get = Kit.Get("profile", key),
+		set = Kit.Set("profile", key, ns.RefreshLootWindows),
 	}
 end
 
@@ -62,12 +57,8 @@ local function Select(key, values, sorting, desc)
 		desc = desc,
 		values = values,
 		sorting = sorting,
-		get = function()
-			return ns.db.profile[key]
-		end,
-		set = function(_, value)
-			ns.db.profile[key] = value
-		end,
+		get = Kit.Get("profile", key),
+		set = Kit.Set("profile", key),
 	}
 end
 
@@ -89,16 +80,13 @@ function ns.LootMasterSwitch()
 		type = "toggle",
 		name = L["LOOT_MASTER_ENABLE"],
 		desc = L["LOOT_MASTER_ENABLE_DESCRIPTION"],
-		get = function()
-			return ns.db.profile.lootMaster
-		end,
-		set = function(_, value)
-			ns.db.profile.lootMaster = value
+		get = Kit.Get("profile", "lootMaster"),
+		set = Kit.Set("profile", "lootMaster", function(value)
 			if value then
 				ns:ScanTradableLoot()
 			end
 			ns.RefreshLootWindows()
-		end,
+		end),
 	}
 end
 
@@ -128,12 +116,8 @@ function ns.BuildLootMasterOptions()
 		type = "toggle",
 		name = L["LOOT_MASTER_TRADE_WARN"],
 		desc = L["LOOT_MASTER_TRADE_WARN_DESCRIPTION"],
-		get = function()
-			return ns.db.profile.tradeWarnLow
-		end,
-		set = function(_, value)
-			ns.db.profile.tradeWarnLow = value
-		end,
+		get = Kit.Get("profile", "tradeWarnLow"),
+		set = Kit.Set("profile", "tradeWarnLow"),
 	}, {
 		control = Select("tradeWarnMinutes", warnValues, warnSorting, L["LOOT_MASTER_TRADE_WARN_WHEN"]),
 	})
@@ -268,6 +252,15 @@ function ns.BuildLootMasterOptions()
 				LootMasterOff,
 				L["LOOT_TRACKER_KEEP_DROPS"],
 				Select("dropsKeepRaids", keepValues, keepSorting, L["LOOT_TRACKER_KEEP_DROPS_DESCRIPTION"])
+			),
+			resetPositionRow = Kit.ResetRow(
+				64,
+				LootMasterOff,
+				L["LOOT_TOASTS_RESET"],
+				L["LOOT_WINDOWS_RESET_DESCRIPTION"],
+				ns.AreLootWindowsCentered,
+				ns.ResetLootWindowPositions,
+				L["LOOT_WINDOWS_RESET_CONFIRM"]
 			),
 			spacerBeforeOpen = Kit.Spacer(70, LootMasterOff),
 			openRow = Kit.Row(71, LootMasterOff, {

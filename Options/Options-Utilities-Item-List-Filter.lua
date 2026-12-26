@@ -122,16 +122,19 @@ end
 ns.SetItemListFilter = SetListFilter
 
 --[[
-    Case-folds text for a filter match. string.lower knows ASCII only, so a
-    Russian or German player typing in lower case would miss a name that starts
-    with a capital. The two-byte UTF-8 capitals of the client's Latin and
-    Cyrillic locales are folded here too: Latin-1 À to Þ (not ×, which has no
-    lower case), Cyrillic А to Я, and Ё. Korean and Chinese have no case.
+    Case-folds text for a filter match. Only A to Z goes through string.lower:
+    on some computers it also changes bytes over 127, the first byte of a
+    Cyrillic or accented letter among them, and the folds below would then find
+    nothing to fold. They cover the two-byte UTF-8 capitals of the client's
+    Latin and Cyrillic locales, so a Russian or German player typing in lower
+    case still finds a name that starts with a capital: Latin-1 À to Þ (not ×,
+    which has no lower case), Cyrillic А to Я, and Ё. Korean and Chinese have
+    no case.
 ]]
 ---@param text string
 ---@return string
 local function FoldCase(text)
-	local folded = string.lower(text)
+	local folded = string.gsub(text, "[A-Z]", string.lower)
 	folded = string.gsub(folded, "\195([\128-\158])", function(secondByte)
 		if secondByte == "\151" then
 			return nil
@@ -148,12 +151,12 @@ local function FoldCase(text)
 	return folded
 end
 
--- Trimmed and case-folded; "" matches every row.
+-- Trimmed and case-folded; "" matches every row. The trim names its bytes, since %s can also match the second byte of "à".
 ---@param registryName string
 ---@return string
 local function GetFilterNeedle(registryName)
 	local text = listFilters[registryName] or ""
-	return FoldCase((string.gsub(string.gsub(text, "^%s+", ""), "%s+$", "")))
+	return FoldCase((string.gsub(string.gsub(text, "^[ \t\r\n]+", ""), "[ \t\r\n]+$", "")))
 end
 
 -- Kind filter, keyed by header text, so it needs no translating.
