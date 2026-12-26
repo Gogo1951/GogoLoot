@@ -52,8 +52,8 @@ Sample Messages
 
 <img width="800" src="https://github.com/user-attachments/assets/2463f74c-084a-46de-8ae9-c6aea3ffe9c0" />
 
-* **See Every Drop** // Each item and coin you loot pops up on screen, so nothing slips past while Speedy Loot skips the window.
-* **Your Group's Loot Too** // See what your party or raid picks up, who looted it, and the roll that won it.
+* **Skip the Wall of Text** // What you looted pops up on screen, instead of a chat line for every Linen Cloth your group picks up.
+* **Your Group's Good Stuff** // See the quest items and Uncommon or better gear your group picks up, who looted it, and the roll that won it.
 * **Show What Matters** // Pick which loot gets a toast, by type and quality, for you and your group.
 * **Off Until You Want It** // New and off to start. Turn it on and tell us what you think!
 
