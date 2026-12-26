@@ -66,7 +66,7 @@ L["MESSAGE_ITEM_IGNORED_RAID"] =
 L["MESSAGE_ITEM_IGNORED_UNIQUE"] =
 	"%s kann einen einzigartigen Gegenstand enthalten, daher überlässt Automatisches Öffnen dir das Öffnen."
 -- A pickup the server refused after Speedy Loot had already closed the loot. %s is the client's own reason, such as "Inventory is full.", and leads, since it brings its own closing punctuation.
-L["MESSAGE_LOOT_LEFT_ON_CORPSE"] = "%s Ein Teil der Beute ist an der Leiche liegen geblieben."
+L["MESSAGE_LOOT_LEFT_ON_CORPSE"] = "%s Ein Teil der Beute ist liegen geblieben."
 
 -- The Openables List's Add Item refusing gear or a bag. Argument: the item's link, or its ID while uncached.
 L["MESSAGE_ITEM_NOT_OPENABLE"] = "%s würde angelegt statt geöffnet, daher kann es nicht in die Behälterliste."
@@ -159,7 +159,7 @@ L["TAB_ROLL_MACRO"] = "Würfelmakro"
 L["TAB_SANITY_CHECK"] = "Plausibilitätsprüfung für Würfe"
 -- A child panel of Automated Rolls, holding the switch for the Automated Roll Preview on item tooltips.
 L["TAB_TOOLTIP_ROLL_PREVIEW"] = "Tooltip-Vorschau für Automatisches Würfeln"
--- The panel after Roll Macro, for the Loot Master and Loot Tracker windows; also the Loot Master window's title.
+-- The panel after Roll Macro, for the Loot Master and Loot Tracker windows; also the Loot Master window's title, and the header over its lines on a bag item's tooltip.
 L["TAB_LOOT_MASTER"] = "Beutemeister"
 
 --------------------------------------------------------------------------------
@@ -225,6 +225,8 @@ L["MENU_ROLL_AUDIT_EMPTY"] = "Noch keine Würfe in dieser Instanz."
 ]]
 L["MENU_ROLLS_OVERRIDES_NOTE"] = "%s und %s gelten weiterhin."
 L["MENU_ROLLS_OVERRIDE_NOTE"] = "%s gelten weiterhin."
+-- In their place while the flyout's roll is Manual and Enable Global Item Overrides is on. Argument: TAB_ITEM_OVERRIDES.
+L["MENU_ROLLS_MANUAL_NOTE"] = "Nur für %s wird weiterhin gewürfelt."
 L["MENU_ON"] = "An"
 L["MENU_OFF"] = "Aus"
 L["MENU_MORE_FEATURES"] = "Weitere Funktionen"
@@ -287,7 +289,7 @@ L["ITEM_LIST_EMPTY_REFILLS"] =
 -- The header over what the player just added to an item list, at its top until they filter it or close the window.
 L["ITEM_LIST_NEW"] = "Neu"
 
--- The kind filter beside every item list's search box: its first choice (the rest are the list's headers) and its tooltip.
+-- The kind filter beside every item list's filter box: its first choice (the rest are the list's headers) and its tooltip.
 L["ITEM_LIST_KIND_ALL"] = "Alle Gegenstandsarten anzeigen"
 L["ITEM_LIST_KIND_DESCRIPTION"] = "Zeigt jeden Gegenstand der Liste oder nur die Gegenstände einer Art."
 
@@ -309,7 +311,7 @@ L["LOADING_ITEM"] = "Lädt ID: %d"
 
 -- Appended to the Automated Rolls description.
 L["SAFETY_SKIP_NOTE"] =
-	'Auf Rezepte, Bücher, Reittiere, Haustiere und legendäre Gegenstände wird nie gewürfelt, auf Questgegenstände nur, wenn sie in den globalen Gegenstandsausnahmen stehen, und auf beim Aufheben gebundene Gegenstände nur, wenn sie in den globalen Gegenstandsausnahmen stehen oder "Beim Aufheben gebunden einschließen" an ist.'
+	'Rezepte, Bücher, Reittiere, Haustiere und legendäre Gegenstände bleiben immer für dich liegen. Questgegenstände auch, außer sie stehen in den globalen Gegenstandsausnahmen. Beim Aufheben gebundene Gegenstände brauchen diese Liste oder "Beim Aufheben gebunden einschließen".'
 
 -- The Automated Master Looting variant: quest items are a toggle there, so they are not on this list.
 L["SAFETY_SKIP_NOTE_MASTER_LOOTER"] =
@@ -329,7 +331,7 @@ L["SAMPLE_EXAMPLE"] = "Beispiel"
 -- The tooltip on every sound row's speaker icon, which plays the row's sound.
 L["OPTIONS_SOUND_PREVIEW_DESCRIPTION"] = "Spielt diesen Ton jetzt ab, ob er eingeschaltet ist oder nicht."
 
--- The button on a Reset row: Character Overrides' Reset to Class Defaults and the Loot Toasts position reset.
+-- The button on a Reset row: Character Overrides' Reset to Class Defaults, and the Loot Toasts and Loot Master position resets.
 L["OPTIONS_RESET"] = "Zurücksetzen"
 
 --------------------------------------------------------------------------------
@@ -356,7 +358,7 @@ L["OPTIONS_FEATURES_HEADER"] = "Funktionen"
 --------------------------------------------------------------------------------
 
 L["SPEEDY_LOOT_DESCRIPTION"] =
-	"Nimmt alles von einer Leiche, sobald du sie öffnest, damit du nie auf das Beutefenster warten musst."
+	"Nimmt die Beute von einer Leiche, sobald du sie öffnest, damit du nur selten auf das Beutefenster warten musst. Beim Aufheben gebundene Gegenstände bleiben im Fenster, damit du sie selbst nimmst."
 L["SPEEDY_LOOT_ENABLE"] = "Blitz-Plündern aktivieren"
 --[[
     Shift is the game's default Auto Loot key; holding it shows the loot window
@@ -364,7 +366,7 @@ L["SPEEDY_LOOT_ENABLE"] = "Blitz-Plündern aktivieren"
     for Master Looter.
 ]]
 L["SPEEDY_LOOT_SWITCH_DESCRIPTION"] =
-	"Leert jede Leiche, sobald du sie öffnest, ohne das Beutefenster zu zeigen. Halte beim Plündern Umschalt gedrückt, um stattdessen das Fenster zu sehen. Schaltet die Spieleinstellung %s ein und pausiert, solange du %s bist."
+	"Leert jede Leiche, sobald du sie öffnest, ohne das Beutefenster zu zeigen. Ein beim Aufheben gebundener Gegenstand bleibt im Fenster, damit du ihn selbst nimmst. Halte beim Plündern Umschalt gedrückt, um stattdessen das Fenster zu sehen. Schaltet die Spieleinstellung %s ein und pausiert, solange du %s bist."
 
 --------------------------------------------------------------------------------
 -- Options: Roll Macro
@@ -895,6 +897,7 @@ L["LOOT_TOASTS_OUTLINE_MONOCHROME_OUTLINE"] = "Einfarbige Kontur"
 L["LOOT_TOASTS_POSITION"] = "Hinweisposition"
 L["LOOT_TOASTS_UNLOCK"] = "Position entsperren"
 L["LOOT_TOASTS_LOCK"] = "Position sperren"
+-- Also captions the Loot Master panel's reset of its two windows (LOOT_WINDOWS_RESET_*).
 L["LOOT_TOASTS_RESET"] = "Position zurücksetzen"
 L["LOOT_TOASTS_RESET_CONFIRM"] = "Die Beutehinweise an ihre Standardposition zurücksetzen?"
 L["LOOT_TOASTS_LOCK_DESCRIPTION"] = "Zeigt oder verbirgt den Griff, mit dem du die Hinweise an eine neue Stelle ziehst."
@@ -1183,7 +1186,7 @@ L["LOOT_MASTER_EMPTY"] =
 	"Noch nichts zu vergeben. Handelbare Beute, die du aufhebst, landet von selbst hier; mit Alt + Linksklick fügst du jeden anderen Taschengegenstand hinzu."
 -- The line beside the Roll List's buttons.
 L["LOOT_MASTER_STATE_PAUSED"] = "Pausiert."
-L["LOOT_MASTER_STATE_ROLL_ALL"] = "Alle auswürfeln: noch %d."
+L["LOOT_MASTER_STATE_ROLL_ALL"] = "Noch %d bei Alle auswürfeln."
 L["LOOT_MASTER_STATE_ONE_AT_A_TIME"] = "Ein Wurf nach dem anderen."
 L["LOOT_MASTER_STATE_WAITING"] = "%d noch nicht ausgewürfelt."
 -- The foot of the Roll List. Arguments: how many items, then the time left on the soonest trade clock.
@@ -1197,7 +1200,8 @@ L["LOOT_MASTER_DISQUALIFY_TITLE"] = "Wurf disqualifizieren"
 L["LOOT_MASTER_DISQUALIFY_BODY"] =
 	"Den Wurf von %s (%d) für %s aus der Wertung nehmen? Du kannst ihn später wiederherstellen."
 L["LOOT_MASTER_DISQUALIFY_REASON"] = "Grund"
-L["LOOT_MASTER_DISQUALIFY_TELLS"] = "GogoLoot sagt der Gruppe:"
+-- Heads the preview of the line the group will get.
+L["LOOT_MASTER_DISQUALIFY_TELLS"] = "GogoLoot sagt der Gruppe"
 -- Argument: the item.
 L["LOOT_MASTER_VOID_CONFIRM"] = "Alle Würfe auf %s verwerfen und erneut zum Würfeln aufrufen?"
 
@@ -1334,6 +1338,9 @@ L["LOOT_MASTER_ENABLE_DESCRIPTION"] =
 	"Verfolgt die Beute, die du noch handeln kannst, und ruft zum Würfeln darum auf. Ist das aus, öffnen sich Beutemeister und Beuteverfolgung nie, und kein Wurf wird gelesen."
 L["LOOT_MASTER_OPEN"] = "Beutemeister öffnen"
 L["LOOT_TRACKER_OPEN"] = "Beuteverfolgung öffnen"
+L["LOOT_WINDOWS_RESET_CONFIRM"] = "Beutemeister und Beuteverfolgung wieder in die Bildschirmmitte setzen?"
+L["LOOT_WINDOWS_RESET_DESCRIPTION"] =
+	"Setzt die Fenster Beutemeister und Beuteverfolgung wieder in die Bildschirmmitte."
 -- A dropdown choice. Argument: the number.
 L["LOOT_MASTER_SECONDS"] = "%d Sekunden"
 L["LOOT_MASTER_MINUTES"] = "%d Minuten"

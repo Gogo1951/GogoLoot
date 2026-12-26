@@ -8,9 +8,10 @@ Speedy auto loot empties corpses without the loot window, auto rolls Need, Greed
 
 <img width="800" alt="README-Infographic-Speedy-Loot" src="https://github.com/user-attachments/assets/ab4966d3-7251-4737-a256-e3ec2646489f" />
 
-* **Corpses Empty Instantly** // Everything lands in your bags the moment you open a corpse, with no loot window in the way.
+* **Corpses Empty Instantly** // Loot lands in your bags the moment you open a corpse, with no window in the way.
 * **Peek When You Want** // Hold Shift as you loot to see the window like always.
 * **Hear the Good Stuff** // A chime plays when something worth a look drops, so it never slips by unseen.
+* **Safety First** // Bind on Pickup drops wait on the corpse for you, so nothing binds by accident.
 * **Your Call** // Switch it off and looting works the way it always has.
 
 ### Automated Rolls
@@ -51,8 +52,8 @@ Sample Messages
 
 <img width="800" alt="README-Infographic-Loot-Toasts" src="https://github.com/user-attachments/assets/e526950f-9ecd-494d-bced-ef4144430e98" />
 
-* **See Every Drop** // Each item and coin you loot pops up on screen, so nothing slips past while Speedy Loot skips the window.
-* **Your Group's Loot Too** // See what your party or raid picks up, who looted it, and the roll that won it.
+* **Skip the Wall of Text** // What you looted pops up on screen, instead of a chat line for every Linen Cloth your group picks up.
+* **Your Group's Good Stuff** // See the quest items and Uncommon or better gear your group picks up, who looted it, and the roll that won it.
 * **Show What Matters** // Pick which loot gets a toast, by type and quality, for you and your group.
 * **Off Until You Want It** // New and off to start. Turn it on and tell us what you think!
 

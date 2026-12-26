@@ -67,7 +67,7 @@ L["MESSAGE_ITEM_IGNORED_RAID"] =
 L["MESSAGE_ITEM_IGNORED_UNIQUE"] =
 	"%s pode conter um item único, então a Abertura Automática vai deixá-lo para você abrir."
 -- A pickup the server refused after Speedy Loot had already closed the loot. %s is the client's own reason, such as "Inventory is full.", and leads, since it brings its own closing punctuation.
-L["MESSAGE_LOOT_LEFT_ON_CORPSE"] = "%s Parte do saque ficou no corpo."
+L["MESSAGE_LOOT_LEFT_ON_CORPSE"] = "%s Parte do saque ficou para trás."
 
 -- The Openables List's Add Item refusing gear or a bag. Argument: the item's link, or its ID while uncached.
 L["MESSAGE_ITEM_NOT_OPENABLE"] = "%s seria equipado em vez de aberto, então não pode entrar na Lista de Abríveis."
@@ -159,7 +159,7 @@ L["TAB_ROLL_MACRO"] = "Macro de Rolagem"
 L["TAB_SANITY_CHECK"] = "Verificação de Rolagens de Saque"
 -- A child panel of Automated Rolls, holding the switch for the Automated Roll Preview on item tooltips.
 L["TAB_TOOLTIP_ROLL_PREVIEW"] = "Prévia de Rolagens Automáticas nas Dicas"
--- The panel after Roll Macro, for the Loot Master and Loot Tracker windows; also the Loot Master window's title.
+-- The panel after Roll Macro, for the Loot Master and Loot Tracker windows; also the Loot Master window's title, and the header over its lines on a bag item's tooltip.
 L["TAB_LOOT_MASTER"] = "Gerente de Saque"
 
 --------------------------------------------------------------------------------
@@ -225,6 +225,8 @@ L["MENU_ROLL_AUDIT_EMPTY"] = "Nenhuma rolagem nesta instância ainda."
 ]]
 L["MENU_ROLLS_OVERRIDES_NOTE"] = "%s e %s continuam valendo."
 L["MENU_ROLLS_OVERRIDE_NOTE"] = "%s continuam valendo."
+-- In their place while the flyout's roll is Manual and Enable Global Item Overrides is on. Argument: TAB_ITEM_OVERRIDES.
+L["MENU_ROLLS_MANUAL_NOTE"] = "Só %s continuam rolando."
 L["MENU_ON"] = "Ligado"
 L["MENU_OFF"] = "Desligado"
 L["MENU_MORE_FEATURES"] = "Mais Recursos"
@@ -286,7 +288,7 @@ L["ITEM_LIST_EMPTY_REFILLS"] =
 -- The header over what the player just added to an item list, at its top until they filter it or close the window.
 L["ITEM_LIST_NEW"] = "Novos"
 
--- The kind filter beside every item list's search box: its first choice (the rest are the list's headers) and its tooltip.
+-- The kind filter beside every item list's filter box: its first choice (the rest are the list's headers) and its tooltip.
 L["ITEM_LIST_KIND_ALL"] = "Mostrar Todos os Tipos de Itens"
 L["ITEM_LIST_KIND_DESCRIPTION"] = "Mostra todos os itens da lista, ou só os itens de um tipo."
 
@@ -308,7 +310,7 @@ L["LOADING_ITEM"] = "Carregando ID: %d"
 
 -- Appended to the Automated Rolls description.
 L["SAFETY_SKIP_NOTE"] =
-	"Nunca rola em receitas, livros, montarias, mascotes ou lendários, só rola em itens de missão se estiverem em Exceções Globais de Itens, e só rola em itens que se vinculam ao ser recolhidos se estiverem em Exceções Globais de Itens ou Incluir Vinculado ao Recolher estiver ativado."
+	"Receitas, livros, montarias, mascotes e lendários sempre ficam para você. Itens de missão também, a menos que estejam em Exceções Globais de Itens. Itens que se vinculam ao ser recolhidos precisam dessa lista ou de Incluir Vinculado ao Recolher."
 
 -- The Automated Master Looting variant: quest items are a toggle there, so they are not on this list.
 L["SAFETY_SKIP_NOTE_MASTER_LOOTER"] = "Receitas, livros, montarias, mascotes e lendários sempre ficam para você."
@@ -327,7 +329,7 @@ L["SAMPLE_EXAMPLE"] = "Exemplo"
 -- The tooltip on every sound row's speaker icon, which plays the row's sound.
 L["OPTIONS_SOUND_PREVIEW_DESCRIPTION"] = "Toca este som agora, esteja ele ativado ou não."
 
--- The button on a Reset row: Character Overrides' Reset to Class Defaults and the Loot Toasts position reset.
+-- The button on a Reset row: Character Overrides' Reset to Class Defaults, and the Loot Toasts and Loot Master position resets.
 L["OPTIONS_RESET"] = "Redefinir"
 
 --------------------------------------------------------------------------------
@@ -354,7 +356,7 @@ L["OPTIONS_FEATURES_HEADER"] = "Recursos"
 --------------------------------------------------------------------------------
 
 L["SPEEDY_LOOT_DESCRIPTION"] =
-	"Pega tudo de um corpo assim que você o abre, para você nunca esperar pela janela de saque."
+	"Pega o saque de um corpo assim que você o abre, para você raramente esperar pela janela de saque. Itens que se vinculam ao ser recolhidos ficam na janela para você pegar."
 L["SPEEDY_LOOT_ENABLE"] = "Ativar Saque Rápido"
 --[[
     Shift is the game's default Auto Loot key; holding it shows the loot window
@@ -362,7 +364,7 @@ L["SPEEDY_LOOT_ENABLE"] = "Ativar Saque Rápido"
     for Master Looter.
 ]]
 L["SPEEDY_LOOT_SWITCH_DESCRIPTION"] =
-	"Esvazia cada corpo assim que você o abre, sem mostrar a janela de saque. Segure Shift ao saquear para ver a janela. Ativa a opção %s do jogo e fica inativo enquanto você é o %s."
+	"Esvazia cada corpo assim que você o abre, sem mostrar a janela de saque. Um item que se vincula ao ser recolhido fica na janela para você pegar. Segure Shift ao saquear para ver a janela. Ativa a opção %s do jogo e fica inativo enquanto você é o %s."
 
 --------------------------------------------------------------------------------
 -- Options: Roll Macro
@@ -886,6 +888,7 @@ L["LOOT_TOASTS_OUTLINE_MONOCHROME_OUTLINE"] = "Contorno Monocromático"
 L["LOOT_TOASTS_POSITION"] = "Posição dos Avisos"
 L["LOOT_TOASTS_UNLOCK"] = "Destravar Posição"
 L["LOOT_TOASTS_LOCK"] = "Travar Posição"
+-- Also captions the Loot Master panel's reset of its two windows (LOOT_WINDOWS_RESET_*).
 L["LOOT_TOASTS_RESET"] = "Redefinir Posição"
 L["LOOT_TOASTS_RESET_CONFIRM"] = "Levar os avisos de saque de volta à posição padrão?"
 L["LOOT_TOASTS_LOCK_DESCRIPTION"] = "Mostra ou oculta a alça para arrastar os avisos para outro lugar."
@@ -1172,7 +1175,7 @@ L["LOOT_MASTER_EMPTY"] =
 	"Nada para entregar ainda. O saque negociável que você pega aparece aqui sozinho; use Alt + Clique esquerdo em qualquer outro item da bolsa para adicioná-lo."
 -- The line beside the Roll List's buttons.
 L["LOOT_MASTER_STATE_PAUSED"] = "Pausado."
-L["LOOT_MASTER_STATE_ROLL_ALL"] = "Rolar Todos: faltam %d."
+L["LOOT_MASTER_STATE_ROLL_ALL"] = "Rolar Todos ainda tem %d pela frente."
 L["LOOT_MASTER_STATE_ONE_AT_A_TIME"] = "Uma rolagem por vez."
 L["LOOT_MASTER_STATE_WAITING"] = "%d esperando rolagem."
 -- The foot of the Roll List. Arguments: how many items, then the time left on the soonest trade clock.
@@ -1185,7 +1188,8 @@ L["LOOT_MASTER_DISQUALIFY_TITLE"] = "Desqualificar uma Rolagem"
 -- Arguments: the player, their roll, then the item.
 L["LOOT_MASTER_DISQUALIFY_BODY"] = "Tirar a rolagem de %s (%d) da disputa por %s? Você pode restaurá-la depois."
 L["LOOT_MASTER_DISQUALIFY_REASON"] = "Motivo"
-L["LOOT_MASTER_DISQUALIFY_TELLS"] = "O GogoLoot avisa o grupo:"
+-- Heads the preview of the line the group will get.
+L["LOOT_MASTER_DISQUALIFY_TELLS"] = "O GogoLoot Avisa o Grupo"
 -- Argument: the item.
 L["LOOT_MASTER_VOID_CONFIRM"] = "Descartar todas as rolagens em %s e pedir rolagens de novo?"
 
@@ -1265,9 +1269,9 @@ L["LOOT_TRACKER_UNSYNCED_NOTE"] =
 L["LOOT_TRACKER_ON_HOLD"] = "Em espera. Aguarde a chamada para rolar de novo."
 L["LOOT_TRACKER_TIE_BREAK_ROLLS"] = "Rolagens de Desempate"
 -- A finished roll's heading. Arguments: the winner, then the winning roll.
-L["LOOT_TRACKER_WON_WITH"] = "%s ganhou com %d"
+L["LOOT_TRACKER_WON_WITH"] = "%s Ganhou com %d"
 -- The same heading when nobody rolled.
-L["LOOT_TRACKER_NOBODY_ROLLED"] = "Ninguém rolou"
+L["LOOT_TRACKER_NOBODY_ROLLED"] = "Ninguém Rolou"
 L["LOOT_TRACKER_CLOSED"] = "Encerrada"
 -- The sort buttons.
 L["LOOT_TRACKER_SORT_HIGH"] = "Maior"
@@ -1320,6 +1324,8 @@ L["LOOT_MASTER_ENABLE_DESCRIPTION"] =
 	"Acompanha o saque que você ainda pode negociar e pede rolagens nele. Desativado, o Gerente de Saque e o Rastreador de Saque nunca abrem e nenhuma rolagem é lida."
 L["LOOT_MASTER_OPEN"] = "Abrir Gerente de Saque"
 L["LOOT_TRACKER_OPEN"] = "Abrir Rastreador de Saque"
+L["LOOT_WINDOWS_RESET_CONFIRM"] = "Levar o Gerente de Saque e o Rastreador de Saque de volta ao centro da tela?"
+L["LOOT_WINDOWS_RESET_DESCRIPTION"] = "Leva o Gerente de Saque e o Rastreador de Saque de volta ao centro da tela."
 -- A dropdown choice. Argument: the number.
 L["LOOT_MASTER_SECONDS"] = "%d Segundos"
 L["LOOT_MASTER_MINUTES"] = "%d Minutos"

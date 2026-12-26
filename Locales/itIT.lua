@@ -66,7 +66,7 @@ L["MESSAGE_ITEM_IGNORED_RAID"] =
 L["MESSAGE_ITEM_IGNORED_UNIQUE"] =
 	"%s può contenere un oggetto unico, quindi Apertura automatica lascerà che sia tu ad aprirlo."
 -- A pickup the server refused after Speedy Loot had already closed the loot. %s is the client's own reason, such as "Inventory is full.", and leads, since it brings its own closing punctuation.
-L["MESSAGE_LOOT_LEFT_ON_CORPSE"] = "%s Parte del bottino è rimasta sul cadavere."
+L["MESSAGE_LOOT_LEFT_ON_CORPSE"] = "%s Parte del bottino è rimasta indietro."
 
 -- The Openables List's Add Item refusing gear or a bag. Argument: the item's link, or its ID while uncached.
 L["MESSAGE_ITEM_NOT_OPENABLE"] =
@@ -159,7 +159,7 @@ L["TAB_ROLL_MACRO"] = "Macro dei tiri"
 L["TAB_SANITY_CHECK"] = "Verifica dei tiri sul bottino"
 -- A child panel of Automated Rolls, holding the switch for the Automated Roll Preview on item tooltips.
 L["TAB_TOOLTIP_ROLL_PREVIEW"] = "Anteprima dei Tiri automatici nei tooltip"
--- The panel after Roll Macro, for the Loot Master and Loot Tracker windows; also the Loot Master window's title.
+-- The panel after Roll Macro, for the Loot Master and Loot Tracker windows; also the Loot Master window's title, and the header over its lines on a bag item's tooltip.
 L["TAB_LOOT_MASTER"] = "Gestore del bottino"
 
 --------------------------------------------------------------------------------
@@ -225,6 +225,8 @@ L["MENU_ROLL_AUDIT_EMPTY"] = "Ancora nessun tiro in questa istanza."
 ]]
 L["MENU_ROLLS_OVERRIDES_NOTE"] = "%s e %s restano valide."
 L["MENU_ROLLS_OVERRIDE_NOTE"] = "%s restano valide."
+-- In their place while the flyout's roll is Manual and Enable Global Item Overrides is on. Argument: TAB_ITEM_OVERRIDES.
+L["MENU_ROLLS_MANUAL_NOTE"] = "Solo %s continuano a tirare."
 L["MENU_ON"] = "Attivo"
 L["MENU_OFF"] = "Disattivo"
 L["MENU_MORE_FEATURES"] = "Altre funzionalità"
@@ -286,7 +288,7 @@ L["ITEM_LIST_EMPTY_REFILLS"] =
 -- The header over what the player just added to an item list, at its top until they filter it or close the window.
 L["ITEM_LIST_NEW"] = "Nuovi"
 
--- The kind filter beside every item list's search box: its first choice (the rest are the list's headers) and its tooltip.
+-- The kind filter beside every item list's filter box: its first choice (the rest are the list's headers) and its tooltip.
 L["ITEM_LIST_KIND_ALL"] = "Mostra tutti i tipi di oggetti"
 L["ITEM_LIST_KIND_DESCRIPTION"] = "Mostra tutti gli oggetti dell'elenco, o solo quelli di un tipo."
 
@@ -308,7 +310,7 @@ L["LOADING_ITEM"] = "Caricamento ID: %d"
 
 -- Appended to the Automated Rolls description.
 L["SAFETY_SKIP_NOTE"] =
-	"Non tira mai su ricette, libri, cavalcature, mascotte o leggendari, tira sugli oggetti di missione solo se sono in Eccezioni globali per oggetto, e sugli oggetti Si vincola alla raccolta solo se sono in Eccezioni globali per oggetto o se Includi Si vincola alla raccolta è attivo."
+	"Ricette, libri, cavalcature, mascotte e leggendari restano sempre a te. Anche gli oggetti di missione, a meno che non siano in Eccezioni globali per oggetto. Gli oggetti Si vincola alla raccolta richiedono quella lista o Includi Si vincola alla raccolta."
 
 -- The Automated Master Looting variant: quest items are a toggle there, so they are not on this list.
 L["SAFETY_SKIP_NOTE_MASTER_LOOTER"] = "Ricette, libri, cavalcature, mascotte e leggendari restano sempre a te."
@@ -327,7 +329,7 @@ L["SAMPLE_EXAMPLE"] = "Esempio"
 -- The tooltip on every sound row's speaker icon, which plays the row's sound.
 L["OPTIONS_SOUND_PREVIEW_DESCRIPTION"] = "Riproduce subito questo suono, che sia attivo o no."
 
--- The button on a Reset row: Character Overrides' Reset to Class Defaults and the Loot Toasts position reset.
+-- The button on a Reset row: Character Overrides' Reset to Class Defaults, and the Loot Toasts and Loot Master position resets.
 L["OPTIONS_RESET"] = "Ripristina"
 
 --------------------------------------------------------------------------------
@@ -353,7 +355,7 @@ L["OPTIONS_FEATURES_HEADER"] = "Funzioni"
 --------------------------------------------------------------------------------
 
 L["SPEEDY_LOOT_DESCRIPTION"] =
-	"Prende tutto da un cadavere appena lo apri, così non aspetti mai la finestra del bottino."
+	"Prende il bottino da un cadavere appena lo apri, così aspetti di rado la finestra del bottino. Gli oggetti Si vincola alla raccolta restano nella finestra perché li prenda tu."
 L["SPEEDY_LOOT_ENABLE"] = "Attiva Bottino rapido"
 --[[
     Shift is the game's default Auto Loot key; holding it shows the loot window
@@ -361,7 +363,7 @@ L["SPEEDY_LOOT_ENABLE"] = "Attiva Bottino rapido"
     for Master Looter.
 ]]
 L["SPEEDY_LOOT_SWITCH_DESCRIPTION"] =
-	"Svuota ogni cadavere appena lo apri, senza mostrare la finestra del bottino. Tieni premuto Maiusc mentre raccogli per vedere invece la finestra. Attiva l'opzione %s del gioco e si fa da parte mentre sei %s."
+	"Svuota ogni cadavere appena lo apri, senza mostrare la finestra del bottino. Un oggetto Si vincola alla raccolta resta nella finestra perché lo prenda tu. Tieni premuto Maiusc mentre raccogli per vedere invece la finestra. Attiva l'opzione %s del gioco e si fa da parte mentre sei %s."
 
 --------------------------------------------------------------------------------
 -- Options: Roll Macro
@@ -891,6 +893,7 @@ L["LOOT_TOASTS_OUTLINE_MONOCHROME_OUTLINE"] = "Contorno monocromatico"
 L["LOOT_TOASTS_POSITION"] = "Posizione degli avvisi"
 L["LOOT_TOASTS_UNLOCK"] = "Sblocca posizione"
 L["LOOT_TOASTS_LOCK"] = "Blocca posizione"
+-- Also captions the Loot Master panel's reset of its two windows (LOOT_WINDOWS_RESET_*).
 L["LOOT_TOASTS_RESET"] = "Reimposta posizione"
 L["LOOT_TOASTS_RESET_CONFIRM"] = "Riportare gli avvisi del bottino alla posizione predefinita?"
 L["LOOT_TOASTS_LOCK_DESCRIPTION"] = "Mostra o nasconde la maniglia per trascinare gli avvisi in un nuovo punto."
@@ -1179,7 +1182,7 @@ L["LOOT_MASTER_EMPTY"] =
 	"Ancora niente da consegnare. Il bottino scambiabile che raccogli arriva qui da solo; usa Alt + Clic sinistro su qualsiasi altro oggetto nelle sacche per aggiungerlo."
 -- The line beside the Roll List's buttons.
 L["LOOT_MASTER_STATE_PAUSED"] = "In pausa."
-L["LOOT_MASTER_STATE_ROLL_ALL"] = "Tira tutto: ne mancano %d."
+L["LOOT_MASTER_STATE_ROLL_ALL"] = "Tira tutto ne ha ancora %d."
 L["LOOT_MASTER_STATE_ONE_AT_A_TIME"] = "Un tiro alla volta."
 L["LOOT_MASTER_STATE_WAITING"] = "%d in attesa di un tiro."
 -- The foot of the Roll List. Arguments: how many items, then the time left on the soonest trade clock.
@@ -1192,7 +1195,8 @@ L["LOOT_MASTER_DISQUALIFY_TITLE"] = "Squalifica un tiro"
 -- Arguments: the player, their roll, then the item.
 L["LOOT_MASTER_DISQUALIFY_BODY"] = "Escludere il tiro di %s (%d) dalla corsa per %s? Potrai ripristinarlo in seguito."
 L["LOOT_MASTER_DISQUALIFY_REASON"] = "Motivo"
-L["LOOT_MASTER_DISQUALIFY_TELLS"] = "GogoLoot dice al gruppo:"
+-- Heads the preview of the line the group will get.
+L["LOOT_MASTER_DISQUALIFY_TELLS"] = "GogoLoot dice al gruppo"
 -- Argument: the item.
 L["LOOT_MASTER_VOID_CONFIRM"] = "Scartare tutti i tiri per %s e chiedere di tirare di nuovo?"
 
@@ -1328,6 +1332,8 @@ L["LOOT_MASTER_ENABLE_DESCRIPTION"] =
 	"Tiene traccia del bottino che puoi ancora scambiare e chiede di tirare per assegnarlo. Se è disattivato, Gestore e Monitor del bottino non si aprono mai e nessun tiro viene letto."
 L["LOOT_MASTER_OPEN"] = "Apri Gestore del bottino"
 L["LOOT_TRACKER_OPEN"] = "Apri Monitor del bottino"
+L["LOOT_WINDOWS_RESET_CONFIRM"] = "Riportare Gestore del bottino e Monitor del bottino al centro dello schermo?"
+L["LOOT_WINDOWS_RESET_DESCRIPTION"] = "Riporta Gestore del bottino e Monitor del bottino al centro dello schermo."
 -- A dropdown choice. Argument: the number.
 L["LOOT_MASTER_SECONDS"] = "%d secondi"
 L["LOOT_MASTER_MINUTES"] = "%d minuti"

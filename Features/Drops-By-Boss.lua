@@ -17,18 +17,19 @@ local function Now()
 	return GetServerTime and GetServerTime() or time()
 end
 
--- The trash heading's own key, so a boss named the same in some language can't be mistaken for it.
+-- The trash heading's own key. A boss's key is its encounter ID, a number, so the two never meet.
 local TRASH_KEY = "\1trash"
 
 --------------------------------------------------------------------------------
 -- Records
 --------------------------------------------------------------------------------
 
----@return string|nil
-local function CurrentInstanceName()
-	local instanceName, instanceType = GetInstanceInfo()
+---@return number|nil instanceID
+---@return string|nil instanceName # for display only
+local function CurrentInstance()
+	local instanceName, instanceType, _, _, _, _, _, instanceID = GetInstanceInfo()
 	if instanceType == "raid" or instanceType == "party" then
-		return instanceName
+		return instanceID, instanceName
 	end
 	return nil
 end
@@ -38,16 +39,16 @@ local SAME_VISIT_SECONDS = 12 * 3600
 
 ---@return table|nil
 local function CurrentRaid()
-	local instanceName = CurrentInstanceName()
-	if not instanceName then
+	local instanceID, instanceName = CurrentInstance()
+	if not instanceID then
 		return nil
 	end
 	local raids = ns.db.char.dropRaids
 	local latest = raids[1]
-	if latest and latest.name == instanceName and Now() - latest.startedAt < SAME_VISIT_SECONDS then
+	if latest and latest.instanceID == instanceID and Now() - latest.startedAt < SAME_VISIT_SECONDS then
 		return latest
 	end
-	table.insert(raids, 1, { name = instanceName, startedAt = Now(), bosses = {} })
+	table.insert(raids, 1, { instanceID = instanceID, name = instanceName, startedAt = Now(), bosses = {} })
 	while #raids > ns.db.profile.dropsKeepRaids do
 		table.remove(raids)
 	end
@@ -55,15 +56,16 @@ local function CurrentRaid()
 end
 
 ---@param raid table
----@param bossKey string
+---@param bossKey number|string # the encounter ID, or TRASH_KEY
+---@param bossName string|nil # for display only; nil for trash
 ---@return table
-local function BossRecord(raid, bossKey)
+local function BossRecord(raid, bossKey, bossName)
 	for _, boss in ipairs(raid.bosses) do
 		if boss.key == bossKey then
 			return boss
 		end
 	end
-	local boss = { key = bossKey, name = bossKey ~= TRASH_KEY and bossKey or nil, at = Now(), items = {} }
+	local boss = { key = bossKey, name = bossName, at = Now(), items = {} }
 	-- Trash stays last, under the bosses, whatever order they fell in.
 	local position = #raid.bosses + 1
 	if bossKey ~= TRASH_KEY then
@@ -79,17 +81,18 @@ local function BossRecord(raid, bossKey)
 end
 
 -- Once per corpse slot: a corpse reopened, or the same drop sent by two raiders, is the same drop.
----@param bossKey string
+---@param bossKey number|string # the encounter ID, or TRASH_KEY
+---@param bossName string|nil # for display only; nil for trash
 ---@param sourceKey string
 ---@param itemLink string
 ---@param count number
 ---@return boolean
-local function RecordDrop(bossKey, sourceKey, itemLink, count)
+local function RecordDrop(bossKey, bossName, sourceKey, itemLink, count)
 	local raid = CurrentRaid()
 	if not raid then
 		return false
 	end
-	local boss = BossRecord(raid, bossKey)
+	local boss = BossRecord(raid, bossKey, bossName)
 	for _, item in ipairs(boss.items) do
 		if item.source == sourceKey then
 			return false
@@ -106,20 +109,21 @@ end
 
 local lastKill = nil
 
-local function OnEncounterEnd(_, encounterName, _, _, success)
-	if not ns.db or not ns.db.profile.lootMaster or success ~= 1 or not encounterName then
+local function OnEncounterEnd(encounterID, encounterName, _, _, success)
+	if not ns.db or not ns.db.profile.lootMaster or success ~= 1 or not encounterID then
 		return
 	end
-	lastKill = { name = encounterName, at = GetTime(), source = nil }
+	lastKill = { encounterID = encounterID, name = encounterName, at = GetTime(), source = nil }
 	local raid = CurrentRaid()
 	if raid then
-		BossRecord(raid, encounterName)
+		-- A drop another raider sent first names the boss in their language; the player's own client wins.
+		BossRecord(raid, encounterID, encounterName).name = encounterName
 		Changed()
 	end
 end
 
 local function OnLootOpened()
-	if not ns.db or not ns.db.profile.lootMaster or not CurrentInstanceName() then
+	if not ns.db or not ns.db.profile.lootMaster or not CurrentInstance() then
 		return
 	end
 	for slotIndex = 1, GetNumLootItems() do
@@ -134,12 +138,19 @@ local function OnLootOpened()
 				lastKill.source = source
 				local _, _, count = GetLootSlotInfo(slotIndex)
 				local sourceKey = source .. ":" .. slotIndex
-				if RecordDrop(lastKill.name, sourceKey, itemLink, count or 1) then
-					ns.BroadcastLootMessage("DROP", lastKill.name, sourceKey, count or 1, itemLink)
+				if RecordDrop(lastKill.encounterID, lastKill.name, sourceKey, itemLink, count or 1) then
+					ns.BroadcastLootMessage(
+						"DROP",
+						lastKill.encounterID,
+						lastKill.name or "",
+						sourceKey,
+						count or 1,
+						itemLink
+					)
 				end
 			elseif not isBoss and quality >= ns.DROPS_TRASH_MIN_QUALITY then
 				local _, _, count = GetLootSlotInfo(slotIndex)
-				RecordDrop(TRASH_KEY, source .. ":" .. slotIndex, itemLink, count or 1)
+				RecordDrop(TRASH_KEY, nil, source .. ":" .. slotIndex, itemLink, count or 1)
 			end
 		end
 	end
@@ -147,9 +158,10 @@ end
 
 function ns.OnLootAddonMessage(kind, _, fields)
 	if kind == "DROP" and ns.db and ns.db.profile.lootMaster then
-		local bossName, sourceKey, count, itemLink = fields[1], fields[2], tonumber(fields[3]), fields[4]
-		if bossName and sourceKey and itemLink then
-			RecordDrop(bossName, sourceKey, itemLink, count or 1)
+		local encounterID, bossName, sourceKey = tonumber(fields[1]), fields[2], fields[3]
+		local count, itemLink = tonumber(fields[4]), fields[5]
+		if encounterID and sourceKey and itemLink then
+			RecordDrop(encounterID, bossName, sourceKey, itemLink, count or 1)
 		end
 	end
 end
@@ -197,8 +209,8 @@ function ns.OnDropRollFinished(session)
 end
 
 -- Someone else's loot line: handed out without a roll here (master loot, or a roll not followed).
-local function OnLootMessage(message)
-	if not ns.db or not ns.db.profile.lootMaster or not CurrentInstanceName() then
+local function OnChatMsgLoot(message)
+	if not ns.db or not ns.db.profile.lootMaster or not CurrentInstance() then
 		return
 	end
 	if ns.ParseOwnLootMessage(message) then
@@ -212,7 +224,7 @@ end
 
 ns:RegisterModuleEvent("ENCOUNTER_END", OnEncounterEnd)
 ns:RegisterModuleEvent("LOOT_OPENED", OnLootOpened)
-ns:RegisterModuleEvent("CHAT_MSG_LOOT", OnLootMessage)
+ns:RegisterModuleEvent("CHAT_MSG_LOOT", OnChatMsgLoot)
 
 ---@param itemLink string
 ---@return string|nil

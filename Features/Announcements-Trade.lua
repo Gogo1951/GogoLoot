@@ -89,26 +89,6 @@ end
 -- Formatting
 --------------------------------------------------------------------------------
 
-local function FormatMoneyString(copperAmount)
-	if not copperAmount or copperAmount <= 0 then
-		return nil
-	end
-	local gold = math.floor(copperAmount / ns.COPPER_PER_GOLD)
-	local silver = math.floor((copperAmount % ns.COPPER_PER_GOLD) / ns.COPPER_PER_SILVER)
-	local copper = copperAmount % ns.COPPER_PER_SILVER
-	local parts = {}
-	if gold > 0 then
-		table.insert(parts, gold .. GOLD_AMOUNT_SYMBOL)
-	end
-	if silver > 0 then
-		table.insert(parts, silver .. SILVER_AMOUNT_SYMBOL)
-	end
-	if copper > 0 then
-		table.insert(parts, copper .. COPPER_AMOUNT_SYMBOL)
-	end
-	return table.concat(parts, " ")
-end
-
 local function BuildItemListStrings(itemTable)
 	local itemCounts = {}
 	local itemOrder = {}
@@ -139,17 +119,16 @@ local function BuildItemListStrings(itemTable)
 	return finalStrings
 end
 
--- Parts, not one string, so a long summary can split at part boundaries.
-local function BuildTradeSummaryParts(itemTable, enchantDescription, moneyAmount)
+-- Parts, not one string, so a long summary can split at part boundaries. Only a print colors its coin letters.
+local function BuildTradeSummaryParts(itemTable, enchantDescription, moneyAmount, isPrinted)
 	local summaryParts = BuildItemListStrings(itemTable)
 
 	if enchantDescription and enchantDescription ~= "" then
 		table.insert(summaryParts, enchantDescription)
 	end
 
-	local moneyString = FormatMoneyString(moneyAmount)
-	if moneyString then
-		table.insert(summaryParts, moneyString)
+	if moneyAmount and moneyAmount > 0 then
+		table.insert(summaryParts, ns.FormatMoney(moneyAmount, isPrinted))
 	end
 
 	return summaryParts
@@ -158,9 +137,10 @@ end
 ---@param itemTable table # { link, count } by trade slot
 ---@param enchantDescription string|nil
 ---@param moneyAmount number # copper
+---@param isPrinted boolean|nil # true for the Me Only print, whose coin letters are colored
 ---@return string
-function ns.FormatTradeSummary(itemTable, enchantDescription, moneyAmount)
-	return table.concat(BuildTradeSummaryParts(itemTable, enchantDescription, moneyAmount), ", ")
+function ns.FormatTradeSummary(itemTable, enchantDescription, moneyAmount, isPrinted)
+	return table.concat(BuildTradeSummaryParts(itemTable, enchantDescription, moneyAmount, isPrinted), ", ")
 end
 
 --------------------------------------------------------------------------------
@@ -233,9 +213,10 @@ local function PrintTradeSummary()
 	if not ns.db.profile.lootNotifications then
 		return
 	end
-	local ourParts = BuildTradeSummaryParts(tradeState.ourItems, tradeState.ourEnchantDescription, tradeState.ourMoney)
+	local ourParts =
+		BuildTradeSummaryParts(tradeState.ourItems, tradeState.ourEnchantDescription, tradeState.ourMoney, true)
 	local theirParts =
-		BuildTradeSummaryParts(tradeState.theirItems, tradeState.theirEnchantDescription, tradeState.theirMoney)
+		BuildTradeSummaryParts(tradeState.theirItems, tradeState.theirEnchantDescription, tradeState.theirMoney, true)
 	local ourSummary, theirSummary = table.concat(ourParts, ", "), table.concat(theirParts, ", ")
 	-- Printed only, so the partner takes their class color; a sent summary keeps the plain name.
 	local theirName = tradeState.player

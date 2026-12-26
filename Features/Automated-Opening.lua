@@ -321,6 +321,20 @@ local function BuildQueue()
 	end
 end
 
+-- For Diagnostics: where the scan, queue, open pipeline stands. pendingItem is the open still waiting for its answer.
+---@return table # { worldReady, scanPending, queued, timerLive, pendingItem, pendingSeconds, openingNow }
+function ns.GetOpeningPipelineState()
+	return {
+		worldReady = worldReady,
+		scanPending = scanPending,
+		queued = (queueTail - queueHead + 1) / 3,
+		timerLive = openTimerLive,
+		pendingItem = pendingOpenItem,
+		pendingSeconds = pendingOpenItem and GetTime() - pendingOpenAt or nil,
+		openingNow = openingNow,
+	}
+end
+
 --------------------------------------------------------------------------------
 -- Open Tick
 --------------------------------------------------------------------------------

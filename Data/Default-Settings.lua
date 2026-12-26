@@ -247,6 +247,6 @@ ns.DATABASE_DEFAULTS = {
 		dropRaids = {},
 		-- Item IDs picked up in the current instance, which Add from Bags lists first, and the instance they belong to.
 		pickedUp = {},
-		pickedUpInstance = "",
+		pickedUpInstance = 0,
 	},
 }

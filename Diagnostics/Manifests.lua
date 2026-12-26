@@ -476,9 +476,10 @@ ns.DIAGNOSTIC_API_CHECKS = {
 	{ "CursorHasItem", GlobalIsType("CursorHasItem", "function") },
 	{ "GameTooltip.GetItem", MemberIsFunction("GameTooltip", "GetItem") },
 	--[[
-	    Item tooltips are hooked through this where the client has it, else
-	    OnTooltipSetItem where the tooltip has that script — ns.HookItemTooltips
-	    in Utilities.lua. A FAIL on one half is expected; on both, no hook.
+	    Item tooltips are hooked through OnTooltipSetItem where the tooltip has
+	    that script, else through this — ns.HookItemTooltips in Utilities.lua. A
+	    client can pass both, and the script is then the hook; a FAIL on one
+	    half is expected; on both, no hook.
 	]]
 	{ "TooltipDataProcessor.AddTooltipPostCall", MemberIsFunction("TooltipDataProcessor", "AddTooltipPostCall") },
 	{
@@ -1032,7 +1033,7 @@ local function SlotCandidates(slotIndex)
 		local candidateName = GetMasterLootCandidate(slotIndex, groupIndex)
 		if candidateName then
 			names[#names + 1] = candidateName
-			candidates[strlower(candidateName)] = true
+			candidates[ns.LowerAtoZ(candidateName)] = true
 			local normalizedName = ns:NormalizePlayerName(candidateName)
 			if normalizedName then
 				normalizedCounts[normalizedName] = (normalizedCounts[normalizedName] or 0) + 1
@@ -1078,7 +1079,7 @@ local function MasterLootSlotVerdict(profile, itemInformation, itemIdentifier, c
 	end
 	local resolvedName = destination == "self" and ns:GetLowercaseUnitName("player") or destination
 	local lookupKey = resolvedName and ns:NormalizePlayerName(resolvedName)
-	if not (lookupKey and candidates[lookupKey]) and not (resolvedName and candidates[strlower(resolvedName)]) then
+	if not (lookupKey and candidates[lookupKey]) and not (resolvedName and candidates[ns.LowerAtoZ(resolvedName)]) then
 		return "DESTINATION " .. tostring(resolvedName) .. " NOT A CANDIDATE"
 	end
 	return "HANDS OUT TO " .. tostring(resolvedName)
@@ -1281,7 +1282,7 @@ end
 
 --[[
     Bottom first, as the pass walks it. A LOCKED slot is skipped; a Bind on
-    Pickup item keeps the window up, and so does a not-yet-loaded one unless
+    Pickup item keeps the window up, and so does a not-yet-loaded one, unless
     the loot came out of a bag item. STACK, CARRIED and FAMILY are what
     TakeSpaceFor weighs.
 ]]
@@ -1364,6 +1365,15 @@ function ns:BuildSpeedyLootContextReport()
 		YesNo(ns.IsLootWindowShown()),
 		GetNumLootItems(),
 		(LootFrame and type(rawget(LootFrame, "Open")) == "function") and "Open" or "OnShow"
+	)
+	-- All three clear when the loot closes, so with no loot open they read no.
+	local passRan, heldForBind, suppressed = ns.GetSpeedyLootState()
+	lines[#lines + 1] = string.format(
+		"This loot: source %s (item is a container from your bags, whose Bind on Pickup items are taken too), Speedy Loot has run on it %s, window held up for a bind %s, window to stay hidden %s",
+		GetNumLootItems() > 0 and tostring(ns.CurrentLootSource()) or "none open",
+		YesNo(passRan),
+		YesNo(heldForBind),
+		YesNo(suppressed)
 	)
 	AppendSpeedyLootSlots(lines)
 
@@ -1472,6 +1482,13 @@ local function AppendOpenablesLines(lines)
 	)
 end
 
+-- MoP Classic has no Lockpicking skill, so its TOC leaves out Features/Lockbox-Tooltips.lua and these reads with it.
+local function HasLockboxTooltips()
+	return ns.GetLockpickingSkillName ~= nil
+end
+
+local LOCKBOX_TOOLTIPS_MISSING = "Lockbox Tooltips isn't loaded on this client, which has no Lockpicking skill"
+
 local function AppendLockboxLines(lines, profile)
 	lines[#lines + 1] = string.format(
 		"Notices: Ignore notice %s, active now %s (needs Automated Opening); lockbox notices %s (scope %s, shows for you %s); lockbox tooltips %s (scope %s, shows for you %s); you are a Rogue %s",
@@ -1485,12 +1502,30 @@ local function AppendLockboxLines(lines, profile)
 		YesNo(ns.LockboxScopeAllows(profile.lockboxTooltipsScope)),
 		YesNo(ns.IsPlayerRogue())
 	)
+	if not HasLockboxTooltips() then
+		lines[#lines + 1] = "Lockpicking: " .. LOCKBOX_TOOLTIPS_MISSING
+		return
+	end
 	local rank = ns.GetPlayerLockpickingSkill()
 	lines[#lines + 1] = string.format(
 		"Lockpicking: skill line name %s, rank %s, %d lockboxes with a skill level in this client's data",
 		tostring(ns.GetLockpickingSkillName()),
 		rank and tostring(rank) or "unavailable on this client (or not trained)",
 		CountKeys(ns.LOCKBOX_SKILL_LEVELS)
+	)
+end
+
+-- Nothing holding, items queued and no timer running is a stalled queue, which no other line here shows.
+local function AppendOpeningPipelineLine(lines)
+	local state = ns.GetOpeningPipelineState()
+	lines[#lines + 1] = string.format(
+		"Working now: login wait over %s, bag scan due %s, %d stacks queued, open timer running %s, last open unanswered %s, Open Now running %s",
+		YesNo(state.worldReady),
+		YesNo(state.scanPending),
+		state.queued,
+		YesNo(state.timerLive),
+		state.pendingItem and string.format("item %d for %.1f s", state.pendingItem, state.pendingSeconds) or "none",
+		YesNo(state.openingNow)
 	)
 end
 
@@ -1519,6 +1554,7 @@ function ns:BuildOpeningContextReport()
 		tostring(ns:GetAutomatedOpeningHold() or "none"),
 		ns.CountOpenNow()
 	)
+	AppendOpeningPipelineLine(lines)
 	lines[#lines + 1] = string.format(
 		"Where: %s, in an instance %s // Group: %s, in a group %s",
 		tostring(profile.autoOpenWhere),
@@ -1802,11 +1838,8 @@ local function AppendRollSafetyLines(lines, profile)
 	lines[#lines + 1] = "  Slots counted open now (their drops keep the roll window): " .. OpenGearSlotLocations()
 end
 
--- The same hook tests ns.HookItemTooltips (Features/Utilities.lua) makes at load; "nothing" means no preview can show.
+-- The same hook tests, in the same order, ns.HookItemTooltips (Features/Utilities.lua) makes at load; "nothing" means no preview can show.
 local function ItemTooltipHook()
-	if TooltipDataProcessor and TooltipDataProcessor.AddTooltipPostCall and Enum and Enum.TooltipDataType then
-		return "TooltipDataProcessor"
-	end
 	local hooked = {}
 	for _, name in ipairs({ "GameTooltip", "ItemRefTooltip" }) do
 		local tooltip = _G[name]
@@ -1814,7 +1847,13 @@ local function ItemTooltipHook()
 			hooked[#hooked + 1] = name .. " OnTooltipSetItem"
 		end
 	end
-	return #hooked > 0 and table.concat(hooked, ", ") or "nothing"
+	if #hooked > 0 then
+		return table.concat(hooked, ", ")
+	end
+	if TooltipDataProcessor and TooltipDataProcessor.AddTooltipPostCall and Enum and Enum.TooltipDataType then
+		return "TooltipDataProcessor"
+	end
+	return "nothing"
 end
 
 local function AppendRollPreviewLine(lines, profile)
@@ -2858,6 +2897,10 @@ function ns:BuildPlayerReport()
 			tostring(spellIdentifier and IsPlayerSpell(spellIdentifier))
 		)
 	end
+	if not HasLockboxTooltips() then
+		lines[#lines + 1] = "LOCKPICKING skill line: " .. LOCKBOX_TOOLTIPS_MISSING
+		return table.concat(lines, "\n")
+	end
 	lines[#lines + 1] = string.format(
 		"LOCKPICKING skill line %s: name=%s",
 		tostring(ns.SKILL_LINE_IDS.LOCKPICKING),
@@ -3556,13 +3599,13 @@ ns.DIAGNOSTIC_REPORTS_OWN = {
 		Report(
 			"looting",
 			"Speedy Loot Context",
-			"Shows whether Speedy Loot can take loot right now: its switch, the game's Auto Loot setting and modifier key, the master looter stand-down, free space in each bag and the keyring, which loot window it hides, and what it reads on each slot of an open one. Then what the Loot Sounds read: their switches, where the open loot came from, and the game's sound settings.",
+			"Shows whether Speedy Loot can take loot right now: its switch, the game's Auto Loot setting and modifier key, the master looter stand-down, free space in each bag and the keyring, which loot window it hides, whether an open one came from a container in your bags or is held up for a bind, and what it reads on each slot. Then what the Loot Sounds read: their switches, where the open loot came from, and the game's sound settings.",
 			"BuildSpeedyLootContextReport"
 		),
 		Report(
 			"opening",
 			"Automated Opening Context",
-			"Shows every check that can hold Automated Opening back right now: its switch and hold-offs, what Open Now would open, combat, stealth, open windows, casting, free bag space, the Openables List, the lockbox switches, whether Open Sesame is running too, and whether its settings carried over.",
+			"Shows every check that can hold Automated Opening back right now: its switch and hold-offs, what Open Now would open, how many stacks are queued and whether the last open got its loot, combat, stealth, open windows, casting, free bag space, the Openables List, the lockbox switches, whether Open Sesame is running too, and whether its settings carried over.",
 			"BuildOpeningContextReport"
 		),
 		Report(

@@ -64,7 +64,7 @@ L["MESSAGE_ITEM_IGNORED_RAID"] =
 	"%s 來自團隊首領或世界首領，自動開啟會保留它不開，讓你交易或出售。"
 L["MESSAGE_ITEM_IGNORED_UNIQUE"] = "%s 可能含有唯一物品，自動開啟會留給你自己開啟。"
 -- A pickup the server refused after Speedy Loot had already closed the loot. %s is the client's own reason, such as "Inventory is full.", and leads, since it brings its own closing punctuation.
-L["MESSAGE_LOOT_LEFT_ON_CORPSE"] = "%s部分戰利品留在了屍體上。"
+L["MESSAGE_LOOT_LEFT_ON_CORPSE"] = "%s部分戰利品沒有拾取。"
 
 -- The Openables List's Add Item refusing gear or a bag. Argument: the item's link, or its ID while uncached.
 L["MESSAGE_ITEM_NOT_OPENABLE"] = "%s 是用來裝備而非開啟的，無法加入可開啟清單。"
@@ -156,7 +156,7 @@ L["TAB_ROLL_MACRO"] = "擲骰巨集"
 L["TAB_SANITY_CHECK"] = "戰利品擲骰檢查"
 -- A child panel of Automated Rolls, holding the switch for the Automated Roll Preview on item tooltips.
 L["TAB_TOOLTIP_ROLL_PREVIEW"] = "自動擲骰預覽滑鼠提示"
--- The panel after Roll Macro, for the Loot Master and Loot Tracker windows; also the Loot Master window's title.
+-- The panel after Roll Macro, for the Loot Master and Loot Tracker windows; also the Loot Master window's title, and the header over its lines on a bag item's tooltip.
 L["TAB_LOOT_MASTER"] = "戰利品總管"
 
 --------------------------------------------------------------------------------
@@ -221,6 +221,8 @@ L["MENU_ROLL_AUDIT_EMPTY"] = "此副本中尚無擲骰。"
 ]]
 L["MENU_ROLLS_OVERRIDES_NOTE"] = "%s與%s仍然生效。"
 L["MENU_ROLLS_OVERRIDE_NOTE"] = "%s仍然生效。"
+-- In their place while the flyout's roll is Manual and Enable Global Item Overrides is on. Argument: TAB_ITEM_OVERRIDES.
+L["MENU_ROLLS_MANUAL_NOTE"] = "只有%s仍會擲骰。"
 L["MENU_ON"] = "開啟"
 L["MENU_OFF"] = "關閉"
 L["MENU_MORE_FEATURES"] = "更多功能"
@@ -282,7 +284,7 @@ L["ITEM_LIST_EMPTY_REFILLS"] =
 -- The header over what the player just added to an item list, at its top until they filter it or close the window.
 L["ITEM_LIST_NEW"] = "新加入"
 
--- The kind filter beside every item list's search box: its first choice (the rest are the list's headers) and its tooltip.
+-- The kind filter beside every item list's filter box: its first choice (the rest are the list's headers) and its tooltip.
 L["ITEM_LIST_KIND_ALL"] = "顯示所有類別"
 L["ITEM_LIST_KIND_DESCRIPTION"] = "顯示清單中的所有物品，或只顯示某一類別的物品。"
 
@@ -304,7 +306,7 @@ L["LOADING_ITEM"] = "載入中 ID：%d"
 
 -- Appended to the Automated Rolls description.
 L["SAFETY_SKIP_NOTE"] =
-	'絕不會對配方、書籍、坐騎、寵物或傳說物品擲骰；任務物品只有列在全域物品特例中才會擲骰；拾取後綁定物品只有列在全域物品特例中或開啟了"包含拾取後綁定"時才會擲骰。'
+	'配方、書籍、坐騎、寵物與傳說物品一律留給你處理。任務物品也是如此，除非列在全域物品特例中。拾取後綁定物品需要列在該清單中，或開啟"包含拾取後綁定"。'
 
 -- The Automated Master Looting variant: quest items are a toggle there, so they are not on this list.
 L["SAFETY_SKIP_NOTE_MASTER_LOOTER"] = "配方、書籍、坐騎、寵物與傳說物品一律留給你處理。"
@@ -323,7 +325,7 @@ L["SAMPLE_EXAMPLE"] = "範例"
 -- The tooltip on every sound row's speaker icon, which plays the row's sound.
 L["OPTIONS_SOUND_PREVIEW_DESCRIPTION"] = "立即播放此音效，無論它是否開啟。"
 
--- The button on a Reset row: Character Overrides' Reset to Class Defaults and the Loot Toasts position reset.
+-- The button on a Reset row: Character Overrides' Reset to Class Defaults, and the Loot Toasts and Loot Master position resets.
 L["OPTIONS_RESET"] = "重設"
 
 --------------------------------------------------------------------------------
@@ -348,7 +350,8 @@ L["OPTIONS_FEATURES_HEADER"] = "功能"
 -- Options: Speedy Loot
 --------------------------------------------------------------------------------
 
-L["SPEEDY_LOOT_DESCRIPTION"] = "打開屍體的瞬間就拿走所有東西，讓你永遠不必等待拾取視窗。"
+L["SPEEDY_LOOT_DESCRIPTION"] =
+	"打開屍體的瞬間就拿走戰利品，讓你很少需要等待拾取視窗。拾取後綁定的物品會留在視窗中，由你自己拾取。"
 L["SPEEDY_LOOT_ENABLE"] = "啟用快速拾取"
 --[[
     Shift is the game's default Auto Loot key; holding it shows the loot window
@@ -356,7 +359,7 @@ L["SPEEDY_LOOT_ENABLE"] = "啟用快速拾取"
     for Master Looter.
 ]]
 L["SPEEDY_LOOT_SWITCH_DESCRIPTION"] =
-	"打開屍體的瞬間就拾取一空，不顯示拾取視窗。拾取時按住 Shift 則照常顯示視窗。會開啟遊戲的%s設定，當你負責%s時則暫停運作。"
+	"打開屍體的瞬間就拾取一空，不顯示拾取視窗。拾取後綁定的物品會留在視窗中，由你自己拾取。拾取時按住 Shift 則照常顯示視窗。會開啟遊戲的%s設定，當你負責%s時則暫停運作。"
 
 --------------------------------------------------------------------------------
 -- Options: Roll Macro
@@ -868,6 +871,7 @@ L["LOOT_TOASTS_OUTLINE_MONOCHROME_OUTLINE"] = "單色外框"
 L["LOOT_TOASTS_POSITION"] = "提示位置"
 L["LOOT_TOASTS_UNLOCK"] = "解鎖位置"
 L["LOOT_TOASTS_LOCK"] = "鎖定位置"
+-- Also captions the Loot Master panel's reset of its two windows (LOOT_WINDOWS_RESET_*).
 L["LOOT_TOASTS_RESET"] = "重設位置"
 L["LOOT_TOASTS_RESET_CONFIRM"] = "要將拾取提示移回預設位置嗎？"
 L["LOOT_TOASTS_LOCK_DESCRIPTION"] = "顯示或隱藏用來將提示拖曳到新位置的把手。"
@@ -1152,7 +1156,7 @@ L["LOOT_MASTER_EMPTY"] =
 	"還沒有要分配的物品。你拾取的可交易戰利品會自動出現在這裡；Alt + 左鍵點擊其他背包物品即可加入。"
 -- The line beside the Roll List's buttons.
 L["LOOT_MASTER_STATE_PAUSED"] = "已暫停。"
-L["LOOT_MASTER_STATE_ROLL_ALL"] = "全部擲骰：還剩 %d 件。"
+L["LOOT_MASTER_STATE_ROLL_ALL"] = "全部擲骰還剩 %d 件。"
 L["LOOT_MASTER_STATE_ONE_AT_A_TIME"] = "一次擲一件。"
 L["LOOT_MASTER_STATE_WAITING"] = "%d 件等待擲骰。"
 -- The foot of the Roll List. Arguments: how many items, then the time left on the soonest trade clock.
@@ -1165,7 +1169,8 @@ L["LOOT_MASTER_DISQUALIFY_TITLE"] = "取消擲骰資格"
 -- Arguments: the player, their roll, then the item.
 L["LOOT_MASTER_DISQUALIFY_BODY"] = "要取消 %s 擲出的 %d 角逐 %s 的資格嗎？之後仍可恢復。"
 L["LOOT_MASTER_DISQUALIFY_REASON"] = "原因"
-L["LOOT_MASTER_DISQUALIFY_TELLS"] = "GogoLoot 會告訴隊伍："
+-- Heads the preview of the line the group will get.
+L["LOOT_MASTER_DISQUALIFY_TELLS"] = "GogoLoot 會告訴隊伍"
 -- Argument: the item.
 L["LOOT_MASTER_VOID_CONFIRM"] = "要作廢 %s 的所有擲骰並重新開骰嗎？"
 
@@ -1301,6 +1306,8 @@ L["LOOT_MASTER_ENABLE_DESCRIPTION"] =
 	"追蹤你仍可交易的戰利品並為它開骰。關閉時，戰利品總管與戰利品追蹤都不會開啟，也不會讀取任何擲骰。"
 L["LOOT_MASTER_OPEN"] = "開啟戰利品總管"
 L["LOOT_TRACKER_OPEN"] = "開啟戰利品追蹤"
+L["LOOT_WINDOWS_RESET_CONFIRM"] = "要將戰利品總管和戰利品追蹤移回螢幕中央嗎？"
+L["LOOT_WINDOWS_RESET_DESCRIPTION"] = "將戰利品總管和戰利品追蹤移回螢幕中央。"
 -- A dropdown choice. Argument: the number.
 L["LOOT_MASTER_SECONDS"] = "%d 秒"
 L["LOOT_MASTER_MINUTES"] = "%d 分鐘"

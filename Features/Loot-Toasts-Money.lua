@@ -3,7 +3,6 @@
 --------------------------------------------------------------------------------
 
 local _, ns = ...
-local GetColor = ns.GetColor
 
 local goldPattern = ns.BuildFormatPattern(GOLD_AMOUNT)
 local silverPattern = ns.BuildFormatPattern(SILVER_AMOUNT)
@@ -20,30 +19,6 @@ function ns.ParseMoney(message)
 	local silver = silverPattern and tonumber(string.match(message, silverPattern)) or 0
 	local copper = copperPattern and tonumber(string.match(message, copperPattern)) or 0
 	return (gold * ns.COPPER_PER_GOLD) + (silver * ns.COPPER_PER_SILVER) + copper
-end
-
-local function Coin(amount, digits, symbol, colorKey)
-	return GetColor("BODY") .. string.format(digits, amount) .. "|r" .. ns.GetMoneyColor(colorKey) .. symbol .. "|r"
-end
-
--- "123g 02s 27c": lower units padded so stacked toasts line up; no leading "0g".
-local function FormatMoney(copper)
-	local gold = math.floor(copper / ns.COPPER_PER_GOLD)
-	local silver = math.floor((copper % ns.COPPER_PER_GOLD) / ns.COPPER_PER_SILVER)
-	local remainder = copper % ns.COPPER_PER_SILVER
-	if gold > 0 then
-		return Coin(gold, "%d", GOLD_AMOUNT_SYMBOL, "GOLD")
-			.. " "
-			.. Coin(silver, "%02d", SILVER_AMOUNT_SYMBOL, "SILVER")
-			.. " "
-			.. Coin(remainder, "%02d", COPPER_AMOUNT_SYMBOL, "COPPER")
-	end
-	if silver > 0 then
-		return Coin(silver, "%d", SILVER_AMOUNT_SYMBOL, "SILVER")
-			.. " "
-			.. Coin(remainder, "%02d", COPPER_AMOUNT_SYMBOL, "COPPER")
-	end
-	return Coin(remainder, "%d", COPPER_AMOUNT_SYMBOL, "COPPER")
 end
 
 local function MoneyIcon(copper)
@@ -65,7 +40,7 @@ function ns.ShowMoneyToast(copper)
 	if not ns.db.profile.lootToastMine.MONEY then
 		return
 	end
-	ns.PushLootToast(MoneyIcon(copper), FormatMoney(copper))
+	ns.PushLootToast(MoneyIcon(copper), ns.FormatMoney(copper, true, "BODY"))
 end
 
 --------------------------------------------------------------------------------

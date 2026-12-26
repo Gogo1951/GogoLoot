@@ -73,8 +73,8 @@ local function TradeExample()
 	local gave = ns.FormatTradeSummary({
 		{ link = ns.OptionsExampleLink(ns.SAMPLE_ITEM_IDS[EXAMPLE_TRADE_QUALITY]), count = EXAMPLE_TRADE_COUNT },
 	}, nil, 0)
-	local received = ns.FormatTradeSummary({}, nil, EXAMPLE_TRADE_COPPER)
 	local output = ns.db.profile.announceTradeOutput
+	local received = ns.FormatTradeSummary({}, nil, EXAMPLE_TRADE_COPPER, output == "self")
 	if output == "self" then
 		local partner = ns.OptionsExampleOther(EXAMPLE_PLAYER_CLASS)
 		return ns.OptionsPrintedLine(L["MESSAGE_TRADE_GAVE_RECEIVED_PRINT"]:format(gave, partner, received))

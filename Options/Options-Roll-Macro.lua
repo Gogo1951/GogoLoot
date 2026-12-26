@@ -60,16 +60,17 @@ local RAID_ROLL_OUTPUT_VALUES = {
 local RAID_ROLL_OUTPUT_SORTING = { ns.RAID_ROLL_OUTPUT_SELF, ns.RAID_ROLL_OUTPUT_GROUP }
 
 -- The example's roll: a Rogue rolls 7 in a group of 10, which lands on a Priest.
-local EXAMPLE_ROLLER, EXAMPLE_ROLLER_CLASS = "Fathom", "ROGUE"
-local EXAMPLE_WINNER, EXAMPLE_WINNER_CLASS = "Katz", "PRIEST"
+local EXAMPLE_ROLLER, EXAMPLE_ROLLER_CLASS = ns.SAMPLE_NAMES.ROGUE, "ROGUE"
+local EXAMPLE_WINNER, EXAMPLE_WINNER_CLASS = ns.SAMPLE_NAMES.PRIEST, "PRIEST"
 local EXAMPLE_ROLL, EXAMPLE_GROUP_SIZE = 7, 10
 
 local function RaidRollWinnerOff()
 	return not ns.db.profile.raidRollWinner
 end
 
+-- The same test Features/Raid-Roll-Winner.lua sends by: with Loot Announcements off, Group Chat prints instead.
 local function RaidRollExampleLine()
-	if ns.db.profile.raidRollOutput == ns.RAID_ROLL_OUTPUT_GROUP then
+	if ns.db.profile.raidRollOutput == ns.RAID_ROLL_OUTPUT_GROUP and ns.db.profile.lootNotifications then
 		return Kit.SentLine(
 			"PARTY",
 			ns:BuildAnnounceMessage(

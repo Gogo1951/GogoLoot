@@ -4,18 +4,15 @@
 
 --[[
     What the Loot Master and Loot Tracker windows share: the window itself (the
-    game's own BasicFrameTemplateWithInset, on all three clients), its tabs,
-    buttons, a scrolling list, and pooled widgets laid out top to bottom on
-    every repaint, so a list of any length costs no more frames than its
-    longest showing. Nothing here is protected, so the windows open and work
-    in combat.
+    game's own BasicFrameTemplateWithInset), its tabs, buttons, a scrolling
+    list, and pooled widgets laid out top to bottom on every repaint, so a list
+    of any length costs no more frames than its longest showing. Nothing here
+    is protected, so the windows open and work in combat.
 
     Repaints are coalesced: everything that changes loot state calls
     ns.RefreshLootWindows, which repaints on the next frame, once.
 ]]
 local _, ns = ...
-local L = ns.L
-local GetColor = ns.GetColor
 
 ns.LOOT_WINDOW_REMOVE_ICON = "Interface/Buttons/UI-GroupLoot-Pass-Up"
 ns.LOOT_WINDOW_ARROW_UP = "Interface\\ChatFrame\\UI-ChatIcon-ScrollUp-Up"
@@ -23,6 +20,8 @@ ns.LOOT_WINDOW_ARROW_DOWN = "Interface\\ChatFrame\\UI-ChatIcon-ScrollDown-Up"
 
 -- The inset the template draws, which content keeps inside.
 local CONTENT_TOP, CONTENT_SIDE, CONTENT_BOTTOM = 28, 10, 10
+-- The template's title bar, and the room its close button takes at the right end.
+local TITLE_BAR_HEIGHT, CLOSE_BUTTON_ROOM = 24, 28
 
 --------------------------------------------------------------------------------
 -- Repainting
@@ -50,7 +49,24 @@ end
 -- The Window
 --------------------------------------------------------------------------------
 
--- Position is saved account-wide: it is about the screen, not the character.
+-- [frame name] = the window, for ns.ResetLootWindowPositions.
+local lootWindows = {}
+
+---@return boolean # whether no loot window has been moved
+function ns.AreLootWindowsCentered()
+	return next(ns.db.global.lootWindowPositions) == nil
+end
+
+---@return nil
+function ns.ResetLootWindowPositions()
+	wipe(ns.db.global.lootWindowPositions)
+	for _, frame in pairs(lootWindows) do
+		frame:ClearAllPoints()
+		frame:SetPoint("CENTER")
+	end
+end
+
+-- Position is saved account-wide: it is about the screen, not the character. The title bar alone moves it.
 ---@param frameName string
 ---@param title string
 ---@param width number
@@ -64,13 +80,24 @@ function ns.CreateLootWindow(frameName, title, width, height)
 	frame:SetClampedToScreen(true)
 	frame:SetMovable(true)
 	frame:EnableMouse(true)
-	frame:RegisterForDrag("LeftButton")
-	frame:SetScript("OnDragStart", frame.StartMoving)
-	frame:SetScript("OnDragStop", function(self)
-		self:StopMovingOrSizing()
-		local point, _, relativePoint, x, y = self:GetPoint(1)
-		ns.db.global.lootWindowPositions[frameName] = { point, relativePoint, x, y }
+	local titleBar = CreateFrame("Frame", nil, frame)
+	titleBar:SetPoint("TOPLEFT")
+	titleBar:SetPoint("TOPRIGHT", -CLOSE_BUTTON_ROOM, 0)
+	titleBar:SetHeight(TITLE_BAR_HEIGHT)
+	titleBar:EnableMouse(true)
+	titleBar:RegisterForDrag("LeftButton")
+	titleBar:SetScript("OnDragStart", function()
+		frame:StartMoving()
 	end)
+	titleBar:SetScript("OnDragStop", function()
+		frame:StopMovingOrSizing()
+		local point, _, relativePoint, x, y = frame:GetPoint(1)
+		ns.db.global.lootWindowPositions[frameName] = { point, relativePoint, x, y }
+		-- The panel's Reset lights up once there is a position to reset.
+		ns.RefreshSettings()
+	end)
+	frame.titleBar = titleBar
+	lootWindows[frameName] = frame
 	local saved = ns.db.global.lootWindowPositions[frameName]
 	if saved then
 		frame:SetPoint(saved[1], UIParent, saved[2], saved[3], saved[4])
@@ -78,9 +105,7 @@ function ns.CreateLootWindow(frameName, title, width, height)
 		frame:SetPoint("CENTER")
 	end
 	if type(frame.TitleText) == "table" then
-		frame.TitleText:SetText(
-			GetColor("INFO") .. L["ADDON_TITLE"] .. "|r " .. GetColor("SEPARATOR") .. "//|r " .. title
-		)
+		frame.TitleText:SetText(ns.MenuKit.WindowTitle(title))
 	end
 	frame:Hide()
 	table.insert(UISpecialFrames, frameName)

@@ -371,7 +371,13 @@ local function PageLink(label, panelKey, right)
 	}
 end
 
-local function OverridesNote()
+-- On Manual only Global Item Overrides still roll, so with them off there is nothing to note.
+---@param isManual boolean
+---@return string|nil
+local function OverridesNote(isManual)
+	if isManual then
+		return ns.db.profile.customRollList and L["MENU_ROLLS_MANUAL_NOTE"]:format(L["TAB_ITEM_OVERRIDES"]) or nil
+	end
 	if ns.db.profile.customRollList then
 		return L["MENU_ROLLS_OVERRIDES_NOTE"]:format(L["TAB_ITEM_OVERRIDES"], L["TAB_CHARACTER_RULES"])
 	end
@@ -389,30 +395,36 @@ local function RollContextFlyout(context)
 			ChoiceRow(RollIcon(action) .. ns.ROLL_OVERRIDE_LABELS[action], selected, context.actionKey, action)
 	end
 
-	rows[#rows + 1] = { kind = "section", left = L["ROLLS_UP_TO_QUALITY"] }
-	for _, quality in ipairs(THRESHOLD_ORDER) do
-		local selected = profile[context.thresholdKey] == quality
-		rows[#rows + 1] = ChoiceRow(ThresholdLabel(quality), selected, context.thresholdKey, quality)
+	-- Neither does anything on Manual, so both leave, as on the options page.
+	local isManual = profile[context.actionKey] == ns.MANUAL
+	if not isManual then
+		rows[#rows + 1] = { kind = "section", left = L["ROLLS_UP_TO_QUALITY"] }
+		for _, quality in ipairs(THRESHOLD_ORDER) do
+			local selected = profile[context.thresholdKey] == quality
+			rows[#rows + 1] = ChoiceRow(ThresholdLabel(quality), selected, context.thresholdKey, quality)
+		end
+		rows[#rows + 1] = { kind = "spacer" }
+		rows[#rows + 1] = {
+			kind = "toggle",
+			left = L["ROLLS_INCLUDE_BIND_ON_PICKUP"],
+			on = profile[context.bindOnPickupKey] and true or false,
+			-- The kit grays an Off switch's name; this one stays white, only its Off gray.
+			leftColor = "TEXT",
+			onClick = function()
+				profile[context.bindOnPickupKey] = not profile[context.bindOnPickupKey]
+			end,
+		}
 	end
-	rows[#rows + 1] = { kind = "spacer" }
-	rows[#rows + 1] = {
-		kind = "toggle",
-		left = L["ROLLS_INCLUDE_BIND_ON_PICKUP"],
-		on = profile[context.bindOnPickupKey] and true or false,
-		-- The kit grays an Off switch's name; this one stays white, only its Off gray.
-		leftColor = "TEXT",
-		onClick = function()
-			profile[context.bindOnPickupKey] = not profile[context.bindOnPickupKey]
-		end,
-	}
 
 	rows[#rows + 1] = { kind = "spacer" }
 	rows[#rows + 1] = { kind = "separator" }
-	rows[#rows + 1] = { kind = "note", left = OverridesNote() }
+	local note = OverridesNote(isManual)
+	if note then
+		rows[#rows + 1] = { kind = "note", left = note }
+	end
 	rows[#rows + 1] =
 		PageLink(L["TAB_ITEM_OVERRIDES"], "ItemOverrides", not profile.customRollList and L["MENU_OFF"] or nil)
 	rows[#rows + 1] = PageLink(L["TAB_CHARACTER_RULES"], "CharacterRules")
-	rows[#rows + 1] = PageLink(L["TAB_SANITY_CHECK"], "SanityCheck")
 	return rows
 end
 
@@ -447,7 +459,6 @@ local function BlizzardSplashRows(rows)
 		if ns.HasBlizzardLootSplash(splash.key) then
 			if not section then
 				section = true
-				rows[#rows + 1] = { kind = "spacer" }
 				rows[#rows + 1] = { kind = "section", left = L["MENU_BLIZZARD_POPUPS"] }
 			end
 			rows[#rows + 1] = {

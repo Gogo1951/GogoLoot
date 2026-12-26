@@ -72,7 +72,7 @@ L["MESSAGE_ITEM_IGNORED_RAID"] =
 L["MESSAGE_ITEM_IGNORED_UNIQUE"] =
 	"%s может содержать уникальный предмет, поэтому Автооткрытие оставит его, чтобы вы открыли его сами."
 -- A pickup the server refused after Speedy Loot had already closed the loot. %s is the client's own reason, such as "Inventory is full.", and leads, since it brings its own closing punctuation.
-L["MESSAGE_LOOT_LEFT_ON_CORPSE"] = "%s Часть добычи осталась на трупе."
+L["MESSAGE_LOOT_LEFT_ON_CORPSE"] = "%s Часть добычи осталась на месте."
 
 -- The Openables List's Add Item refusing gear or a bag. Argument: the item's link, or its ID while uncached.
 L["MESSAGE_ITEM_NOT_OPENABLE"] =
@@ -169,7 +169,7 @@ L["TAB_ROLL_MACRO"] = "Макрос бросков"
 L["TAB_SANITY_CHECK"] = "Проверка бросков на добычу"
 -- A child panel of Automated Rolls, holding the switch for the Automated Roll Preview on item tooltips.
 L["TAB_TOOLTIP_ROLL_PREVIEW"] = "Предпросмотр автобросков в подсказках"
--- The panel after Roll Macro, for the Loot Master and Loot Tracker windows; also the Loot Master window's title.
+-- The panel after Roll Macro, for the Loot Master and Loot Tracker windows; also the Loot Master window's title, and the header over its lines on a bag item's tooltip.
 L["TAB_LOOT_MASTER"] = "Распорядитель добычи"
 
 --------------------------------------------------------------------------------
@@ -238,6 +238,8 @@ L["MENU_ROLL_AUDIT_EMPTY"] = "В этом подземелье бросков п
 ]]
 L["MENU_ROLLS_OVERRIDES_NOTE"] = "%s и %s продолжают действовать."
 L["MENU_ROLLS_OVERRIDE_NOTE"] = "%s продолжают действовать."
+-- In their place while the flyout's roll is Manual and Enable Global Item Overrides is on. Argument: TAB_ITEM_OVERRIDES.
+L["MENU_ROLLS_MANUAL_NOTE"] = "Броски по-прежнему делаются только на %s."
 L["MENU_ON"] = "Вкл."
 L["MENU_OFF"] = "Выкл."
 L["MENU_MORE_FEATURES"] = "Другие функции"
@@ -300,7 +302,7 @@ L["ITEM_LIST_EMPTY_REFILLS"] =
 -- The header over what the player just added to an item list, at its top until they filter it or close the window.
 L["ITEM_LIST_NEW"] = "Новые"
 
--- The kind filter beside every item list's search box: its first choice (the rest are the list's headers) and its tooltip.
+-- The kind filter beside every item list's filter box: its first choice (the rest are the list's headers) and its tooltip.
 L["ITEM_LIST_KIND_ALL"] = "Все виды предметов"
 L["ITEM_LIST_KIND_DESCRIPTION"] =
 	"Показывает все предметы из списка или только предметы одного вида."
@@ -325,7 +327,7 @@ L["LOADING_ITEM"] = "Загрузка ID: %d"
 
 -- Appended to the Automated Rolls description.
 L["SAFETY_SKIP_NOTE"] =
-	'Никогда не бросает на рецепты, книги, транспорт, питомцев и легендарные предметы, на предметы для заданий бросает, только если они есть в списке "Глобальные особые предметы", а на предметы, персональные при поднятии, только если они есть в этом списке или включено "Включая персональные при поднятии".'
+	'Рецепты, книги, транспорт, питомцы и легендарные предметы всегда остаются вам. Предметы для заданий тоже, если их нет в списке "Глобальные особые предметы". Для предметов, персональных при поднятии, нужен этот список или "Включая персональные при поднятии".'
 
 -- The Automated Master Looting variant: quest items are a toggle there, so they are not on this list.
 L["SAFETY_SKIP_NOTE_MASTER_LOOTER"] =
@@ -346,7 +348,7 @@ L["SAMPLE_EXAMPLE"] = "Пример"
 L["OPTIONS_SOUND_PREVIEW_DESCRIPTION"] =
 	"Проигрывает этот звук сейчас, даже если он выключен."
 
--- The button on a Reset row: Character Overrides' Reset to Class Defaults and the Loot Toasts position reset.
+-- The button on a Reset row: Character Overrides' Reset to Class Defaults, and the Loot Toasts and Loot Master position resets.
 L["OPTIONS_RESET"] = "Сбросить"
 
 --------------------------------------------------------------------------------
@@ -373,7 +375,7 @@ L["OPTIONS_FEATURES_HEADER"] = "Функции"
 --------------------------------------------------------------------------------
 
 L["SPEEDY_LOOT_DESCRIPTION"] =
-	"Забирает всю добычу с трупа в момент открытия, так что вам не придется ждать окна добычи."
+	"Забирает добычу с трупа в момент открытия, так что вам редко придется ждать окна добычи. Предметы, персональные при поднятии, остаются в окне, чтобы вы забрали их сами."
 L["SPEEDY_LOOT_ENABLE"] = "Включить Быстрый сбор"
 --[[
     Shift is the game's default Auto Loot key; holding it shows the loot window
@@ -381,7 +383,7 @@ L["SPEEDY_LOOT_ENABLE"] = "Включить Быстрый сбор"
     for Master Looter.
 ]]
 L["SPEEDY_LOOT_SWITCH_DESCRIPTION"] =
-	'Забирает всю добычу с трупа сразу, не показывая окно добычи. Удерживайте Shift при сборе, чтобы увидеть окно. Включает игровую настройку "%s" и не срабатывает, пока у вас роль "%s".'
+	'Забирает всю добычу с трупа сразу, не показывая окно добычи. Предмет, персональный при поднятии, остается в окне, чтобы вы забрали его сами. Удерживайте Shift при сборе, чтобы увидеть окно. Включает игровую настройку "%s" и не срабатывает, пока у вас роль "%s".'
 
 --------------------------------------------------------------------------------
 -- Options: Roll Macro
@@ -942,6 +944,7 @@ L["LOOT_TOASTS_OUTLINE_MONOCHROME_OUTLINE"] = "Монохромный конту
 L["LOOT_TOASTS_POSITION"] = "Позиция уведомлений"
 L["LOOT_TOASTS_UNLOCK"] = "Разблокировать позицию"
 L["LOOT_TOASTS_LOCK"] = "Заблокировать позицию"
+-- Also captions the Loot Master panel's reset of its two windows (LOOT_WINDOWS_RESET_*).
 L["LOOT_TOASTS_RESET"] = "Сбросить позицию"
 L["LOOT_TOASTS_RESET_CONFIRM"] =
 	"Вернуть уведомления о добыче на исходное место?"
@@ -1245,7 +1248,7 @@ L["LOOT_MASTER_EMPTY"] =
 	"Раздавать пока нечего. Подобранная добыча, которую можно передать, попадает сюда сама; Alt + левый клик по любому другому предмету в сумках добавит его."
 -- The line beside the Roll List's buttons.
 L["LOOT_MASTER_STATE_PAUSED"] = "Пауза."
-L["LOOT_MASTER_STATE_ROLL_ALL"] = "Разыгрываем все: осталось %d."
+L["LOOT_MASTER_STATE_ROLL_ALL"] = "Розыгрыш всех предметов, осталось %d."
 L["LOOT_MASTER_STATE_ONE_AT_A_TIME"] = "По одному розыгрышу за раз."
 L["LOOT_MASTER_STATE_WAITING"] = "%d шт. в ожидании розыгрыша."
 -- The foot of the Roll List. Arguments: how many items, then the time left on the soonest trade clock.
@@ -1261,7 +1264,8 @@ L["LOOT_MASTER_DISQUALIFY_TITLE"] = "Дисквалификация броска
 L["LOOT_MASTER_DISQUALIFY_BODY"] =
 	"Исключить бросок игрока %s (%d) из розыгрыша %s? Позже его можно восстановить."
 L["LOOT_MASTER_DISQUALIFY_REASON"] = "Причина"
-L["LOOT_MASTER_DISQUALIFY_TELLS"] = "GogoLoot сообщит группе:"
+-- Heads the preview of the line the group will get.
+L["LOOT_MASTER_DISQUALIFY_TELLS"] = "GogoLoot сообщит группе"
 -- Argument: the item.
 L["LOOT_MASTER_VOID_CONFIRM"] =
 	"Аннулировать все броски на %s и объявить розыгрыш заново?"
@@ -1406,6 +1410,10 @@ L["LOOT_MASTER_ENABLE_DESCRIPTION"] =
 	"Отслеживает добычу, которую еще можно передать, и объявляет на нее розыгрыши. Если выключено, Распорядитель добычи и Журнал добычи не открываются, а броски не считываются."
 L["LOOT_MASTER_OPEN"] = "Открыть Распорядителя добычи"
 L["LOOT_TRACKER_OPEN"] = "Открыть Журнал добычи"
+L["LOOT_WINDOWS_RESET_CONFIRM"] =
+	'Вернуть окна "Распорядитель добычи" и "Журнал добычи" в центр экрана?'
+L["LOOT_WINDOWS_RESET_DESCRIPTION"] =
+	'Возвращает окна "Распорядитель добычи" и "Журнал добычи" в центр экрана.'
 -- A dropdown choice. Argument: the number.
 L["LOOT_MASTER_SECONDS"] = "%d сек."
 L["LOOT_MASTER_MINUTES"] = "%d мин."
